@@ -14,6 +14,11 @@ Read the docs in order before implementing:
 2. `docs/PROJECT-STRUCTURE.md` — Solution layout, file structure, project files, key interfaces
 3. `docs/ROUTEROS-API-REFERENCE.md` — RouterOS API wire protocol specification
 4. `docs/MCP-TOOLS-SPECIFICATION.md` — All MCP tools, parameters, API mappings
+5. `docs/TODOs.md` — Step by step TODOs detailing the development steps
+
+During the cource of development, new steps should be added to the TODOs.md file, and detailed as needed,
+with pending status. Each step that is being done should be marked in progress, and after finished should
+be marked as done, so the progress can be tracked at all the times.
 
 ## Key Technical Decisions
 
