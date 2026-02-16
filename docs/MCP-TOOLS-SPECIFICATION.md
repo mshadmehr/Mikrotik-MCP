@@ -1,0 +1,981 @@
+# MCP Tools Specification
+
+This document specifies every MCP tool the server should expose, including parameter schemas,
+RouterOS API commands used, and expected output format.
+
+Each tool entry includes:
+- **Tool name** and description (for the `[McpServerTool]` attribute)
+- **Parameters** with types, descriptions, and whether required
+- **RouterOS API command(s)** used internally
+- **Output format** description
+
+## Conventions
+
+- All tools accept an optional `router` parameter (string, nullable) to specify which router
+  to target. When omitted, the default/first connected router is used.
+- Tool names use `snake_case` per MCP naming conventions.
+- All tools return formatted text (not raw JSON) unless the raw format is explicitly more useful.
+- Destructive operations (remove, disable) include the item identifier in the confirmation response.
+
+---
+
+## 1. Connection Management Tools
+
+**File**: `ConnectionTools.cs`
+
+### `connect`
+
+Connect to a MikroTik router via the RouterOS API.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `host` | string | yes | Router IP address or hostname |
+| `port` | int | no | API port (default: 8729 for SSL, 8728 for plain) |
+| `username` | string | yes | Router username |
+| `password` | string | yes | Router password |
+| `use_ssl` | bool | no | Use API-SSL/TLS (default: true) |
+| `name` | string | no | Friendly name for this connection |
+
+**API**: TCP/TLS connection + `/login`
+**Returns**: Connection confirmation with router identity and RouterOS version.
+
+### `disconnect`
+
+Disconnect from a MikroTik router.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `router` | string | yes | Router identifier (name or host) |
+
+**API**: Close TCP connection
+**Returns**: Confirmation message.
+
+### `list_connections`
+
+List all active router connections.
+
+**Parameters**: None
+**Returns**: Table of active connections with name, host, port, SSL status, uptime, RouterOS version.
+
+---
+
+## 2. System Tools
+
+**File**: `SystemTools.cs`
+
+### `get_identity`
+
+Get the router's identity (name).
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `router` | string | no | Router identifier |
+
+**API**: `/system/identity/print`
+**Returns**: Router name.
+
+### `set_identity`
+
+Set the router's identity (name).
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | New router name |
+| `router` | string | no | Router identifier |
+
+**API**: `/system/identity/set` with `=name=<value>`
+**Returns**: Confirmation.
+
+### `get_system_resource`
+
+Get system resource information (CPU, memory, storage, uptime, version).
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `router` | string | no | Router identifier |
+
+**API**: `/system/resource/print`
+**Returns**: Formatted system info including: uptime, version, board-name, architecture,
+CPU model, CPU count, CPU frequency, CPU load %, free memory, total memory, free HDD, total HDD.
+
+### `get_routerboard_info`
+
+Get RouterBOARD hardware information.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `router` | string | no | Router identifier |
+
+**API**: `/system/routerboard/print`
+**Returns**: Board model, serial number, firmware type, current/upgrade firmware versions.
+
+### `get_system_health`
+
+Get system health metrics (temperature, voltage, fan speed).
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `router` | string | no | Router identifier |
+
+**API**: `/system/health/print`
+**Returns**: Health metrics (varies by hardware: voltage, temperature, fan-speed, etc.).
+
+### `get_clock`
+
+Get the router's current date and time.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `router` | string | no | Router identifier |
+
+**API**: `/system/clock/print`
+**Returns**: Current date, time, and timezone.
+
+### `reboot_router`
+
+Reboot the router. **Destructive operation — the tool description should emphasize this.**
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `confirm` | bool | yes | Must be true to proceed |
+| `router` | string | no | Router identifier |
+
+**API**: `/system/reboot`
+**Returns**: Confirmation that reboot was initiated.
+
+---
+
+## 3. Interface Tools
+
+**File**: `InterfaceTools.cs`
+
+### `list_interfaces`
+
+List all interfaces on the router.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `type` | string | no | Filter by type (ether, bridge, vlan, wlan, etc.) |
+| `running_only` | bool | no | Only show running interfaces (default: false) |
+| `router` | string | no | Router identifier |
+
+**API**: `/interface/print` with `.proplist=name,type,mtu,mac-address,running,disabled,comment`
+Optional query: `?type=<type>`, `?running=true`
+**Returns**: Table of interfaces.
+
+### `get_interface`
+
+Get detailed information for a specific interface.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | Interface name |
+| `router` | string | no | Router identifier |
+
+**API**: `/interface/print` with `?name=<name>` and full proplist
+**Returns**: All properties of the interface.
+
+### `enable_interface`
+
+Enable a disabled interface.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | Interface name |
+| `router` | string | no | Router identifier |
+
+**API**: `/interface/enable` with `=.id=<name>`
+**Returns**: Confirmation.
+
+### `disable_interface`
+
+Disable an interface. **Potentially disruptive — may disconnect the management session.**
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | Interface name |
+| `router` | string | no | Router identifier |
+
+**API**: `/interface/disable` with `=.id=<name>`
+**Returns**: Confirmation with warning if interface is the management interface.
+
+### `set_interface_comment`
+
+Set or update the comment on an interface.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | Interface name |
+| `comment` | string | yes | New comment text |
+| `router` | string | no | Router identifier |
+
+**API**: `/interface/set` with `=.id=<name>` and `=comment=<comment>`
+**Returns**: Confirmation.
+
+### `get_interface_traffic`
+
+Get traffic statistics for an interface.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | Interface name |
+| `router` | string | no | Router identifier |
+
+**API**: `/interface/print` with `?name=<name>` and `.proplist=name,tx-byte,rx-byte,tx-packet,rx-packet,tx-error,rx-error,tx-drop,rx-drop`
+**Returns**: Traffic stats formatted with human-readable byte sizes.
+
+---
+
+## 4. IP Address Tools
+
+**File**: `IpAddressTools.cs`
+
+### `list_ip_addresses`
+
+List all IP addresses configured on the router.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `interface` | string | no | Filter by interface name |
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/address/print` with `.proplist=address,network,interface,disabled,comment`
+Optional query: `?interface=<name>`
+**Returns**: Table of IP addresses.
+
+### `add_ip_address`
+
+Add an IP address to an interface.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `address` | string | yes | IP address with prefix (e.g., "192.168.1.1/24") |
+| `interface` | string | yes | Interface to add the address to |
+| `comment` | string | no | Comment for the address |
+| `disabled` | bool | no | Create in disabled state (default: false) |
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/address/add` with `=address=`, `=interface=`, optional `=comment=`, `=disabled=`
+**Returns**: Confirmation with the new item ID.
+
+### `remove_ip_address`
+
+Remove an IP address by its ID or address string.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | Item ID (e.g., "*1") or the address string to find and remove |
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/address/remove` with `=.id=<id>`
+If `id` is not in `*N` format, first query `/ip/address/print` with `?address=<id>` to find the `.id`.
+**Returns**: Confirmation.
+
+### `set_ip_address`
+
+Modify an existing IP address entry.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | Item ID or current address to find |
+| `address` | string | no | New address |
+| `interface` | string | no | New interface |
+| `comment` | string | no | New comment |
+| `disabled` | bool | no | Enable/disable |
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/address/set` with `=.id=<id>` and changed attributes
+**Returns**: Confirmation.
+
+---
+
+## 5. Firewall Tools
+
+**File**: `FirewallTools.cs`
+
+### `list_firewall_filter_rules`
+
+List firewall filter rules.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `chain` | string | no | Filter by chain (input, forward, output) |
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/firewall/filter/print` with `.proplist=chain,action,src-address,dst-address,protocol,dst-port,in-interface,out-interface,comment,disabled,bytes,packets`
+Optional query: `?chain=<chain>`
+**Returns**: Numbered table of firewall rules.
+
+### `add_firewall_filter_rule`
+
+Add a firewall filter rule.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `chain` | string | yes | Chain (input, forward, output) |
+| `action` | string | yes | Action (accept, drop, reject, log, etc.) |
+| `src_address` | string | no | Source address/subnet |
+| `dst_address` | string | no | Destination address/subnet |
+| `protocol` | string | no | Protocol (tcp, udp, icmp, etc.) |
+| `dst_port` | string | no | Destination port(s) |
+| `src_port` | string | no | Source port(s) |
+| `in_interface` | string | no | Input interface |
+| `out_interface` | string | no | Output interface |
+| `comment` | string | no | Rule comment |
+| `disabled` | bool | no | Create disabled (default: false) |
+| `place_before` | string | no | Place before this rule ID |
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/firewall/filter/add` with corresponding attributes
+**Returns**: Confirmation with new rule ID and position.
+
+### `remove_firewall_filter_rule`
+
+Remove a firewall filter rule.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | Rule ID |
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/firewall/filter/remove` with `=.id=<id>`
+**Returns**: Confirmation.
+
+### `enable_firewall_rule` / `disable_firewall_rule`
+
+Enable or disable a firewall filter rule.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | Rule ID |
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/firewall/filter/enable` or `/ip/firewall/filter/disable` with `=.id=<id>`
+**Returns**: Confirmation.
+
+### `move_firewall_rule`
+
+Move a firewall rule to a different position.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | Rule ID to move |
+| `destination` | string | no | Rule ID to place before (omit to move to end) |
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/firewall/filter/move` with `=.id=<id>` and optional `=destination=<dest_id>`
+**Returns**: Confirmation.
+
+### `list_firewall_nat_rules`
+
+List NAT rules.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `chain` | string | no | Filter by chain (srcnat, dstnat) |
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/firewall/nat/print`
+**Returns**: Numbered table of NAT rules.
+
+### `add_firewall_nat_rule`
+
+Add a NAT rule.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `chain` | string | yes | Chain (srcnat, dstnat) |
+| `action` | string | yes | Action (masquerade, dst-nat, src-nat, etc.) |
+| `src_address` | string | no | Source address |
+| `dst_address` | string | no | Destination address |
+| `protocol` | string | no | Protocol |
+| `dst_port` | string | no | Destination port |
+| `to_addresses` | string | no | NAT to-addresses |
+| `to_ports` | string | no | NAT to-ports |
+| `in_interface` | string | no | Input interface |
+| `out_interface` | string | no | Output interface |
+| `comment` | string | no | Comment |
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/firewall/nat/add` with corresponding attributes
+**Returns**: Confirmation with new rule ID.
+
+### `remove_firewall_nat_rule`
+
+Remove a NAT rule.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | Rule ID |
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/firewall/nat/remove`
+**Returns**: Confirmation.
+
+### `list_firewall_connections`
+
+List active connection tracking entries.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `protocol` | string | no | Filter by protocol |
+| `src_address` | string | no | Filter by source address |
+| `dst_address` | string | no | Filter by destination address |
+| `limit` | int | no | Max entries to return (default: 50) |
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/firewall/connection/print` with queries and `.proplist`
+**Returns**: Table of connections.
+
+---
+
+## 6. DHCP Tools
+
+**File**: `DhcpTools.cs`
+
+### `list_dhcp_leases`
+
+List DHCP leases.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `server` | string | no | Filter by DHCP server name |
+| `status` | string | no | Filter by status (bound, waiting, offered) |
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/dhcp-server/lease/print` with `.proplist=address,mac-address,host-name,server,status,expires-after,comment`
+**Returns**: Table of leases.
+
+### `add_dhcp_lease`
+
+Add a static DHCP lease.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `address` | string | yes | IP address to assign |
+| `mac_address` | string | yes | Client MAC address |
+| `server` | string | no | DHCP server name |
+| `comment` | string | no | Comment |
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/dhcp-server/lease/add`
+**Returns**: Confirmation with lease ID.
+
+### `remove_dhcp_lease`
+
+Remove a DHCP lease.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | Lease ID |
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/dhcp-server/lease/remove`
+**Returns**: Confirmation.
+
+### `list_dhcp_servers`
+
+List DHCP server configurations.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/dhcp-server/print`
+**Returns**: Table of DHCP servers.
+
+### `list_dhcp_networks`
+
+List DHCP network configurations.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/dhcp-server/network/print`
+**Returns**: Table of DHCP networks with gateway, DNS, domain settings.
+
+---
+
+## 7. DNS Tools
+
+**File**: `DnsTools.cs`
+
+### `get_dns_settings`
+
+Get DNS resolver configuration.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/dns/print`
+**Returns**: DNS servers, cache settings, allow-remote-requests status.
+
+### `set_dns_settings`
+
+Configure DNS settings.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `servers` | string | no | Comma-separated DNS server IPs |
+| `allow_remote_requests` | bool | no | Allow remote DNS requests |
+| `cache_size` | int | no | DNS cache size in KiB |
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/dns/set`
+**Returns**: Confirmation.
+
+### `list_dns_static`
+
+List static DNS entries.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/dns/static/print`
+**Returns**: Table of static DNS entries.
+
+### `add_dns_static`
+
+Add a static DNS entry.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | DNS name |
+| `address` | string | yes | IP address |
+| `ttl` | string | no | TTL value |
+| `comment` | string | no | Comment |
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/dns/static/add`
+**Returns**: Confirmation.
+
+### `remove_dns_static`
+
+Remove a static DNS entry.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | Entry ID |
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/dns/static/remove`
+**Returns**: Confirmation.
+
+### `flush_dns_cache`
+
+Clear the DNS cache.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/dns/cache/flush`
+**Returns**: Confirmation.
+
+---
+
+## 8. Routing Tools
+
+**File**: `RoutingTools.cs`
+
+### `list_routes`
+
+List routing table entries.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `active_only` | bool | no | Only show active routes (default: false) |
+| `static_only` | bool | no | Only show static routes (default: false) |
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/route/print` with `.proplist=dst-address,gateway,distance,routing-table,scope,pref-src,active,disabled,static,comment`
+**Returns**: Table of routes.
+
+### `add_route`
+
+Add a static route.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `dst_address` | string | yes | Destination network (e.g., "10.0.0.0/8") |
+| `gateway` | string | yes | Gateway address or interface |
+| `distance` | int | no | Administrative distance |
+| `routing_table` | string | no | Routing table name (default: "main") |
+| `comment` | string | no | Comment |
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/route/add`
+**Returns**: Confirmation with route ID.
+
+### `remove_route`
+
+Remove a static route.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | Route ID |
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/route/remove`
+**Returns**: Confirmation.
+
+---
+
+## 9. ARP Tools
+
+**File**: `ArpTools.cs`
+
+### `list_arp`
+
+List ARP table entries.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `interface` | string | no | Filter by interface |
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/arp/print`
+**Returns**: Table of ARP entries with address, MAC, interface, status.
+
+### `add_arp_entry`
+
+Add a static ARP entry.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `address` | string | yes | IP address |
+| `mac_address` | string | yes | MAC address |
+| `interface` | string | yes | Interface |
+| `comment` | string | no | Comment |
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/arp/add`
+**Returns**: Confirmation.
+
+---
+
+## 10. Diagnostic Tools
+
+**File**: `DiagnosticTools.cs`
+
+### `ping`
+
+Ping a host from the router.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `address` | string | yes | Target IP or hostname |
+| `count` | int | no | Number of pings (default: 4) |
+| `size` | int | no | Packet size |
+| `interface` | string | no | Source interface |
+| `router` | string | no | Router identifier |
+
+**API**: `/tool/ping` with `=address=`, `=count=`, optional `=size=`, `=interface=`
+This is a streaming command — it returns `!re` sentences until `count` is reached, then `!done`.
+**Returns**: Ping results with RTT, TTL, and summary (sent, received, loss %).
+
+### `traceroute`
+
+Traceroute to a host from the router.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `address` | string | yes | Target IP or hostname |
+| `timeout` | string | no | Timeout per hop |
+| `count` | int | no | Packets per hop (default: 1) |
+| `router` | string | no | Router identifier |
+
+**API**: `/tool/traceroute` with `=address=`, optional `=timeout=`, `=count=`
+Streaming command.
+**Returns**: Hop-by-hop results with addresses and round-trip times.
+
+---
+
+## 11. Wireless/WiFi Tools
+
+**File**: `WirelessTools.cs`
+
+### `list_wifi_interfaces`
+
+List WiFi interfaces.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `router` | string | no | Router identifier |
+
+**API**: `/interface/wifi/print` (RouterOS 7.13+) or `/interface/wireless/print` (older)
+**Returns**: Table of WiFi interfaces with SSID, band, frequency, mode, status.
+
+### `list_wifi_clients`
+
+List connected wireless clients.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `interface` | string | no | Filter by WiFi interface |
+| `router` | string | no | Router identifier |
+
+**API**: `/interface/wifi/registration-table/print` or `/interface/wireless/registration-table/print`
+**Returns**: Table of connected clients with MAC, signal strength, TX/RX rate, uptime.
+
+---
+
+## 12. VPN Tools
+
+**File**: `VpnTools.cs`
+
+### `list_wireguard_peers`
+
+List WireGuard peers.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `interface` | string | no | Filter by WireGuard interface |
+| `router` | string | no | Router identifier |
+
+**API**: `/interface/wireguard/peers/print`
+**Returns**: Table of WireGuard peers with endpoint, allowed-address, last-handshake, TX/RX.
+
+### `list_ipsec_peers`
+
+List IPsec peers.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/ipsec/peer/print`
+**Returns**: Table of IPsec peers.
+
+### `list_active_vpn_sessions`
+
+List active PPP/L2TP/SSTP/PPTP sessions.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `router` | string | no | Router identifier |
+
+**API**: `/ppp/active/print`
+**Returns**: Table of active VPN sessions.
+
+---
+
+## 13. Bridge & VLAN Tools
+
+**File**: `BridgeVlanTools.cs`
+
+### `list_bridges`
+
+List bridge interfaces.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `router` | string | no | Router identifier |
+
+**API**: `/interface/bridge/print`
+**Returns**: Table of bridges.
+
+### `list_bridge_ports`
+
+List ports assigned to bridges.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `bridge` | string | no | Filter by bridge name |
+| `router` | string | no | Router identifier |
+
+**API**: `/interface/bridge/port/print`
+**Returns**: Table of bridge port assignments.
+
+### `list_vlans`
+
+List VLAN interfaces.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `router` | string | no | Router identifier |
+
+**API**: `/interface/vlan/print`
+**Returns**: Table of VLANs with VLAN ID, interface, name.
+
+---
+
+## 14. Queue Tools
+
+**File**: `QueueTools.cs`
+
+### `list_simple_queues`
+
+List simple queues.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `router` | string | no | Router identifier |
+
+**API**: `/queue/simple/print`
+**Returns**: Table of queues with target, max-limit, burst, bytes, packets.
+
+### `add_simple_queue`
+
+Add a simple queue.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | Queue name |
+| `target` | string | yes | Target address/subnet |
+| `max_limit` | string | no | Max bandwidth (e.g., "10M/10M") |
+| `burst_limit` | string | no | Burst limit |
+| `comment` | string | no | Comment |
+| `router` | string | no | Router identifier |
+
+**API**: `/queue/simple/add`
+**Returns**: Confirmation.
+
+---
+
+## 15. User Tools
+
+**File**: `UserTools.cs`
+
+### `list_users`
+
+List system users.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `router` | string | no | Router identifier |
+
+**API**: `/user/print` with `.proplist=name,group,last-logged-in,disabled,comment`
+**Returns**: Table of users.
+
+### `list_active_users`
+
+List currently active user sessions.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `router` | string | no | Router identifier |
+
+**API**: `/user/active/print`
+**Returns**: Table of active sessions with user, address, via (api/winbox/ssh/etc.), when.
+
+---
+
+## 16. Log Tools
+
+**File**: `LogTools.cs`
+
+### `get_log`
+
+Get recent system log entries.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `topics` | string | no | Filter by topics (e.g., "system", "firewall", "dhcp") |
+| `limit` | int | no | Max entries to return (default: 50) |
+| `router` | string | no | Router identifier |
+
+**API**: `/log/print` with optional `?topics~<topic>` query
+**Returns**: Log entries with time, topics, and message.
+
+---
+
+## 17. Raw Command Tool
+
+**File**: `RawCommandTools.cs`
+
+### `execute_command`
+
+Execute an arbitrary RouterOS API command. This is the escape hatch for any operation
+not covered by the specific tools above.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `command` | string | yes | API command path (e.g., "/ip/service/print") |
+| `attributes` | string | no | Comma-separated key=value pairs (e.g., "address=1.2.3.4,interface=ether1") |
+| `query` | string | no | Comma-separated query filters (e.g., "?name=ether1,?type=ether") |
+| `proplist` | string | no | Comma-separated properties to return |
+| `router` | string | no | Router identifier |
+
+**API**: Constructs and sends the specified command with given attributes and queries.
+**Returns**: Raw response data formatted as key-value pairs per result sentence.
+
+---
+
+## 18. MCP Resources
+
+**File**: `RouterResources.cs`
+
+Resources are read-only contextual data the AI agent can pull in. They use URI templates.
+
+| URI Template | Description | API Command |
+|---|---|---|
+| `mikrotik://{router}/identity` | Router identity | `/system/identity/print` |
+| `mikrotik://{router}/system/resource` | System resources | `/system/resource/print` |
+| `mikrotik://{router}/interfaces` | Interface listing | `/interface/print` |
+| `mikrotik://{router}/ip/addresses` | IP addresses | `/ip/address/print` |
+| `mikrotik://{router}/ip/routes` | Routing table | `/ip/route/print` |
+| `mikrotik://{router}/firewall/filter` | Firewall filter rules | `/ip/firewall/filter/print` |
+| `mikrotik://{router}/firewall/nat` | NAT rules | `/ip/firewall/nat/print` |
+| `mikrotik://{router}/dhcp/leases` | DHCP leases | `/ip/dhcp-server/lease/print` |
+| `mikrotik://{router}/dns/static` | Static DNS entries | `/ip/dns/static/print` |
+| `mikrotik://{router}/arp` | ARP table | `/ip/arp/print` |
+| `mikrotik://{router}/log` | Recent log entries | `/log/print` |
+
+---
+
+## 19. MCP Prompts
+
+**File**: `DiagnosticPrompts.cs`
+
+### `diagnose_connectivity`
+
+A guided network connectivity diagnostic workflow.
+
+**Arguments**: `target_host` (the host having connectivity issues), `router` (optional)
+
+**Returns messages**:
+```
+role: user
+content: |
+  I need to diagnose connectivity issues to {target_host} on router {router}.
+  Please help me by:
+  1. Check the router's interfaces status (any interfaces down?)
+  2. Check the routing table for a route to {target_host}
+  3. Ping {target_host} from the router
+  4. If ping fails, traceroute to {target_host}
+  5. Check firewall rules that might block traffic
+  6. Check ARP table for the target or gateway
+  7. Provide a summary of findings and recommendations
+```
+
+### `security_audit`
+
+A basic security configuration review.
+
+**Arguments**: `router` (optional)
+
+**Returns messages**:
+```
+role: user
+content: |
+  Please perform a basic security audit on router {router}:
+  1. Check which services are enabled (/ip/service/print)
+  2. Check if there are any users with empty passwords
+  3. Review firewall filter rules for common security issues
+  4. Check if DNS allows remote requests
+  5. Check active user sessions
+  6. Review the system log for any security-related events
+  7. Provide a summary with security recommendations
+```
+
+### `configure_basic_firewall`
+
+Guided basic firewall setup.
+
+**Arguments**: `wan_interface` (WAN interface name), `lan_subnet` (LAN subnet), `router` (optional)
+
+**Returns messages** with a step-by-step firewall configuration template.
