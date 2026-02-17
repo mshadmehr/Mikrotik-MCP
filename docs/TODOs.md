@@ -196,6 +196,6 @@
 
 ### 5.5 - Documentation & Final Polish
 
-- [ ] Create `README.md` with usage examples, configuration, Claude Desktop/Code setup
+- [x] Create `README.md` with usage examples, configuration, Claude Desktop/Code setup
 - [x] Create `LICENSE` (MIT)
 - [ ] Final review and cleanup
