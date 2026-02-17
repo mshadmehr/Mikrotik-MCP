@@ -1,0 +1,13 @@
+services:
+  mikrotik-mcp:
+    build:
+      context: ../
+      dockerfile: docker/Dockerfile
+    stdin_open: true
+    environment:
+      - MIKROTIK__Routers__0__Name=${MIKROTIK_NAME:-default}
+      - MIKROTIK__Routers__0__Host=${MIKROTIK_HOST:?Router host is required}
+      - MIKROTIK__Routers__0__Port=${MIKROTIK_PORT:-8729}
+      - MIKROTIK__Routers__0__Username=${MIKROTIK_USER:-admin}
+      - MIKROTIK__Routers__0__Password=${MIKROTIK_PASSWORD:-}
+      - MIKROTIK__Routers__0__UseSsl=${MIKROTIK_USE_SSL:-true}

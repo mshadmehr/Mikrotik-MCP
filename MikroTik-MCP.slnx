@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="src/MikroTik.Mcp/MikroTik.Mcp.csproj" />
+  <Project Path="src/MikroTik.RouterOs.Api/MikroTik.RouterOs.Api.csproj" />
+  <Project Path="tests/MikroTik.Mcp.Tests/MikroTik.Mcp.Tests.csproj" />
+  <Project Path="tests/MikroTik.RouterOs.Api.Tests/MikroTik.RouterOs.Api.Tests.csproj" />
+</Solution>

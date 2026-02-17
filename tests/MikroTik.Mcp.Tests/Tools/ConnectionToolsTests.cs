@@ -1,0 +1,122 @@
+using MikroTik.Mcp.Services;
+using MikroTik.Mcp.Tools;
+using NSubstitute;
+using NSubstitute.ExceptionExtensions;
+
+namespace MikroTik.Mcp.Tests.Tools;
+
+public class ConnectionToolsTests
+{
+    private readonly IRouterManager _routerManager = Substitute.For<IRouterManager>();
+
+    [Fact]
+    public async Task Connect_Returns_Success_Message()
+    {
+        _routerManager.ConnectAsync(
+            Arg.Any<string>(), Arg.Any<int>(), Arg.Any<string>(), Arg.Any<string>(),
+            Arg.Any<bool>(), Arg.Any<string?>(), Arg.Any<CancellationToken>())
+            .Returns("myrouter");
+
+        var output = await ConnectionTools.Connect(
+            _routerManager, "192.168.1.1", "admin", "secret");
+
+        Assert.Contains("Connected", output);
+        Assert.Contains("192.168.1.1", output);
+    }
+
+    [Fact]
+    public async Task Connect_Uses_Port_8728_When_SSL_Disabled()
+    {
+        _routerManager.ConnectAsync(
+            Arg.Any<string>(), Arg.Any<int>(), Arg.Any<string>(), Arg.Any<string>(),
+            Arg.Any<bool>(), Arg.Any<string?>(), Arg.Any<CancellationToken>())
+            .Returns("router");
+
+        await ConnectionTools.Connect(
+            _routerManager, "10.0.0.1", "admin", "pass", useSsl: false);
+
+        await _routerManager.Received(1).ConnectAsync(
+            "10.0.0.1", 8728, "admin", "pass", false, null, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Connect_Uses_Port_8729_When_SSL_Enabled()
+    {
+        _routerManager.ConnectAsync(
+            Arg.Any<string>(), Arg.Any<int>(), Arg.Any<string>(), Arg.Any<string>(),
+            Arg.Any<bool>(), Arg.Any<string?>(), Arg.Any<CancellationToken>())
+            .Returns("router");
+
+        await ConnectionTools.Connect(
+            _routerManager, "10.0.0.1", "admin", "pass");
+
+        await _routerManager.Received(1).ConnectAsync(
+            "10.0.0.1", 8729, "admin", "pass", true, null, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Connect_Uses_Custom_Port()
+    {
+        _routerManager.ConnectAsync(
+            Arg.Any<string>(), Arg.Any<int>(), Arg.Any<string>(), Arg.Any<string>(),
+            Arg.Any<bool>(), Arg.Any<string?>(), Arg.Any<CancellationToken>())
+            .Returns("router");
+
+        await ConnectionTools.Connect(
+            _routerManager, "10.0.0.1", "admin", "pass", port: 9999);
+
+        await _routerManager.Received(1).ConnectAsync(
+            "10.0.0.1", 9999, "admin", "pass", true, null, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Connect_On_Failure_Returns_Error()
+    {
+        _routerManager.ConnectAsync(
+            Arg.Any<string>(), Arg.Any<int>(), Arg.Any<string>(), Arg.Any<string>(),
+            Arg.Any<bool>(), Arg.Any<string?>(), Arg.Any<CancellationToken>())
+            .ThrowsAsync(new InvalidOperationException("Timeout"));
+
+        var output = await ConnectionTools.Connect(
+            _routerManager, "10.0.0.1", "admin", "pass");
+
+        Assert.Contains("Error", output);
+        Assert.Contains("Timeout", output);
+    }
+
+    [Fact]
+    public async Task Disconnect_Returns_Confirmation()
+    {
+        var output = await ConnectionTools.Disconnect(_routerManager, "myrouter");
+
+        Assert.Contains("Disconnected", output);
+        await _routerManager.Received(1).DisconnectAsync("myrouter", Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public void ListConnections_No_Connections_Returns_Message()
+    {
+        _routerManager.ListConnections().Returns(new List<RouterConnectionInfo>());
+
+        var output = ConnectionTools.ListConnections(_routerManager);
+
+        Assert.Contains("No active", output);
+    }
+
+    [Fact]
+    public void ListConnections_Shows_Active_Connections()
+    {
+        _routerManager.ListConnections().Returns(new List<RouterConnectionInfo>
+        {
+            new("office", "office", "192.168.1.1", 8729, true, "Connected"),
+            new("home", "home", "10.0.0.1", 8728, false, "Connected"),
+        });
+
+        var output = ConnectionTools.ListConnections(_routerManager);
+
+        Assert.Contains("office", output);
+        Assert.Contains("192.168.1.1", output);
+        Assert.Contains("home", output);
+        Assert.Contains("10.0.0.1", output);
+    }
+}
