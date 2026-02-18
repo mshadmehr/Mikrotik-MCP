@@ -225,7 +225,7 @@
 - [x] Create `RouterOsFixture` shared xUnit fixture for integration tests
 - [x] Create `TestRouterManager` for tool-level integration testing
 - [x] Write protocol diagnostic tests (sequential command isolation, error recovery, empty results)
-- [x] All 563 tests passing (102 API unit + 398 MCP unit + 63 MCP integration)
+- [x] All 583 tests passing (102 API unit + 398 MCP unit + 83 MCP integration)
 
 ### 5.7 - Documentation & Final Polish
 
@@ -240,11 +240,13 @@
 
 - [x] Create `Tools/FirewallMangleTools.cs` - list, add, remove, enable, disable, move mangle rules
 - [x] Write unit tests: `FirewallMangleToolsTests.cs` (10 tests)
+- [x] Write integration tests: `FirewallMangleToolsIntegrationTests.cs` (3 tests against live CHR)
 
 ### 6.2 - Firewall Address List Tools
 
 - [x] Create `Tools/FirewallAddressListTools.cs` - list, add, remove address list entries
 - [x] Write unit tests: `FirewallAddressListToolsTests.cs` (6 tests)
+- [x] Write integration tests: `FirewallAddressListToolsIntegrationTests.cs` (3 tests against live CHR)
 
 ### 6.3 - Firewall Raw Tools *(deferred to future phase)*
 
@@ -268,6 +270,7 @@
 
 - [x] Add routing rule tools to `RoutingTableTools.cs` - list, add, remove routing rules
 - [x] Write unit tests for routing rules in `RoutingTableToolsTests.cs` (10 tests total)
+- [x] Write integration tests: `RoutingTableToolsIntegrationTests.cs` (4 tests against live CHR)
 
 ## Phase 8: Export/Import & File Operations
 
@@ -275,6 +278,7 @@
 
 - [x] Create `Tools/FileTools.cs` - list_files, get_file_contents, remove_file, fetch_url
 - [x] Write unit tests: `FileToolsTests.cs` (13 tests)
+- [x] Write integration tests: `FileToolsIntegrationTests.cs` (3 tests against live CHR)
 
 ### 8.2 - Configuration Export Tool
 
@@ -285,6 +289,7 @@
 
 - [x] Add import_configuration to `ExportImportTools.cs`
 - [x] Write unit tests for import in `ExportImportToolsTests.cs` (2 tests)
+- [x] Write integration tests: `ExportImportToolsIntegrationTests.cs` (2 tests against live CHR)
 
 ### 8.4 - Fetch Tool
 
@@ -309,3 +314,4 @@
 - [x] Add `mikrotik://{router}/routing/rules` resource
 - [x] Add `mikrotik://{router}/files` resource
 - [x] Write unit tests for new resources (5 tests)
+- [x] Write integration tests: `NewResourcesIntegrationTests.cs` (5 tests against live CHR)
