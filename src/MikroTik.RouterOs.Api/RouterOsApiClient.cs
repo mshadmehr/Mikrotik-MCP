@@ -74,14 +74,24 @@ public sealed class RouterOsApiClient : IRouterOsApiClient
                         returnValue = doneAttrs.GetValueOrDefault("ret");
                         return ApiCommandResult.SuccessWithRows(rows, returnValue);
 
+                    case "!empty":
+                        // RouterOS sends !empty for commands with no results,
+                        // typically followed by a !done sentence. Skip it and
+                        // continue reading so the !done is properly consumed.
+                        break;
+
                     case "!trap":
                         var trapAttrs = response.GetAttributes();
                         var message = trapAttrs.GetValueOrDefault("message", "Unknown error");
                         var categoryStr = trapAttrs.GetValueOrDefault("category");
                         int? category = categoryStr is not null ? int.Parse(categoryStr, System.Globalization.CultureInfo.InvariantCulture) : null;
 
-                        // Read the following !done
-                        await _connection.ReadSentenceAsync(ct).ConfigureAwait(false);
+                        // Drain until !done — RouterOS may send !empty between !trap and !done
+                        while (true)
+                        {
+                            var followUp = await _connection.ReadSentenceAsync(ct).ConfigureAwait(false);
+                            if (followUp is null || followUp.FirstWord == "!done") break;
+                        }
 
                         throw new RouterOsApiException(message, category);
 
@@ -133,6 +143,10 @@ public sealed class RouterOsApiClient : IRouterOsApiClient
 
                 case "!done":
                     yield break;
+
+                case "!empty":
+                    // Skip and continue reading — !done follows
+                    break;
 
                 case "!trap":
                     var attrs = response.GetAttributes();

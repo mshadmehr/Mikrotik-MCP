@@ -112,7 +112,14 @@ public sealed partial class RouterOsConnectionPool : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
-        await _keepaliveCts.CancelAsync().ConfigureAwait(false);
+        try
+        {
+            await _keepaliveCts.CancelAsync().ConfigureAwait(false);
+        }
+        catch (ObjectDisposedException)
+        {
+            // Already disposed
+        }
 
         if (_keepaliveTask is not null)
         {
@@ -124,10 +131,14 @@ public sealed partial class RouterOsConnectionPool : IAsyncDisposable
             {
                 // Expected during shutdown
             }
+            catch (ObjectDisposedException)
+            {
+                // Already disposed
+            }
         }
 
-        _keepaliveCts.Dispose();
-        _connectLock.Dispose();
+        try { _keepaliveCts.Dispose(); } catch (ObjectDisposedException) { }
+        try { _connectLock.Dispose(); } catch (ObjectDisposedException) { }
 
         foreach (var (_, pooled) in _connections)
         {
