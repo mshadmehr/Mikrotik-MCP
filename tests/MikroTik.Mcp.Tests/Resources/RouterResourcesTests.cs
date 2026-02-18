@@ -336,4 +336,120 @@ public class RouterResourcesTests
         Assert.DoesNotContain("log entry 49", output);
         Assert.DoesNotContain("log entry 0", output);
     }
+
+    [Fact]
+    public async Task GetFirewallMangle_Returns_Formatted_Table()
+    {
+        var result = ApiCommandResult.SuccessWithRows([
+            new Dictionary<string, string>
+            {
+                ["chain"] = "prerouting",
+                ["action"] = "mark-connection",
+                ["src-address"] = "192.168.1.0/24",
+                ["dst-address"] = "",
+                ["protocol"] = "tcp",
+                ["dst-port"] = "80",
+                ["new-connection-mark"] = "http-conn",
+                ["new-packet-mark"] = "",
+                ["new-routing-mark"] = "",
+                ["disabled"] = "false",
+                ["comment"] = "Mark HTTP"
+            }
+        ]);
+        _client.ExecuteAsync(Arg.Any<ApiCommand>(), Arg.Any<CancellationToken>()).Returns(result);
+
+        var output = await RouterResources.GetFirewallMangle(_routerManager, "main");
+
+        Assert.Contains("Firewall Mangle Rules", output);
+        Assert.Contains("prerouting", output);
+        Assert.Contains("mark-connection", output);
+        Assert.Contains("http-conn", output);
+    }
+
+    [Fact]
+    public async Task GetFirewallAddressList_Returns_Formatted_Table()
+    {
+        var result = ApiCommandResult.SuccessWithRows([
+            new Dictionary<string, string>
+            {
+                ["list"] = "blocked",
+                ["address"] = "10.0.0.5",
+                ["timeout"] = "1d",
+                ["dynamic"] = "false",
+                ["disabled"] = "false",
+                ["comment"] = "Bad actor"
+            }
+        ]);
+        _client.ExecuteAsync(Arg.Any<ApiCommand>(), Arg.Any<CancellationToken>()).Returns(result);
+
+        var output = await RouterResources.GetFirewallAddressList(_routerManager, "main");
+
+        Assert.Contains("Firewall Address List", output);
+        Assert.Contains("blocked", output);
+        Assert.Contains("10.0.0.5", output);
+    }
+
+    [Fact]
+    public async Task GetRoutingTables_Returns_Formatted_Table()
+    {
+        var result = ApiCommandResult.SuccessWithRows([
+            new Dictionary<string, string>
+            {
+                ["name"] = "main",
+                ["fib"] = "true"
+            }
+        ]);
+        _client.ExecuteAsync(Arg.Any<ApiCommand>(), Arg.Any<CancellationToken>()).Returns(result);
+
+        var output = await RouterResources.GetRoutingTables(_routerManager, "main");
+
+        Assert.Contains("Routing Tables", output);
+        Assert.Contains("main", output);
+    }
+
+    [Fact]
+    public async Task GetRoutingRules_Returns_Formatted_Table()
+    {
+        var result = ApiCommandResult.SuccessWithRows([
+            new Dictionary<string, string>
+            {
+                ["dst-address"] = "10.10.0.0/16",
+                ["src-address"] = "",
+                ["routing-mark"] = "vpn",
+                ["action"] = "lookup-only-in-table",
+                ["table"] = "vpn-table",
+                ["disabled"] = "false",
+                ["comment"] = "VPN routing"
+            }
+        ]);
+        _client.ExecuteAsync(Arg.Any<ApiCommand>(), Arg.Any<CancellationToken>()).Returns(result);
+
+        var output = await RouterResources.GetRoutingRules(_routerManager, "main");
+
+        Assert.Contains("Routing Rules", output);
+        Assert.Contains("10.10.0.0/16", output);
+        Assert.Contains("lookup-only-in-table", output);
+        Assert.Contains("vpn-table", output);
+    }
+
+    [Fact]
+    public async Task GetFiles_Returns_Formatted_Table()
+    {
+        var result = ApiCommandResult.SuccessWithRows([
+            new Dictionary<string, string>
+            {
+                ["name"] = "backup-20250101.rsc",
+                ["type"] = ".rsc file",
+                ["size"] = "4096",
+                ["creation-time"] = "jan/01/2025 10:00:00"
+            }
+        ]);
+        _client.ExecuteAsync(Arg.Any<ApiCommand>(), Arg.Any<CancellationToken>()).Returns(result);
+
+        var output = await RouterResources.GetFiles(_routerManager, "main");
+
+        Assert.Contains("Files", output);
+        Assert.Contains("backup-20250101.rsc", output);
+        Assert.Contains("4096", output);
+    }
 }

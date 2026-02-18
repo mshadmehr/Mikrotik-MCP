@@ -225,7 +225,7 @@
 - [x] Create `RouterOsFixture` shared xUnit fixture for integration tests
 - [x] Create `TestRouterManager` for tool-level integration testing
 - [x] Write protocol diagnostic tests (sequential command isolation, error recovery, empty results)
-- [x] All 391 tests passing (76 API unit + 252 MCP unit + 63 MCP integration)
+- [x] All 512 tests passing (76 API unit + 373 MCP unit + 63 MCP integration)
 
 ### 5.7 - Documentation & Final Polish
 
@@ -302,9 +302,9 @@
 
 ### 8.6 - MCP Resources for New Features
 
-- [ ] Add `mikrotik://{router}/firewall/mangle` resource
-- [ ] Add `mikrotik://{router}/firewall/address-list` resource
-- [ ] Add `mikrotik://{router}/routing/tables` resource
-- [ ] Add `mikrotik://{router}/routing/rules` resource
-- [ ] Add `mikrotik://{router}/files` resource
-- [ ] Write unit tests for new resources
+- [x] Add `mikrotik://{router}/firewall/mangle` resource
+- [x] Add `mikrotik://{router}/firewall/address-list` resource
+- [x] Add `mikrotik://{router}/routing/tables` resource
+- [x] Add `mikrotik://{router}/routing/rules` resource
+- [x] Add `mikrotik://{router}/files` resource
+- [x] Write unit tests for new resources (5 tests)

@@ -153,4 +153,69 @@ public sealed class RouterResources
         if (items.Count > 50) items = items.Skip(items.Count - 50).ToList();
         return ResponseFormatter.FormatTable(items, "System Log (last 50 entries)");
     }
+
+    [McpServerResource(UriTemplate = "mikrotik://{router}/firewall/mangle", Name = "Firewall Mangle"),
+     Description("List firewall mangle rules")]
+    public static async Task<string> GetFirewallMangle(
+        IRouterManager routerManager,
+        string router)
+    {
+        var client = routerManager.GetClient(router);
+        var command = new ApiCommand("/ip/firewall/mangle/print")
+            .PropList("chain", "action", "src-address", "dst-address", "protocol", "dst-port", "new-connection-mark", "new-packet-mark", "new-routing-mark", "disabled", "comment");
+        var result = await client.ExecuteAsync(command).ConfigureAwait(false);
+        return ResponseFormatter.FormatTable(result.ToList(), "Firewall Mangle Rules");
+    }
+
+    [McpServerResource(UriTemplate = "mikrotik://{router}/firewall/address-list", Name = "Firewall Address List"),
+     Description("List firewall address list entries")]
+    public static async Task<string> GetFirewallAddressList(
+        IRouterManager routerManager,
+        string router)
+    {
+        var client = routerManager.GetClient(router);
+        var command = new ApiCommand("/ip/firewall/address-list/print")
+            .PropList("list", "address", "timeout", "dynamic", "disabled", "comment");
+        var result = await client.ExecuteAsync(command).ConfigureAwait(false);
+        return ResponseFormatter.FormatTable(result.ToList(), "Firewall Address List");
+    }
+
+    [McpServerResource(UriTemplate = "mikrotik://{router}/routing/tables", Name = "Routing Tables"),
+     Description("List routing tables")]
+    public static async Task<string> GetRoutingTables(
+        IRouterManager routerManager,
+        string router)
+    {
+        var client = routerManager.GetClient(router);
+        var command = new ApiCommand("/routing/table/print")
+            .PropList("name", "fib");
+        var result = await client.ExecuteAsync(command).ConfigureAwait(false);
+        return ResponseFormatter.FormatTable(result.ToList(), "Routing Tables");
+    }
+
+    [McpServerResource(UriTemplate = "mikrotik://{router}/routing/rules", Name = "Routing Rules"),
+     Description("List routing rules")]
+    public static async Task<string> GetRoutingRules(
+        IRouterManager routerManager,
+        string router)
+    {
+        var client = routerManager.GetClient(router);
+        var command = new ApiCommand("/routing/rule/print")
+            .PropList("dst-address", "src-address", "routing-mark", "action", "table", "disabled", "comment");
+        var result = await client.ExecuteAsync(command).ConfigureAwait(false);
+        return ResponseFormatter.FormatTable(result.ToList(), "Routing Rules");
+    }
+
+    [McpServerResource(UriTemplate = "mikrotik://{router}/files", Name = "Files"),
+     Description("List files")]
+    public static async Task<string> GetFiles(
+        IRouterManager routerManager,
+        string router)
+    {
+        var client = routerManager.GetClient(router);
+        var command = new ApiCommand("/file/print")
+            .PropList("name", "type", "size", "creation-time");
+        var result = await client.ExecuteAsync(command).ConfigureAwait(false);
+        return ResponseFormatter.FormatTable(result.ToList(), "Files");
+    }
 }
