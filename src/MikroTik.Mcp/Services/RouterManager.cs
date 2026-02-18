@@ -135,6 +135,26 @@ public sealed partial class RouterManager : IRouterManager, IAsyncDisposable
         return GetClient(_defaultIdentifier);
     }
 
+    public RouterCredentials GetCredentials(string routerIdentifier)
+    {
+        if (!_named.TryGetValue(routerIdentifier, out var options))
+        {
+            throw new KeyNotFoundException($"No router found with identifier '{routerIdentifier}'.");
+        }
+
+        return new RouterCredentials(options.Host, options.Username, options.Password);
+    }
+
+    public RouterCredentials GetDefaultCredentials()
+    {
+        if (_defaultIdentifier is null)
+        {
+            throw new InvalidOperationException(
+                "No router connections configured. Use the 'connect' tool to connect to a router first.");
+        }
+        return GetCredentials(_defaultIdentifier);
+    }
+
     public async ValueTask DisposeAsync()
     {
         await _pool.DisposeAsync().ConfigureAwait(false);

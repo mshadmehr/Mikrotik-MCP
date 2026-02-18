@@ -225,7 +225,7 @@
 - [x] Create `RouterOsFixture` shared xUnit fixture for integration tests
 - [x] Create `TestRouterManager` for tool-level integration testing
 - [x] Write protocol diagnostic tests (sequential command isolation, error recovery, empty results)
-- [x] All 512 tests passing (76 API unit + 373 MCP unit + 63 MCP integration)
+- [x] All 563 tests passing (102 API unit + 398 MCP unit + 63 MCP integration)
 
 ### 5.7 - Documentation & Final Polish
 
@@ -293,12 +293,13 @@
 
 ### 8.5 - FTP Client for Binary File Transfer
 
-- [ ] Create `src/MikroTik.RouterOs.Api/Ftp/IFtpClient.cs` - FTP client interface
-- [ ] Create `src/MikroTik.RouterOs.Api/Ftp/FtpClient.cs` - FTP client implementation
-- [ ] Create `src/MikroTik.RouterOs.Api/Ftp/FtpOptions.cs` - FTP connection options
-- [ ] Add upload_file and download_file tools to `FileTools.cs`
-- [ ] Write unit tests: `FtpClientTests.cs`
-- [ ] Write unit tests for upload/download tools in `FileToolsTests.cs`
+- [x] Create `src/MikroTik.RouterOs.Api/Ftp/IFtpClient.cs` - FTP client interface
+- [x] Create `src/MikroTik.RouterOs.Api/Ftp/FtpClient.cs` - FTP client implementation (raw TCP, PASV mode)
+- [x] Create `src/MikroTik.RouterOs.Api/Ftp/FtpOptions.cs` - FTP connection options
+- [x] Create `Tools/FtpTools.cs` - upload_file, download_file, list_ftp_files, delete_ftp_file
+- [x] Add `GetCredentials`/`GetDefaultCredentials` to IRouterManager for FTP credential access
+- [x] Write unit tests: `FtpClientTests.cs` (26 tests)
+- [x] Write unit tests for FTP tools in `FtpToolsTests.cs` (included in MCP test count)
 
 ### 8.6 - MCP Resources for New Features
 

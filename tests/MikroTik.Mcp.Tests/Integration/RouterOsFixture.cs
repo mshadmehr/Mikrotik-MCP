@@ -77,6 +77,12 @@ internal sealed class TestRouterManager(IRouterOsApiClient client) : IRouterMana
         => [new("test", "test", "127.0.0.1", 12728, false, "Connected")];
 
     public IRouterOsApiClient GetDefaultClient() => client;
+
+    public RouterCredentials GetCredentials(string routerIdentifier)
+        => new("127.0.0.1", "admin", "");
+
+    public RouterCredentials GetDefaultCredentials()
+        => new("127.0.0.1", "admin", "");
 }
 
 [CollectionDefinition("RouterOS")]

@@ -22,6 +22,12 @@ public interface IRouterManager
 
     /// <summary>Get the default router client (first connected or pre-configured).</summary>
     IRouterOsApiClient GetDefaultClient();
+
+    /// <summary>Get the connection credentials (host, username, password) for a router.</summary>
+    RouterCredentials GetCredentials(string routerIdentifier);
+
+    /// <summary>Get the connection credentials for the default router.</summary>
+    RouterCredentials GetDefaultCredentials();
 }
 
 /// <summary>
@@ -34,3 +40,11 @@ public sealed record RouterConnectionInfo(
     int Port,
     bool UseSsl,
     string State);
+
+/// <summary>
+/// Credentials and host information for connecting to a router via non-API protocols (e.g., FTP).
+/// </summary>
+public sealed record RouterCredentials(
+    string Host,
+    string Username,
+    string Password);
