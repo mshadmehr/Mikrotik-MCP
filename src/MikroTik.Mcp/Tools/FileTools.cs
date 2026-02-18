@@ -1,0 +1,125 @@
+using System.ComponentModel;
+using MikroTik.Mcp.Helpers;
+using MikroTik.Mcp.Services;
+using MikroTik.RouterOs.Api.Commands;
+using ModelContextProtocol.Server;
+
+namespace MikroTik.Mcp.Tools;
+
+[McpServerToolType]
+public sealed class FileTools
+{
+    [McpServerTool, Description("List files on the router")]
+    public static async Task<string> ListFiles(
+        IRouterManager routerManager,
+        [Description("Filter by file type (e.g., 'backup', 'script', 'package')")] string? type = null,
+        [Description("Router identifier. Leave empty for default router.")] string? router = null)
+    {
+        try
+        {
+            var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);
+            var command = new ApiCommand("/file/print")
+                .PropList(".id", "name", "type", "size", "creation-time");
+
+            if (type is not null) command.Where("type", type);
+
+            var result = await client.ExecuteAsync(command).ConfigureAwait(false);
+            return ResponseFormatter.FormatTable(result.ToList(), "Files",
+                ["name", "type", "size", "creation-time"]);
+        }
+        catch (Exception ex)
+        {
+            return ResponseFormatter.FormatError(ex.Message);
+        }
+    }
+
+    [McpServerTool, Description("Get the contents of a file on the router")]
+    public static async Task<string> GetFileContents(
+        IRouterManager routerManager,
+        [Description("File name")] string name,
+        [Description("Router identifier. Leave empty for default router.")] string? router = null)
+    {
+        try
+        {
+            var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);
+            var command = new ApiCommand("/file/print")
+                .Where("name", name);
+
+            var result = await client.ExecuteAsync(command).ConfigureAwait(false);
+
+            if (result.Count == 0)
+                return ResponseFormatter.FormatError($"File not found: {name}");
+
+            if (result[0].TryGetValue("contents", out var contents))
+                return $"File: {name}\n\n{contents}";
+
+            return ResponseFormatter.FormatError($"File '{name}' has no contents (may be binary or empty).");
+        }
+        catch (Exception ex)
+        {
+            return ResponseFormatter.FormatError(ex.Message);
+        }
+    }
+
+    [McpServerTool, Description("Remove a file from the router")]
+    public static async Task<string> RemoveFile(
+        IRouterManager routerManager,
+        [Description("File name to remove")] string name,
+        [Description("Router identifier. Leave empty for default router.")] string? router = null)
+    {
+        try
+        {
+            var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);
+
+            // Find the file by name to get its .id
+            var findCommand = new ApiCommand("/file/print")
+                .PropList(".id", "name")
+                .Where("name", name);
+
+            var findResult = await client.ExecuteAsync(findCommand).ConfigureAwait(false);
+
+            if (findResult.Count == 0)
+                return ResponseFormatter.FormatError($"File not found: {name}");
+
+            var fileId = findResult[0][".id"];
+
+            // Remove the file by its .id
+            var removeCommand = new ApiCommand("/file/remove").Id(fileId);
+            await client.ExecuteAsync(removeCommand).ConfigureAwait(false);
+
+            return ResponseFormatter.FormatConfirmation($"File removed: {name}");
+        }
+        catch (Exception ex)
+        {
+            return ResponseFormatter.FormatError(ex.Message);
+        }
+    }
+
+    [McpServerTool, Description("Download a file from a URL to the router")]
+    public static async Task<string> FetchUrl(
+        IRouterManager routerManager,
+        [Description("URL to fetch")] string url,
+        [Description("Destination file path on the router")] string? dstPath = null,
+        [Description("Router identifier. Leave empty for default router.")] string? router = null)
+    {
+        try
+        {
+            var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);
+            var command = new ApiCommand("/tool/fetch")
+                .Attribute("url", url);
+
+            if (dstPath is not null) command.Attribute("dst-path", dstPath);
+
+            var result = await client.ExecuteAsync(command).ConfigureAwait(false);
+
+            if (result.Count == 1)
+                return ResponseFormatter.FormatSingle(result[0], "Fetch Result");
+
+            return ResponseFormatter.FormatConfirmation($"Fetch completed: {url}");
+        }
+        catch (Exception ex)
+        {
+            return ResponseFormatter.FormatError(ex.Message);
+        }
+    }
+}

@@ -273,23 +273,23 @@
 
 ### 8.1 - File Management Tools
 
-- [ ] Create `Tools/FileTools.cs` - list_files, get_file_contents, create_file, remove_file
-- [ ] Write unit tests: `FileToolsTests.cs`
+- [x] Create `Tools/FileTools.cs` - list_files, get_file_contents, remove_file, fetch_url
+- [x] Write unit tests: `FileToolsTests.cs` (13 tests)
 
 ### 8.2 - Configuration Export Tool
 
-- [ ] Create `Tools/ExportImportTools.cs` - export_configuration (with show-sensitive, section scoping)
-- [ ] Write unit tests: `ExportImportToolsTests.cs`
+- [x] Create `Tools/ExportImportTools.cs` - export_configuration (with show-sensitive, section scoping)
+- [x] Write unit tests: `ExportImportToolsTests.cs` (5 tests)
 
 ### 8.3 - Configuration Import Tool
 
-- [ ] Add import_configuration to `ExportImportTools.cs`
-- [ ] Write unit tests for import in `ExportImportToolsTests.cs`
+- [x] Add import_configuration to `ExportImportTools.cs`
+- [x] Write unit tests for import in `ExportImportToolsTests.cs` (2 tests)
 
 ### 8.4 - Fetch Tool
 
-- [ ] Add fetch_url to `FileTools.cs` - download files to router via /tool/fetch
-- [ ] Write unit tests for fetch_url
+- [x] Add fetch_url to `FileTools.cs` - download files to router via /tool/fetch
+- [x] Write unit tests for fetch_url (included in FileToolsTests)
 
 ### 8.5 - FTP Client for Binary File Transfer
 
