@@ -11,7 +11,7 @@ RUN dotnet restore src/MikroTik.Mcp/MikroTik.Mcp.csproj
 
 # Copy source and publish
 COPY src/ src/
-RUN dotnet publish src/MikroTik.Mcp/MikroTik.Mcp.csproj -c Release -o /app --no-restore
+RUN dotnet publish src/MikroTik.Mcp/MikroTik.Mcp.csproj -c Release -o /app
 
 # Runtime stage (Ubuntu-based)
 FROM mcr.microsoft.com/dotnet/runtime:10.0 AS runtime

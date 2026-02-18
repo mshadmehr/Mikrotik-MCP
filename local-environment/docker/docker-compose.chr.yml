@@ -1,0 +1,12 @@
+services:
+  mikrotik-chr:
+    image: evilfreelancer/docker-routeros:latest
+    container_name: mikrotik-chr-test
+    privileged: true
+    ports:
+      - "12728:8728"   # API
+      - "12729:8729"   # API-SSL
+      - "12222:22"     # SSH
+      - "12080:80"     # WebFig
+      - "12291:8291"   # WinBox
+    restart: unless-stopped

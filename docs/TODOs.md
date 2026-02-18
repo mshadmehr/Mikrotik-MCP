@@ -207,24 +207,29 @@
 - [x] Create `Prompts/DiagnosticPrompts.cs` - diagnose_connectivity, security_audit, configure_basic_firewall
 - [x] Write unit tests for DiagnosticPrompts (12 tests)
 
-### 5.4 - Docker Support
+### 5.4 - Input Validation
+
+- [x] Create `Helpers/InputValidator.cs` - validate IP, CIDR, MAC, interface names, ports, command paths, firewall chains/actions, protocols, hostnames
+- [x] Write unit tests for InputValidator (42 tests)
+
+### 5.5 - Docker Support
 
 - [x] Create `docker/Dockerfile` (multi-stage, Ubuntu-based runtime)
 - [x] Create `docker/docker-compose.yml`
 - [x] Verify Docker build succeeds
-- [x] Verify Docker image runs (stdio MCP server)
+- [x] Verify Docker image runs (stdio MCP server — tested with JSON-RPC initialize handshake)
 
-### 5.5 - Testing Infrastructure
+### 5.6 - Testing Infrastructure
 
 - [x] Set up MikroTik CHR test instance (Docker: `evilfreelancer/docker-routeros:latest` on port 12728)
 - [x] Create `RouterOsFixture` shared xUnit fixture for integration tests
 - [x] Create `TestRouterManager` for tool-level integration testing
 - [x] Write protocol diagnostic tests (sequential command isolation, error recovery, empty results)
-- [x] All 261 tests passing (198 unit + 63 integration)
+- [x] All 391 tests passing (76 API unit + 252 MCP unit + 63 MCP integration)
 
-### 5.6 - Documentation & Final Polish
+### 5.7 - Documentation & Final Polish
 
 - [x] Create `README.md` with usage examples, configuration, Claude Desktop/Code setup
 - [x] Create `LICENSE` (MIT)
-- [x] Create local-environment with Docker and Kubernetes configurations
+- [x] Create local-environment with Docker Compose configuration for CHR test instance
 - [x] Final review and cleanup

@@ -1,8 +1,8 @@
 services:
   mikrotik-mcp:
     build:
-      context: ../
-      dockerfile: docker/Dockerfile
+      context: ../../
+      dockerfile: local-environment/docker/Dockerfile
     stdin_open: true
     environment:
       - MIKROTIK__Routers__0__Name=${MIKROTIK_NAME:-default}
