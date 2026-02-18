@@ -243,8 +243,8 @@
 
 ### 6.2 - Firewall Address List Tools
 
-- [ ] Create `Tools/FirewallAddressListTools.cs` - list, add, remove address list entries
-- [ ] Write unit tests: `FirewallAddressListToolsTests.cs`
+- [x] Create `Tools/FirewallAddressListTools.cs` - list, add, remove address list entries
+- [x] Write unit tests: `FirewallAddressListToolsTests.cs` (6 tests)
 
 ### 6.3 - Firewall Raw Tools *(deferred to future phase)*
 
