@@ -325,6 +325,92 @@ public class InputValidatorTests
         Assert.NotNull(InputValidator.ValidateHost(input, "host"));
     }
 
+    // --- ValidateMangleAction ---
+
+    [Theory]
+    [InlineData("accept")]
+    [InlineData("mark-connection")]
+    [InlineData("mark-packet")]
+    [InlineData("mark-routing")]
+    [InlineData("passthrough")]
+    [InlineData("log")]
+    [InlineData("jump")]
+    [InlineData("Mark-Connection")]
+    public void ValidateMangleAction_Valid_Returns_Null(string input)
+    {
+        Assert.Null(InputValidator.ValidateMangleAction(input, "action"));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("invalid-action")]
+    [InlineData("drop")]
+    public void ValidateMangleAction_Invalid_Returns_Error(string? input)
+    {
+        Assert.NotNull(InputValidator.ValidateMangleAction(input, "action"));
+    }
+
+    // --- ValidateAddressListName ---
+
+    [Theory]
+    [InlineData("blocklist")]
+    [InlineData("my-list")]
+    [InlineData("whitelist_v2")]
+    [InlineData("Banned")]
+    public void ValidateAddressListName_Valid_Returns_Null(string input)
+    {
+        Assert.Null(InputValidator.ValidateAddressListName(input, "list"));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("has space")]
+    [InlineData("123starts-with-number")]
+    [InlineData("list@name")]
+    public void ValidateAddressListName_Invalid_Returns_Error(string? input)
+    {
+        Assert.NotNull(InputValidator.ValidateAddressListName(input, "list"));
+    }
+
+    [Fact]
+    public void ValidateAddressListName_TooLong_Returns_Error()
+    {
+        var input = "a" + new string('b', 64);
+        Assert.NotNull(InputValidator.ValidateAddressListName(input, "list"));
+    }
+
+    // --- ValidateRoutingMark ---
+
+    [Theory]
+    [InlineData("to_vpn")]
+    [InlineData("main")]
+    [InlineData("isp-backup")]
+    [InlineData("VPN_mark")]
+    public void ValidateRoutingMark_Valid_Returns_Null(string input)
+    {
+        Assert.Null(InputValidator.ValidateRoutingMark(input, "routing-mark"));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("has space")]
+    [InlineData("123numeric")]
+    [InlineData("mark@bad")]
+    public void ValidateRoutingMark_Invalid_Returns_Error(string? input)
+    {
+        Assert.NotNull(InputValidator.ValidateRoutingMark(input, "routing-mark"));
+    }
+
+    [Fact]
+    public void ValidateRoutingMark_TooLong_Returns_Error()
+    {
+        var input = "a" + new string('b', 64);
+        Assert.NotNull(InputValidator.ValidateRoutingMark(input, "routing-mark"));
+    }
+
     // --- ValidateAll ---
 
     [Fact]

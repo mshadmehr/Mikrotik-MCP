@@ -252,10 +252,10 @@
 
 ### 6.4 - Input Validation Updates
 
-- [ ] Add `ValidateMangleAction()` to `InputValidator.cs`
-- [ ] Add `ValidateAddressListName()` to `InputValidator.cs`
-- [ ] Add `ValidateRoutingMark()` to `InputValidator.cs`
-- [ ] Write unit tests for new validators in `InputValidatorTests.cs`
+- [x] Add `ValidateMangleAction()` to `InputValidator.cs`
+- [x] Add `ValidateAddressListName()` to `InputValidator.cs`
+- [x] Add `ValidateRoutingMark()` to `InputValidator.cs`
+- [x] Write unit tests for new validators in `InputValidatorTests.cs`
 
 ## Phase 7: Advanced Routing
 

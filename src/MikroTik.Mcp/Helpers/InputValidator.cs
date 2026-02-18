@@ -261,6 +261,63 @@ public static partial class InputValidator
     }
 
     /// <summary>
+    /// Validates a firewall mangle action.
+    /// </summary>
+    public static string? ValidateMangleAction(string? value, string paramName)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return $"{paramName} cannot be empty.";
+
+        var validActions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "accept", "add-dst-to-address-list", "add-src-to-address-list",
+            "change-dscp", "change-mss", "change-ttl", "clear-df",
+            "fasttrack-connection", "jump", "log", "mark-connection",
+            "mark-packet", "mark-routing", "passthrough", "return",
+            "set-priority", "sniff-pc", "sniff-tzsp", "strip-ipv4-options"
+        };
+
+        if (!validActions.Contains(value))
+            return $"{paramName} '{value}' is not a recognized mangle action. Valid actions: {string.Join(", ", validActions.Order())}.";
+
+        return null;
+    }
+
+    /// <summary>
+    /// Validates a firewall address list name (alphanumeric, hyphens, underscores).
+    /// </summary>
+    public static string? ValidateAddressListName(string? value, string paramName)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return $"{paramName} cannot be empty.";
+
+        if (value.Length > 64)
+            return $"{paramName} '{value}' is too long (max 64 characters).";
+
+        if (!AddressListNameRegex().IsMatch(value))
+            return $"{paramName} '{value}' contains invalid characters (only letters, digits, hyphens, and underscores allowed).";
+
+        return null;
+    }
+
+    /// <summary>
+    /// Validates a routing mark name (alphanumeric, hyphens, underscores).
+    /// </summary>
+    public static string? ValidateRoutingMark(string? value, string paramName)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return $"{paramName} cannot be empty.";
+
+        if (value.Length > 64)
+            return $"{paramName} '{value}' is too long (max 64 characters).";
+
+        if (!RoutingMarkRegex().IsMatch(value))
+            return $"{paramName} '{value}' contains invalid characters (only letters, digits, hyphens, and underscores allowed).";
+
+        return null;
+    }
+
+    /// <summary>
     /// Helper: returns the first non-null error from a sequence of validations.
     /// Usage: ValidateAll(ValidateIp(ip, "ip"), ValidateMac(mac, "mac"))
     /// </summary>
@@ -288,4 +345,10 @@ public static partial class InputValidator
 
     [GeneratedRegex(@"^[a-zA-Z0-9]([a-zA-Z0-9\-]*[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9\-]*[a-zA-Z0-9])?)*$")]
     private static partial Regex HostnameRegex();
+
+    [GeneratedRegex(@"^[a-zA-Z][a-zA-Z0-9\-_]*$")]
+    private static partial Regex AddressListNameRegex();
+
+    [GeneratedRegex(@"^[a-zA-Z][a-zA-Z0-9\-_]*$")]
+    private static partial Regex RoutingMarkRegex();
 }
