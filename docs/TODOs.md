@@ -238,8 +238,8 @@
 
 ### 6.1 - Firewall Mangle Tools
 
-- [ ] Create `Tools/FirewallMangleTools.cs` - list, add, remove, enable, disable, move mangle rules
-- [ ] Write unit tests: `FirewallMangleToolsTests.cs`
+- [x] Create `Tools/FirewallMangleTools.cs` - list, add, remove, enable, disable, move mangle rules
+- [x] Write unit tests: `FirewallMangleToolsTests.cs` (10 tests)
 
 ### 6.2 - Firewall Address List Tools
 
