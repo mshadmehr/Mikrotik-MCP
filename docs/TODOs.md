@@ -233,3 +233,78 @@
 - [x] Create `LICENSE` (MIT)
 - [x] Create local-environment with Docker Compose configuration for CHR test instance
 - [x] Final review and cleanup
+
+## Phase 6: Extended Firewall Tools
+
+### 6.1 - Firewall Mangle Tools
+
+- [ ] Create `Tools/FirewallMangleTools.cs` - list, add, remove, enable, disable, move mangle rules
+- [ ] Write unit tests: `FirewallMangleToolsTests.cs`
+
+### 6.2 - Firewall Address List Tools
+
+- [ ] Create `Tools/FirewallAddressListTools.cs` - list, add, remove address list entries
+- [ ] Write unit tests: `FirewallAddressListToolsTests.cs`
+
+### 6.3 - Firewall Raw Tools *(deferred to future phase)*
+
+- [ ] Create `Tools/FirewallRawTools.cs` - list, add, remove raw rules (mirrors filter, operates before conntrack)
+
+### 6.4 - Input Validation Updates
+
+- [ ] Add `ValidateMangleAction()` to `InputValidator.cs`
+- [ ] Add `ValidateAddressListName()` to `InputValidator.cs`
+- [ ] Add `ValidateRoutingMark()` to `InputValidator.cs`
+- [ ] Write unit tests for new validators in `InputValidatorTests.cs`
+
+## Phase 7: Advanced Routing
+
+### 7.1 - Routing Table Tools
+
+- [ ] Create `Tools/RoutingTableTools.cs` - list, add, remove routing tables
+- [ ] Write unit tests: `RoutingTableToolsTests.cs`
+
+### 7.2 - Routing Rule Tools
+
+- [ ] Add routing rule tools to `RoutingTableTools.cs` - list, add, remove routing rules
+- [ ] Write unit tests for routing rules in `RoutingTableToolsTests.cs`
+
+## Phase 8: Export/Import & File Operations
+
+### 8.1 - File Management Tools
+
+- [ ] Create `Tools/FileTools.cs` - list_files, get_file_contents, create_file, remove_file
+- [ ] Write unit tests: `FileToolsTests.cs`
+
+### 8.2 - Configuration Export Tool
+
+- [ ] Create `Tools/ExportImportTools.cs` - export_configuration (with show-sensitive, section scoping)
+- [ ] Write unit tests: `ExportImportToolsTests.cs`
+
+### 8.3 - Configuration Import Tool
+
+- [ ] Add import_configuration to `ExportImportTools.cs`
+- [ ] Write unit tests for import in `ExportImportToolsTests.cs`
+
+### 8.4 - Fetch Tool
+
+- [ ] Add fetch_url to `FileTools.cs` - download files to router via /tool/fetch
+- [ ] Write unit tests for fetch_url
+
+### 8.5 - FTP Client for Binary File Transfer
+
+- [ ] Create `src/MikroTik.RouterOs.Api/Ftp/IFtpClient.cs` - FTP client interface
+- [ ] Create `src/MikroTik.RouterOs.Api/Ftp/FtpClient.cs` - FTP client implementation
+- [ ] Create `src/MikroTik.RouterOs.Api/Ftp/FtpOptions.cs` - FTP connection options
+- [ ] Add upload_file and download_file tools to `FileTools.cs`
+- [ ] Write unit tests: `FtpClientTests.cs`
+- [ ] Write unit tests for upload/download tools in `FileToolsTests.cs`
+
+### 8.6 - MCP Resources for New Features
+
+- [ ] Add `mikrotik://{router}/firewall/mangle` resource
+- [ ] Add `mikrotik://{router}/firewall/address-list` resource
+- [ ] Add `mikrotik://{router}/routing/tables` resource
+- [ ] Add `mikrotik://{router}/routing/rules` resource
+- [ ] Add `mikrotik://{router}/files` resource
+- [ ] Write unit tests for new resources

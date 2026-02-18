@@ -979,3 +979,367 @@ Guided basic firewall setup.
 **Arguments**: `wan_interface` (WAN interface name), `lan_subnet` (LAN subnet), `router` (optional)
 
 **Returns messages** with a step-by-step firewall configuration template.
+
+---
+
+## 20. Firewall Mangle Tools
+
+**File**: `FirewallMangleTools.cs`
+
+### `list_firewall_mangle_rules`
+
+List firewall mangle rules.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `chain` | string | no | Filter by chain (prerouting, input, forward, output, postrouting) |
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/firewall/mangle/print` with `.proplist=.id,chain,action,src-address,dst-address,protocol,dst-port,new-connection-mark,new-packet-mark,new-routing-mark,passthrough,comment,disabled,bytes,packets`
+Optional query: `?chain=<chain>`
+**Returns**: Numbered table of mangle rules.
+
+### `add_firewall_mangle_rule`
+
+Add a firewall mangle rule.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `chain` | string | yes | Chain (prerouting, input, forward, output, postrouting) |
+| `action` | string | yes | Action (accept, mark-connection, mark-packet, mark-routing, passthrough, log, jump, return, etc.) |
+| `src_address` | string | no | Source address/subnet |
+| `dst_address` | string | no | Destination address/subnet |
+| `protocol` | string | no | Protocol (tcp, udp, icmp, etc.) |
+| `dst_port` | string | no | Destination port(s) |
+| `src_port` | string | no | Source port(s) |
+| `in_interface` | string | no | Input interface |
+| `out_interface` | string | no | Output interface |
+| `connection_mark` | string | no | Match connection mark |
+| `packet_mark` | string | no | Match packet mark |
+| `routing_mark` | string | no | Match routing mark |
+| `new_connection_mark` | string | no | Set new connection mark |
+| `new_packet_mark` | string | no | Set new packet mark |
+| `new_routing_mark` | string | no | Set new routing mark |
+| `passthrough` | bool | no | Pass to next rule (default: true) |
+| `comment` | string | no | Rule comment |
+| `disabled` | bool | no | Create disabled (default: false) |
+| `place_before` | string | no | Place before this rule ID |
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/firewall/mangle/add` with corresponding attributes
+**Returns**: Confirmation with new rule ID.
+
+### `remove_firewall_mangle_rule`
+
+Remove a firewall mangle rule.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | Rule ID |
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/firewall/mangle/remove` with `=.id=<id>`
+**Returns**: Confirmation.
+
+### `enable_firewall_mangle_rule` / `disable_firewall_mangle_rule`
+
+Enable or disable a firewall mangle rule.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | Rule ID |
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/firewall/mangle/enable` or `/ip/firewall/mangle/disable` with `=.id=<id>`
+**Returns**: Confirmation.
+
+### `move_firewall_mangle_rule`
+
+Move a firewall mangle rule to a different position.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | Rule ID to move |
+| `destination` | string | no | Rule ID to place before (omit to move to end) |
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/firewall/mangle/move` with `=.id=<id>` and optional `=destination=<dest_id>`
+**Returns**: Confirmation.
+
+---
+
+## 21. Firewall Address List Tools
+
+**File**: `FirewallAddressListTools.cs`
+
+### `list_firewall_address_list`
+
+List firewall address list entries.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `list` | string | no | Filter by list name |
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/firewall/address-list/print` with `.proplist=.id,list,address,timeout,creation-time,dynamic,disabled,comment`
+Optional query: `?list=<name>`
+**Returns**: Table of address list entries.
+
+### `add_firewall_address_list_entry`
+
+Add an entry to a firewall address list.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `list` | string | yes | Address list name |
+| `address` | string | yes | IP address or subnet |
+| `timeout` | string | no | Auto-remove timeout (e.g., "1d", "12h", "30m") |
+| `comment` | string | no | Comment |
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/firewall/address-list/add` with corresponding attributes
+**Returns**: Confirmation with new entry ID.
+
+### `remove_firewall_address_list_entry`
+
+Remove an entry from a firewall address list.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | Entry ID |
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/firewall/address-list/remove` with `=.id=<id>`
+**Returns**: Confirmation.
+
+---
+
+## 22. Routing Table & Rule Tools
+
+**File**: `RoutingTableTools.cs`
+
+### `list_routing_tables`
+
+List routing tables.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/table/print` with `.proplist=.id,name,fib`
+**Returns**: Table of routing tables.
+
+### `add_routing_table`
+
+Add a routing table.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | Table name |
+| `fib` | bool | no | Create FIB for this table (default: true) |
+| `comment` | string | no | Comment |
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/table/add` with `=name=`, optional `=fib=`
+**Returns**: Confirmation with new table ID.
+
+### `remove_routing_table`
+
+Remove a routing table.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | Table ID |
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/table/remove` with `=.id=<id>`
+**Returns**: Confirmation.
+
+### `list_routing_rules`
+
+List routing rules.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/rule/print` with `.proplist=.id,src-address,dst-address,routing-mark,action,table,disabled,comment`
+**Returns**: Table of routing rules.
+
+### `add_routing_rule`
+
+Add a routing rule.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `action` | string | yes | Action (lookup, lookup-only-in-table, drop, unreachable) |
+| `table` | string | no | Routing table to look up in |
+| `src_address` | string | no | Source address/subnet |
+| `dst_address` | string | no | Destination address/subnet |
+| `routing_mark` | string | no | Match routing mark |
+| `comment` | string | no | Comment |
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/rule/add` with corresponding attributes
+**Returns**: Confirmation with new rule ID.
+
+### `remove_routing_rule`
+
+Remove a routing rule.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | Rule ID |
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/rule/remove` with `=.id=<id>`
+**Returns**: Confirmation.
+
+---
+
+## 23. File Management Tools
+
+**File**: `FileTools.cs`
+
+### `list_files`
+
+List files on the router.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `router` | string | no | Router identifier |
+
+**API**: `/file/print` with `.proplist=.id,name,type,size,creation-time`
+**Returns**: Table of files with name, type, size, creation time.
+
+### `get_file_contents`
+
+Get the contents of a text file on the router.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | File name |
+| `router` | string | no | Router identifier |
+
+**API**: `/file/print` with `?name=<name>` and `.proplist=name,contents`
+**Returns**: File contents as text. Only works for text files.
+
+### `create_file`
+
+Create or overwrite a text file on the router.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | File name |
+| `contents` | string | yes | File contents |
+| `router` | string | no | Router identifier |
+
+**API**: `/file/set` with `=.id=<name>` and `=contents=<contents>` (file must exist first, created by writing content)
+**Returns**: Confirmation.
+
+### `remove_file`
+
+Remove a file from the router.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | File name or ID |
+| `router` | string | no | Router identifier |
+
+**API**: `/file/remove` with `=.id=<name>`
+**Returns**: Confirmation.
+
+### `fetch_url`
+
+Download a file from a URL to the router.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `url` | string | yes | URL to download from |
+| `dst_path` | string | no | Destination file name on router |
+| `mode` | string | no | Transfer mode (http, https, ftp, tftp — default: http) |
+| `router` | string | no | Router identifier |
+
+**API**: `/tool/fetch` with `=url=`, optional `=dst-path=`, `=mode=`
+**Returns**: Confirmation with downloaded file details (status, downloaded bytes, file name).
+
+---
+
+## 24. Export/Import Tools
+
+**File**: `ExportImportTools.cs`
+
+### `export_configuration`
+
+Export router configuration.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `section` | string | no | Configuration section to export (e.g., "ip/firewall", "interface") |
+| `show_sensitive` | bool | no | Include sensitive data like passwords (default: false) |
+| `file` | string | no | Save to router file (omit to return text directly) |
+| `router` | string | no | Router identifier |
+
+**API**: `/export` with optional `=section=`, `=show-sensitive=`, `=file=`
+- Without `file`: returns export text directly as tool output
+- With `file`: saves to router filesystem, returns confirmation
+**Returns**: Export text or file save confirmation.
+
+### `import_configuration`
+
+Import configuration from a file on the router.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `file_name` | string | yes | File on router to import (upload text via create_file first, then import) |
+| `router` | string | no | Router identifier |
+
+**API**: `/import` with `=file-name=<name>`
+**Returns**: Import result/confirmation.
+
+---
+
+## 25. FTP Client for Binary File Transfer
+
+**File**: `FileTools.cs` (tools), `src/MikroTik.RouterOs.Api/Ftp/` (API layer)
+
+### `upload_file`
+
+Upload a file to the router via FTP.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `remote_path` | string | yes | Destination file path on the router |
+| `content_base64` | string | yes | Base64-encoded file content |
+| `router` | string | no | Router identifier |
+
+**API**: FTP PUT to router's FTP server (same credentials as API, port 21)
+**Returns**: Confirmation with uploaded file name and size.
+
+### `download_file`
+
+Download a file from the router via FTP.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `remote_path` | string | yes | Source file path on the router |
+| `router` | string | no | Router identifier |
+
+**API**: FTP GET from router's FTP server
+**Returns**: File content as base64-encoded string with file name and size.
+
+---
+
+## 26. Extended MCP Resources
+
+**File**: `RouterResources.cs` (modified)
+
+Additional URI template resources:
+
+| URI Template | Description | API Command |
+|---|---|---|
+| `mikrotik://{router}/firewall/mangle` | Firewall mangle rules | `/ip/firewall/mangle/print` |
+| `mikrotik://{router}/firewall/address-list` | Firewall address lists | `/ip/firewall/address-list/print` |
+| `mikrotik://{router}/routing/tables` | Routing tables | `/routing/table/print` |
+| `mikrotik://{router}/routing/rules` | Routing rules | `/routing/rule/print` |
+| `mikrotik://{router}/files` | Files on router | `/file/print` |
