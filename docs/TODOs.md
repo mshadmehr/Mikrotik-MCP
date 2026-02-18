@@ -261,13 +261,13 @@
 
 ### 7.1 - Routing Table Tools
 
-- [ ] Create `Tools/RoutingTableTools.cs` - list, add, remove routing tables
-- [ ] Write unit tests: `RoutingTableToolsTests.cs`
+- [x] Create `Tools/RoutingTableTools.cs` - list, add, remove routing tables
+- [x] Write unit tests: `RoutingTableToolsTests.cs`
 
 ### 7.2 - Routing Rule Tools
 
-- [ ] Add routing rule tools to `RoutingTableTools.cs` - list, add, remove routing rules
-- [ ] Write unit tests for routing rules in `RoutingTableToolsTests.cs`
+- [x] Add routing rule tools to `RoutingTableTools.cs` - list, add, remove routing rules
+- [x] Write unit tests for routing rules in `RoutingTableToolsTests.cs` (10 tests total)
 
 ## Phase 8: Export/Import & File Operations
 
