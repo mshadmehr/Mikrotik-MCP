@@ -106,6 +106,30 @@ public class BgpToolsTests
     }
 
     [Fact]
+    public async Task EnableBgpInstance_Returns_Confirmation()
+    {
+        _client.ExecuteAsync(Arg.Any<ApiCommand>(), Arg.Any<CancellationToken>())
+            .Returns(ApiCommandResult.Success());
+
+        var output = await BgpTools.EnableBgpInstance(_routerManager, "*1");
+
+        Assert.Contains("enabled", output, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("*1", output);
+    }
+
+    [Fact]
+    public async Task DisableBgpInstance_Returns_Confirmation()
+    {
+        _client.ExecuteAsync(Arg.Any<ApiCommand>(), Arg.Any<CancellationToken>())
+            .Returns(ApiCommandResult.Success());
+
+        var output = await BgpTools.DisableBgpInstance(_routerManager, "*1");
+
+        Assert.Contains("disabled", output, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("*1", output);
+    }
+
+    [Fact]
     public async Task ListBgpInstances_Error_Returns_Error_Message()
     {
         _client.ExecuteAsync(Arg.Any<ApiCommand>(), Arg.Any<CancellationToken>())
@@ -115,5 +139,123 @@ public class BgpToolsTests
 
         Assert.Contains("Error", output);
         Assert.Contains("connection timeout", output);
+    }
+
+    // --- BGP Connections ---
+
+    [Fact]
+    public async Task ListBgpConnections_Returns_Connections()
+    {
+        var result = ApiCommandResult.SuccessWithRows([
+            new Dictionary<string, string>
+            {
+                ["name"] = "peer1",
+                ["remote.address"] = "10.0.0.1",
+                ["remote.as"] = "65001",
+                ["local.role"] = "ebgp",
+                ["connect"] = "yes",
+                ["listen"] = "yes",
+            },
+        ]);
+        _client.ExecuteAsync(Arg.Any<ApiCommand>(), Arg.Any<CancellationToken>()).Returns(result);
+
+        var output = await BgpTools.ListBgpConnections(_routerManager);
+
+        Assert.Contains("peer1", output);
+        Assert.Contains("10.0.0.1", output);
+        Assert.Contains("65001", output);
+        Assert.Contains("ebgp", output);
+    }
+
+    [Fact]
+    public async Task ListBgpConnections_Empty_Returns_None()
+    {
+        _client.ExecuteAsync(Arg.Any<ApiCommand>(), Arg.Any<CancellationToken>())
+            .Returns(ApiCommandResult.SuccessWithRows([]));
+
+        var output = await BgpTools.ListBgpConnections(_routerManager);
+
+        Assert.Contains("none", output, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task AddBgpConnection_Returns_Confirmation()
+    {
+        _client.ExecuteAsync(Arg.Any<ApiCommand>(), Arg.Any<CancellationToken>())
+            .Returns(ApiCommandResult.Success("*1"));
+
+        var output = await BgpTools.AddBgpConnection(
+            _routerManager, name: "peer1", remoteAddress: "10.0.0.1",
+            remoteAs: "65001", localRole: "ebgp");
+
+        Assert.Contains("added", output, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("peer1", output);
+        Assert.Contains("10.0.0.1", output);
+    }
+
+    [Fact]
+    public async Task AddBgpConnection_With_All_Options()
+    {
+        _client.ExecuteAsync(Arg.Any<ApiCommand>(), Arg.Any<CancellationToken>())
+            .Returns(ApiCommandResult.Success("*2"));
+
+        var output = await BgpTools.AddBgpConnection(
+            _routerManager, name: "peer2", remoteAddress: "10.0.0.2",
+            remoteAs: "65002", localRole: "ibgp", multihop: true,
+            templates: "default", instance: "default",
+            tcpMd5Key: "secret", comment: "iBGP peer");
+
+        Assert.Contains("added", output, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("peer2", output);
+    }
+
+    [Fact]
+    public async Task RemoveBgpConnection_Returns_Confirmation()
+    {
+        _client.ExecuteAsync(Arg.Any<ApiCommand>(), Arg.Any<CancellationToken>())
+            .Returns(ApiCommandResult.Success());
+
+        var output = await BgpTools.RemoveBgpConnection(_routerManager, "*1");
+
+        Assert.Contains("removed", output, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("*1", output);
+    }
+
+    [Fact]
+    public async Task SetBgpConnection_Returns_Confirmation()
+    {
+        _client.ExecuteAsync(Arg.Any<ApiCommand>(), Arg.Any<CancellationToken>())
+            .Returns(ApiCommandResult.Success());
+
+        var output = await BgpTools.SetBgpConnection(
+            _routerManager, id: "*1", remoteAddress: "10.0.0.3",
+            localRole: "ebgp-customer");
+
+        Assert.Contains("updated", output, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("*1", output);
+    }
+
+    [Fact]
+    public async Task EnableBgpConnection_Returns_Confirmation()
+    {
+        _client.ExecuteAsync(Arg.Any<ApiCommand>(), Arg.Any<CancellationToken>())
+            .Returns(ApiCommandResult.Success());
+
+        var output = await BgpTools.EnableBgpConnection(_routerManager, "*2");
+
+        Assert.Contains("enabled", output, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("*2", output);
+    }
+
+    [Fact]
+    public async Task DisableBgpConnection_Returns_Confirmation()
+    {
+        _client.ExecuteAsync(Arg.Any<ApiCommand>(), Arg.Any<CancellationToken>())
+            .Returns(ApiCommandResult.Success());
+
+        var output = await BgpTools.DisableBgpConnection(_routerManager, "*2");
+
+        Assert.Contains("disabled", output, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("*2", output);
     }
 }

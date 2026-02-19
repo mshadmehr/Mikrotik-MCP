@@ -328,8 +328,8 @@
 
 ### 9.2 - BGP Connection Tools
 
-- [ ] Add BGP connection tools to `BgpTools.cs` — `list_bgp_connections`, `add_bgp_connection`, `remove_bgp_connection`, `set_bgp_connection`, `enable_bgp_connection`, `disable_bgp_connection`
-- [ ] Write unit tests for BGP connection tools
+- [x] Add BGP connection tools to `BgpTools.cs` — `list_bgp_connections`, `add_bgp_connection`, `remove_bgp_connection`, `set_bgp_connection`, `enable_bgp_connection`, `disable_bgp_connection`
+- [x] Write unit tests for BGP connection tools (8 tests + 2 instance enable/disable tests)
 
 ### 9.3 - BGP Template Tools
 
