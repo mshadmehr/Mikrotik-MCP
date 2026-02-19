@@ -412,6 +412,92 @@ public static partial class InputValidator
     }
 
     /// <summary>
+    /// Validates an OSPF area ID (IP-like format: "0.0.0.0", "0.0.0.1").
+    /// </summary>
+    public static string? ValidateOspfAreaId(string? value, string paramName)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return $"{paramName} cannot be empty.";
+
+        // Area IDs use IP address format (4 octets)
+        if (value.Split('.').Length != 4)
+            return $"{paramName} '{value}' is not a valid OSPF area ID (expected IP format: 0.0.0.0).";
+
+        if (!System.Net.IPAddress.TryParse(value, out var addr) || addr.AddressFamily != System.Net.Sockets.AddressFamily.InterNetwork)
+            return $"{paramName} '{value}' is not a valid OSPF area ID (expected IP format: 0.0.0.0).";
+
+        return null;
+    }
+
+    /// <summary>
+    /// Validates an OSPF area type.
+    /// </summary>
+    public static string? ValidateOspfAreaType(string? value, string paramName)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return $"{paramName} cannot be empty.";
+
+        var validTypes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "default", "stub", "nssa"
+        };
+
+        if (!validTypes.Contains(value))
+            return $"{paramName} '{value}' is not a valid OSPF area type. Valid types: {string.Join(", ", validTypes.Order())}.";
+
+        return null;
+    }
+
+    /// <summary>
+    /// Validates an OSPF network type.
+    /// </summary>
+    public static string? ValidateOspfNetworkType(string? value, string paramName)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return $"{paramName} cannot be empty.";
+
+        var validTypes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "broadcast", "nbma", "ptp", "ptmp", "ptp-unnumbered", "virtual-link"
+        };
+
+        if (!validTypes.Contains(value))
+            return $"{paramName} '{value}' is not a valid OSPF network type. Valid types: {string.Join(", ", validTypes.Order())}.";
+
+        return null;
+    }
+
+    /// <summary>
+    /// Validates an OSPF authentication method.
+    /// </summary>
+    public static string? ValidateOspfAuth(string? value, string paramName)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return $"{paramName} cannot be empty.";
+
+        var validMethods = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "simple", "md5", "sha1", "sha256", "sha384", "sha512"
+        };
+
+        if (!validMethods.Contains(value))
+            return $"{paramName} '{value}' is not a valid OSPF auth method. Valid methods: {string.Join(", ", validMethods.Order())}.";
+
+        return null;
+    }
+
+    /// <summary>
+    /// Validates an OSPF version (2 or 3).
+    /// </summary>
+    public static string? ValidateOspfVersion(int value, string paramName)
+    {
+        if (value != 2 && value != 3)
+            return $"{paramName} {value} is not a valid OSPF version (must be 2 or 3).";
+
+        return null;
+    }
+
+    /// <summary>
     /// Helper: returns the first non-null error from a sequence of validations.
     /// Usage: ValidateAll(ValidateIp(ip, "ip"), ValidateMac(mac, "mac"))
     /// </summary>

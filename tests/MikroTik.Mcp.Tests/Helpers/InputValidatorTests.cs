@@ -576,6 +576,169 @@ public class InputValidatorTests
         Assert.Contains("not a valid originate-default", result);
     }
 
+    // --- ValidateOspfAreaId ---
+
+    [Theory]
+    [InlineData("0.0.0.0")]
+    [InlineData("0.0.0.1")]
+    [InlineData("10.0.0.0")]
+    [InlineData("255.255.255.255")]
+    public void ValidateOspfAreaId_Valid_Returns_Null(string input)
+    {
+        Assert.Null(InputValidator.ValidateOspfAreaId(input, "area-id"));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void ValidateOspfAreaId_Empty_Returns_Error(string? input)
+    {
+        var result = InputValidator.ValidateOspfAreaId(input, "area-id");
+        Assert.NotNull(result);
+        Assert.Contains("cannot be empty", result);
+    }
+
+    [Theory]
+    [InlineData("abc")]
+    [InlineData("0.0.0")]
+    [InlineData("999.999.999.999")]
+    [InlineData("1")]
+    public void ValidateOspfAreaId_Invalid_Returns_Error(string input)
+    {
+        var result = InputValidator.ValidateOspfAreaId(input, "area-id");
+        Assert.NotNull(result);
+        Assert.Contains("not a valid OSPF area ID", result);
+    }
+
+    // --- ValidateOspfAreaType ---
+
+    [Theory]
+    [InlineData("default")]
+    [InlineData("stub")]
+    [InlineData("nssa")]
+    [InlineData("Stub")]
+    [InlineData("NSSA")]
+    public void ValidateOspfAreaType_Valid_Returns_Null(string input)
+    {
+        Assert.Null(InputValidator.ValidateOspfAreaType(input, "type"));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    public void ValidateOspfAreaType_Empty_Returns_Error(string? input)
+    {
+        var result = InputValidator.ValidateOspfAreaType(input, "type");
+        Assert.NotNull(result);
+        Assert.Contains("cannot be empty", result);
+    }
+
+    [Theory]
+    [InlineData("invalid")]
+    [InlineData("backbone")]
+    [InlineData("totally-stubby")]
+    public void ValidateOspfAreaType_Invalid_Returns_Error(string input)
+    {
+        var result = InputValidator.ValidateOspfAreaType(input, "type");
+        Assert.NotNull(result);
+        Assert.Contains("not a valid OSPF area type", result);
+    }
+
+    // --- ValidateOspfNetworkType ---
+
+    [Theory]
+    [InlineData("broadcast")]
+    [InlineData("nbma")]
+    [InlineData("ptp")]
+    [InlineData("ptmp")]
+    [InlineData("ptp-unnumbered")]
+    [InlineData("virtual-link")]
+    [InlineData("Broadcast")]
+    public void ValidateOspfNetworkType_Valid_Returns_Null(string input)
+    {
+        Assert.Null(InputValidator.ValidateOspfNetworkType(input, "type"));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    public void ValidateOspfNetworkType_Empty_Returns_Error(string? input)
+    {
+        var result = InputValidator.ValidateOspfNetworkType(input, "type");
+        Assert.NotNull(result);
+        Assert.Contains("cannot be empty", result);
+    }
+
+    [Theory]
+    [InlineData("invalid")]
+    [InlineData("point-to-point")]
+    [InlineData("multicast")]
+    public void ValidateOspfNetworkType_Invalid_Returns_Error(string input)
+    {
+        var result = InputValidator.ValidateOspfNetworkType(input, "type");
+        Assert.NotNull(result);
+        Assert.Contains("not a valid OSPF network type", result);
+    }
+
+    // --- ValidateOspfAuth ---
+
+    [Theory]
+    [InlineData("simple")]
+    [InlineData("md5")]
+    [InlineData("sha1")]
+    [InlineData("sha256")]
+    [InlineData("sha384")]
+    [InlineData("sha512")]
+    [InlineData("MD5")]
+    public void ValidateOspfAuth_Valid_Returns_Null(string input)
+    {
+        Assert.Null(InputValidator.ValidateOspfAuth(input, "auth"));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    public void ValidateOspfAuth_Empty_Returns_Error(string? input)
+    {
+        var result = InputValidator.ValidateOspfAuth(input, "auth");
+        Assert.NotNull(result);
+        Assert.Contains("cannot be empty", result);
+    }
+
+    [Theory]
+    [InlineData("invalid")]
+    [InlineData("none")]
+    [InlineData("hmac")]
+    public void ValidateOspfAuth_Invalid_Returns_Error(string input)
+    {
+        var result = InputValidator.ValidateOspfAuth(input, "auth");
+        Assert.NotNull(result);
+        Assert.Contains("not a valid OSPF auth method", result);
+    }
+
+    // --- ValidateOspfVersion ---
+
+    [Theory]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void ValidateOspfVersion_Valid_Returns_Null(int input)
+    {
+        Assert.Null(InputValidator.ValidateOspfVersion(input, "version"));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(4)]
+    [InlineData(-1)]
+    public void ValidateOspfVersion_Invalid_Returns_Error(int input)
+    {
+        var result = InputValidator.ValidateOspfVersion(input, "version");
+        Assert.NotNull(result);
+        Assert.Contains("not a valid OSPF version", result);
+    }
+
     // --- ValidateAll ---
 
     [Fact]
