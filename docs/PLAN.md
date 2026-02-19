@@ -341,6 +341,34 @@ Environment variable overrides:
 5. **MCP protocol tests** verifying tool schemas, parameter validation, and error responses
 6. **Optional**: Integration tests against a real RouterOS device (CHR in Docker or GNS3)
 
+### Phase 9: Dynamic Routing Protocols (BGP & OSPF)
+
+**Goal**: Implement comprehensive tools for managing BGP and OSPF routing protocols on RouterOS 7.x.
+
+#### 9.1 - BGP Tools
+- BGP Instance management (list, add, remove, set)
+- BGP Connection management (list, add, remove, set, enable/disable)
+- BGP Template management (list, add, remove, set)
+- BGP Session monitoring (list active sessions — read-only)
+- BGP RPKI management (list, add, remove)
+- Input validation for BGP-specific fields (AS numbers, AFI, roles, etc.)
+
+#### 9.2 - OSPF Tools
+- OSPF Instance management (list, add, remove, set, enable/disable)
+- OSPF Area management (list, add, remove, set)
+- OSPF Area Range management (list, add, remove — route summarization)
+- OSPF Interface Template management (list, add, remove, set, enable/disable)
+- OSPF Interface monitoring (list active interfaces — read-only)
+- OSPF Neighbor monitoring (list neighbors — read-only)
+- OSPF LSA database viewing (list LSAs — read-only)
+- OSPF Static Neighbor management (list, add, remove — for NBMA networks)
+- Input validation for OSPF-specific fields (area IDs, network types, auth methods, etc.)
+
+#### 9.3 - BGP & OSPF Resources and Prompts
+- MCP Resources for BGP (instances, connections, sessions, templates)
+- MCP Resources for OSPF (instances, areas, interfaces, neighbors, LSA)
+- `diagnose_routing` MCP prompt for guided routing diagnostics
+
 ## Non-Goals (Out of Scope for v1)
 
 - Streamable HTTP transport (stdio is sufficient for local AI agent use)

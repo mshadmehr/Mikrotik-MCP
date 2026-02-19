@@ -318,3 +318,101 @@
 - [x] Add `mikrotik://{router}/files` resource
 - [x] Write unit tests for new resources (5 tests)
 - [x] Write integration tests: `NewResourcesIntegrationTests.cs` (5 tests against live CHR)
+
+## Phase 9: Dynamic Routing Protocols (BGP & OSPF)
+
+### 9.1 - BGP Instance Tools
+
+- [ ] Create `Tools/BgpTools.cs` — `list_bgp_instances`, `add_bgp_instance`, `remove_bgp_instance`, `set_bgp_instance`
+- [ ] Write unit tests: `BgpToolsTests.cs` for instance tools
+
+### 9.2 - BGP Connection Tools
+
+- [ ] Add BGP connection tools to `BgpTools.cs` — `list_bgp_connections`, `add_bgp_connection`, `remove_bgp_connection`, `set_bgp_connection`, `enable_bgp_connection`, `disable_bgp_connection`
+- [ ] Write unit tests for BGP connection tools
+
+### 9.3 - BGP Template Tools
+
+- [ ] Add BGP template tools to `BgpTools.cs` — `list_bgp_templates`, `add_bgp_template`, `remove_bgp_template`, `set_bgp_template`
+- [ ] Write unit tests for BGP template tools
+
+### 9.4 - BGP Session & RPKI Tools
+
+- [ ] Add BGP session tool to `BgpTools.cs` — `list_bgp_sessions` (read-only)
+- [ ] Add BGP RPKI tools to `BgpTools.cs` — `list_bgp_rpki`, `add_bgp_rpki`, `remove_bgp_rpki`
+- [ ] Write unit tests for BGP session and RPKI tools
+
+### 9.5 - BGP Input Validation
+
+- [ ] Add `ValidateAsNumber()` to `InputValidator.cs` — validate 32-bit AS numbers (0-4294967295)
+- [ ] Add `ValidateBgpRole()` to `InputValidator.cs` — validate local.role values (ebgp, ibgp, ebgp-customer, etc.)
+- [ ] Add `ValidateBgpAfi()` to `InputValidator.cs` — validate address family identifiers (ip, ipv6, l2vpn, vpnv4, vpnv6, evpn)
+- [ ] Add `ValidateNexthopChoice()` to `InputValidator.cs` — validate nexthop-choice values
+- [ ] Add `ValidateDefaultOriginate()` to `InputValidator.cs` — validate originate-default values (never, always, if-installed)
+- [ ] Write unit tests for all new BGP validators
+
+### 9.6 - BGP Integration Tests
+
+- [ ] Write integration tests: `BgpToolsIntegrationTests.cs` (against live CHR)
+
+### 9.7 - OSPF Instance Tools
+
+- [ ] Create `Tools/OspfTools.cs` — `list_ospf_instances`, `add_ospf_instance`, `remove_ospf_instance`, `set_ospf_instance`, `enable_ospf_instance`, `disable_ospf_instance`
+- [ ] Write unit tests: `OspfToolsTests.cs` for instance tools
+
+### 9.8 - OSPF Area Tools
+
+- [ ] Add OSPF area tools to `OspfTools.cs` — `list_ospf_areas`, `add_ospf_area`, `remove_ospf_area`, `set_ospf_area`
+- [ ] Write unit tests for OSPF area tools
+
+### 9.9 - OSPF Area Range Tools
+
+- [ ] Add OSPF area range tools to `OspfTools.cs` — `list_ospf_area_ranges`, `add_ospf_area_range`, `remove_ospf_area_range`
+- [ ] Write unit tests for OSPF area range tools
+
+### 9.10 - OSPF Interface Template Tools
+
+- [ ] Add OSPF interface template tools to `OspfTools.cs` — `list_ospf_interface_templates`, `add_ospf_interface_template`, `remove_ospf_interface_template`, `set_ospf_interface_template`, `enable_ospf_interface_template`, `disable_ospf_interface_template`
+- [ ] Write unit tests for OSPF interface template tools
+
+### 9.11 - OSPF Monitoring Tools (Read-Only)
+
+- [ ] Add OSPF monitoring tools to `OspfTools.cs` — `list_ospf_interfaces`, `list_ospf_neighbors`, `list_ospf_lsa`
+- [ ] Write unit tests for OSPF monitoring tools
+
+### 9.12 - OSPF Static Neighbor Tools
+
+- [ ] Add OSPF static neighbor tools to `OspfTools.cs` — `list_ospf_static_neighbors`, `add_ospf_static_neighbor`, `remove_ospf_static_neighbor`
+- [ ] Write unit tests for OSPF static neighbor tools
+
+### 9.13 - OSPF Input Validation
+
+- [ ] Add `ValidateOspfAreaId()` to `InputValidator.cs` — validate area ID format (IP-like: 0.0.0.0)
+- [ ] Add `ValidateOspfAreaType()` to `InputValidator.cs` — validate area type (default, stub, nssa)
+- [ ] Add `ValidateOspfNetworkType()` to `InputValidator.cs` — validate network type (broadcast, nbma, ptp, ptmp, ptp-unnumbered, virtual-link)
+- [ ] Add `ValidateOspfAuth()` to `InputValidator.cs` — validate auth method (simple, md5, sha1, sha256, sha384, sha512)
+- [ ] Add `ValidateOspfVersion()` to `InputValidator.cs` — validate OSPF version (2, 3)
+- [ ] Write unit tests for all new OSPF validators
+
+### 9.14 - OSPF Integration Tests
+
+- [ ] Write integration tests: `OspfToolsIntegrationTests.cs` (against live CHR)
+
+### 9.15 - BGP & OSPF MCP Resources
+
+- [ ] Add `mikrotik://{router}/routing/bgp/instances` resource to `RouterResources.cs`
+- [ ] Add `mikrotik://{router}/routing/bgp/connections` resource
+- [ ] Add `mikrotik://{router}/routing/bgp/sessions` resource
+- [ ] Add `mikrotik://{router}/routing/bgp/templates` resource
+- [ ] Add `mikrotik://{router}/routing/ospf/instances` resource
+- [ ] Add `mikrotik://{router}/routing/ospf/areas` resource
+- [ ] Add `mikrotik://{router}/routing/ospf/interfaces` resource
+- [ ] Add `mikrotik://{router}/routing/ospf/neighbors` resource
+- [ ] Add `mikrotik://{router}/routing/ospf/lsa` resource
+- [ ] Write unit tests for all new BGP & OSPF resources
+- [ ] Write integration tests for new resources (against live CHR)
+
+### 9.16 - Routing Diagnostic Prompt
+
+- [ ] Add `diagnose_routing` prompt to `DiagnosticPrompts.cs` — guided BGP/OSPF diagnostic workflow
+- [ ] Write unit tests for the new routing diagnostic prompt

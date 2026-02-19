@@ -1439,11 +1439,659 @@ Delete a file on the router via FTP.
 
 ---
 
-## 27. Extended MCP Resources
+## 28. BGP Tools
+
+**File**: `BgpTools.cs`
+
+### `list_bgp_instances`
+
+List BGP instances.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/bgp/instance/print` with `.proplist=.id,name,as,router-id,routing-table,vrf,cluster-id,ignore-as-path-len,disabled`
+**Returns**: Table of BGP instances.
+
+### `add_bgp_instance`
+
+Add a BGP instance.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | Instance name |
+| `as` | string | yes | BGP autonomous system number (0-4294967295) |
+| `routerId` | string | no | Router ID (IP address or router-id instance name) |
+| `routingTable` | string | no | Routing table name (default: main) |
+| `vrf` | string | no | VRF name (default: main) |
+| `clusterId` | string | no | Route reflector cluster ID |
+| `ignoreAsPathLen` | bool | no | Ignore AS_PATH length in route selection |
+| `comment` | string | no | Comment |
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/bgp/instance/add`
+**Returns**: Confirmation with new instance ID.
+
+### `remove_bgp_instance`
+
+Remove a BGP instance.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | Instance ID |
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/bgp/instance/remove`
+**Returns**: Confirmation.
+
+### `set_bgp_instance`
+
+Modify an existing BGP instance.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | Instance ID or name |
+| `as` | string | no | BGP autonomous system number |
+| `routerId` | string | no | Router ID |
+| `routingTable` | string | no | Routing table name |
+| `vrf` | string | no | VRF name |
+| `clusterId` | string | no | Route reflector cluster ID |
+| `ignoreAsPathLen` | bool | no | Ignore AS_PATH length |
+| `comment` | string | no | Comment |
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/bgp/instance/set`
+**Returns**: Confirmation.
+
+### `list_bgp_connections`
+
+List BGP connections (outgoing and incoming templates).
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/bgp/connection/print` with `.proplist=.id,name,remote.address,remote.as,remote.port,local.address,local.port,local.role,connect,listen,multihop,templates,instance,tcp-md5-key,disabled`
+**Returns**: Table of BGP connections.
+
+### `add_bgp_connection`
+
+Add a BGP connection.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | Connection name |
+| `remoteAddress` | string | yes | Remote peer IP address |
+| `remoteAs` | string | no | Remote AS number |
+| `remotePort` | int | no | Remote port (default: 179) |
+| `localAddress` | string | no | Local address |
+| `localPort` | int | no | Local port (default: 179) |
+| `localRole` | string | no | Local role (ebgp, ibgp, ebgp-customer, ebgp-peer, ebgp-provider, ebgp-rs, ebgp-rs-client, ibgp-rr) |
+| `connect` | bool | no | Allow initiating connections (default: true) |
+| `listen` | bool | no | Listen for incoming connections (default: true) |
+| `multihop` | bool | no | Remote peer is more than one hop away |
+| `templates` | string | no | Comma-separated template names to inherit from |
+| `instance` | string | no | BGP instance name |
+| `tcpMd5Key` | string | no | TCP MD5 authentication key |
+| `disabled` | bool | no | Create disabled (default: false) |
+| `comment` | string | no | Comment |
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/bgp/connection/add`
+**Returns**: Confirmation with new connection ID.
+
+### `remove_bgp_connection`
+
+Remove a BGP connection.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | Connection ID |
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/bgp/connection/remove`
+**Returns**: Confirmation.
+
+### `set_bgp_connection`
+
+Modify an existing BGP connection.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | Connection ID or name |
+| `remoteAddress` | string | no | Remote peer IP address |
+| `remoteAs` | string | no | Remote AS number |
+| `localAddress` | string | no | Local address |
+| `localRole` | string | no | Local role |
+| `connect` | bool | no | Allow initiating connections |
+| `listen` | bool | no | Listen for incoming connections |
+| `multihop` | bool | no | Multi-hop |
+| `templates` | string | no | Template names |
+| `instance` | string | no | BGP instance name |
+| `disabled` | bool | no | Enable/disable |
+| `comment` | string | no | Comment |
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/bgp/connection/set`
+**Returns**: Confirmation.
+
+### `enable_bgp_connection` / `disable_bgp_connection`
+
+Enable or disable a BGP connection.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | Connection ID |
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/bgp/connection/enable` or `/routing/bgp/connection/disable`
+**Returns**: Confirmation.
+
+### `list_bgp_templates`
+
+List BGP templates (protocol configuration inherited by connections).
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/bgp/template/print` with `.proplist=.id,name,afi,as,hold-time,keepalive-time,multihop,nexthop-choice,use-bfd,disabled,input.filter,input.allow-as,input.accept-nlri,output.filter-chain,output.filter-select,output.network,output.redistribute,output.default-originate,output.as-override,output.remove-private-as,vrf,routing-table`
+**Returns**: Table of BGP templates.
+
+### `add_bgp_template`
+
+Add a BGP template.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | Template name |
+| `afi` | string | no | Address families (ip, ipv6, l2vpn, vpnv4, vpnv6, evpn — comma-separated) |
+| `as` | string | no | AS number (overrides instance) |
+| `holdTime` | string | no | Hold time (e.g., "3m", "30s") — default: 3m |
+| `keepaliveTime` | string | no | Keepalive interval |
+| `multihop` | bool | no | Multi-hop (default: false) |
+| `nexthopChoice` | string | no | Next-hop selection (default, force-self, propagate) |
+| `useBfd` | bool | no | Enable BFD (default: false) |
+| `inputFilter` | string | no | Input routing filter chain name |
+| `inputAllowAs` | int | no | Times to allow own AS in AS-PATH (0-10) |
+| `outputFilterChain` | string | no | Output routing filter chain name |
+| `outputFilterSelect` | string | no | Output routing select chain name |
+| `outputNetwork` | string | no | Address list name for local network advertisement |
+| `outputRedistribute` | string | no | Route types to redistribute (comma-separated: connected, static, ospf, rip, bgp, vpn, dhcp) |
+| `outputDefaultOriginate` | string | no | Default route distribution (never, always, if-installed) |
+| `outputAsOverride` | bool | no | Replace remote AS in AS-PATH |
+| `outputRemovePrivateAs` | bool | no | Remove private AS from AS-PATH |
+| `vrf` | string | no | VRF name |
+| `routingTable` | string | no | Routing table name |
+| `disabled` | bool | no | Create disabled (default: false) |
+| `comment` | string | no | Comment |
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/bgp/template/add`
+**Returns**: Confirmation with new template ID.
+
+### `remove_bgp_template`
+
+Remove a BGP template.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | Template ID |
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/bgp/template/remove`
+**Returns**: Confirmation.
+
+### `set_bgp_template`
+
+Modify an existing BGP template.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | Template ID or name |
+| (same optional parameters as `add_bgp_template`) | | | |
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/bgp/template/set`
+**Returns**: Confirmation.
+
+### `list_bgp_sessions`
+
+List active BGP sessions (read-only).
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/bgp/session/print`
+**Returns**: Table of active BGP sessions with remote address, remote AS, local AS, state, uptime, hold time, prefix count.
+
+### `list_bgp_rpki`
+
+List RPKI (Resource Public Key Infrastructure) server configurations.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/bgp/rpki/print`
+**Returns**: Table of RPKI configurations with group, address, port, refresh interval, status.
+
+### `add_bgp_rpki`
+
+Add an RPKI server configuration.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `group` | string | yes | RPKI group name |
+| `address` | string | yes | RTR server IP address |
+| `port` | int | no | RTR server port (default: 8282) |
+| `refreshInterval` | int | no | Refresh interval in seconds (default: 20) |
+| `comment` | string | no | Comment |
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/bgp/rpki/add`
+**Returns**: Confirmation.
+
+### `remove_bgp_rpki`
+
+Remove an RPKI server configuration.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | RPKI entry ID |
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/bgp/rpki/remove`
+**Returns**: Confirmation.
+
+---
+
+## 29. OSPF Tools
+
+**File**: `OspfTools.cs`
+
+### `list_ospf_instances`
+
+List OSPF instances.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/ospf/instance/print` with `.proplist=.id,name,version,router-id,vrf,redistribute,originate-default,in-filter,out-filter-chain,out-filter-select,domain-id,domain-tag,mpls-te-address,mpls-te-area,disabled`
+**Returns**: Table of OSPF instances.
+
+### `add_ospf_instance`
+
+Add an OSPF instance.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | Instance name |
+| `version` | int | no | OSPF version: 2 (IPv4) or 3 (IPv6) — default: 2 |
+| `routerId` | string | no | Router ID (IP or router-id instance name) |
+| `vrf` | string | no | VRF name (default: main) |
+| `redistribute` | string | no | Route types to redistribute (comma-separated: connected, static, bgp, rip, ospf, vpn, dhcp) |
+| `originateDefault` | string | no | Default route distribution (never, always, if-installed) |
+| `inFilter` | string | no | Input filter chain name |
+| `outFilterChain` | string | no | Output filter chain name |
+| `outFilterSelect` | string | no | Output filter select chain name |
+| `comment` | string | no | Comment |
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/ospf/instance/add`
+**Returns**: Confirmation with new instance ID.
+
+### `remove_ospf_instance`
+
+Remove an OSPF instance.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | Instance ID |
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/ospf/instance/remove`
+**Returns**: Confirmation.
+
+### `set_ospf_instance`
+
+Modify an existing OSPF instance.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | Instance ID or name |
+| (same optional parameters as `add_ospf_instance`) | | | |
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/ospf/instance/set`
+**Returns**: Confirmation.
+
+### `enable_ospf_instance` / `disable_ospf_instance`
+
+Enable or disable an OSPF instance.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | Instance ID |
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/ospf/instance/enable` or `/routing/ospf/instance/disable`
+**Returns**: Confirmation.
+
+### `list_ospf_areas`
+
+List OSPF areas.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `instance` | string | no | Filter by instance name |
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/ospf/area/print` with `.proplist=.id,name,area-id,instance,type,default-cost,no-summaries,nssa-translate,disabled`
+Optional query: `?instance=<name>`
+**Returns**: Table of OSPF areas.
+
+### `add_ospf_area`
+
+Add an OSPF area.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | Area name |
+| `areaId` | string | yes | Area ID (e.g., "0.0.0.0" for backbone) |
+| `instance` | string | yes | OSPF instance name |
+| `type` | string | no | Area type (default, stub, nssa) — default: default |
+| `defaultCost` | int | no | Default cost for injected LSAs in stub/NSSA areas |
+| `noSummaries` | bool | no | Block summary LSAs in stub area (totally stubby) |
+| `nssaTranslate` | string | no | NSSA type-7 to type-5 translation (yes, no, candidate) |
+| `comment` | string | no | Comment |
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/ospf/area/add`
+**Returns**: Confirmation with new area ID.
+
+### `remove_ospf_area`
+
+Remove an OSPF area.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | Area ID |
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/ospf/area/remove`
+**Returns**: Confirmation.
+
+### `set_ospf_area`
+
+Modify an existing OSPF area.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | Area ID or name |
+| (same optional parameters as `add_ospf_area`) | | | |
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/ospf/area/set`
+**Returns**: Confirmation.
+
+### `list_ospf_area_ranges`
+
+List OSPF area ranges (route summarization).
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `area` | string | no | Filter by area name |
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/ospf/area/range/print` with `.proplist=.id,prefix,area,advertise,cost,disabled`
+Optional query: `?area=<name>`
+**Returns**: Table of area ranges.
+
+### `add_ospf_area_range`
+
+Add an OSPF area range for route summarization.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `prefix` | string | yes | Network prefix (e.g., "10.0.0.0/16") |
+| `area` | string | yes | Area name |
+| `advertise` | bool | no | Advertise summary LSA (default: true) |
+| `cost` | int | no | Summary LSA cost |
+| `comment` | string | no | Comment |
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/ospf/area/range/add`
+**Returns**: Confirmation.
+
+### `remove_ospf_area_range`
+
+Remove an OSPF area range.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | Range ID |
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/ospf/area/range/remove`
+**Returns**: Confirmation.
+
+### `list_ospf_interface_templates`
+
+List OSPF interface templates.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `area` | string | no | Filter by area name |
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/ospf/interface-template/print` with `.proplist=.id,interfaces,networks,area,cost,priority,hello-interval,dead-interval,retransmit-interval,transmit-delay,type,auth,passive,instance-id,disabled`
+Optional query: `?area=<name>`
+**Returns**: Table of OSPF interface templates.
+
+### `add_ospf_interface_template`
+
+Add an OSPF interface template.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `area` | string | yes | OSPF area name |
+| `interfaces` | string | no | Interface name(s) or interface list |
+| `networks` | string | no | Network prefix(es) to match |
+| `cost` | int | no | Interface cost metric (0-65535) |
+| `priority` | int | no | DR election priority (0-255, 0 = ineligible) — default: 128 |
+| `helloInterval` | string | no | Hello interval (default: 10s) |
+| `deadInterval` | string | no | Dead interval (default: 40s) |
+| `retransmitInterval` | string | no | Retransmit interval (default: 5s) |
+| `transmitDelay` | string | no | Transmit delay (default: 1s) |
+| `type` | string | no | Network type (broadcast, nbma, ptp, ptmp, ptp-unnumbered, virtual-link) — default: broadcast |
+| `auth` | string | no | Authentication method (simple, md5, sha1, sha256, sha384, sha512) |
+| `authId` | int | no | Authentication key ID |
+| `authenticationKey` | string | no | Authentication key |
+| `passive` | bool | no | Passive interface (no OSPF traffic sent/received) |
+| `instanceId` | int | no | OSPFv3 instance ID (0-255) — default: 0 |
+| `vlinkNeighborId` | string | no | Virtual link neighbor router ID |
+| `vlinkTransitArea` | string | no | Virtual link transit area |
+| `disabled` | bool | no | Create disabled (default: false) |
+| `comment` | string | no | Comment |
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/ospf/interface-template/add`
+**Returns**: Confirmation with new template ID.
+
+### `remove_ospf_interface_template`
+
+Remove an OSPF interface template.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | Template ID |
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/ospf/interface-template/remove`
+**Returns**: Confirmation.
+
+### `set_ospf_interface_template`
+
+Modify an existing OSPF interface template.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | Template ID |
+| (same optional parameters as `add_ospf_interface_template`) | | | |
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/ospf/interface-template/set`
+**Returns**: Confirmation.
+
+### `enable_ospf_interface_template` / `disable_ospf_interface_template`
+
+Enable or disable an OSPF interface template.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | Template ID |
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/ospf/interface-template/enable` or `/routing/ospf/interface-template/disable`
+**Returns**: Confirmation.
+
+### `list_ospf_interfaces`
+
+List active OSPF interfaces (read-only, matched from templates).
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/ospf/interface/print`
+**Returns**: Table of active OSPF interfaces with area, cost, state, DR/BDR, priority, type.
+
+### `list_ospf_neighbors`
+
+List OSPF neighbors (read-only).
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `instance` | string | no | Filter by instance name |
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/ospf/neighbor/print` with `.proplist=.id,address,router-id,instance,area,state,adjacency,priority,dr,bdr,state-changes,db-summaries,ls-requests,ls-retransmits`
+Optional query: `?instance=<name>`
+**Returns**: Table of OSPF neighbors with state, adjacency duration, DR/BDR info.
+
+### `list_ospf_lsa`
+
+List OSPF LSA database entries (read-only).
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `instance` | string | no | Filter by instance name |
+| `type` | string | no | Filter by LSA type |
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/ospf/lsa/print` with `.proplist=.id,type,id,originator,area,instance,age,sequence,checksum,self-originated,flushing`
+Optional query: `?instance=<name>`, `?type=<type>`
+**Returns**: Table of LSA database entries.
+
+### `list_ospf_static_neighbors`
+
+List OSPF static neighbors (for NBMA networks).
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/ospf/static-neighbor/print` with `.proplist=.id,address,area,poll-interval,instance-id,disabled`
+**Returns**: Table of static neighbors.
+
+### `add_ospf_static_neighbor`
+
+Add an OSPF static neighbor.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `address` | string | yes | Neighbor IP address with interface (e.g., "10.0.0.2%ether1") |
+| `area` | string | yes | Area name |
+| `pollInterval` | string | no | Hello interval for down neighbors (default: 2m) |
+| `instanceId` | int | no | OSPFv3 instance ID (0-255) |
+| `disabled` | bool | no | Create disabled (default: false) |
+| `comment` | string | no | Comment |
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/ospf/static-neighbor/add`
+**Returns**: Confirmation.
+
+### `remove_ospf_static_neighbor`
+
+Remove an OSPF static neighbor.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | Neighbor ID |
+| `router` | string | no | Router identifier |
+
+**API**: `/routing/ospf/static-neighbor/remove`
+**Returns**: Confirmation.
+
+---
+
+## 30. Routing Protocol MCP Prompts
+
+**File**: `DiagnosticPrompts.cs` (extended)
+
+### `diagnose_routing`
+
+A guided routing protocol diagnostic workflow.
+
+**Arguments**: `protocol` (bgp or ospf), `router` (optional)
+
+**Returns messages**:
+```
+role: user
+content: |
+  I need to diagnose {protocol} routing issues on router {router}.
+  Please help me by:
+  1. Check the {protocol} instance configuration
+  2. Check {protocol} peer/neighbor status and adjacency states
+  3. Review the routing table for {protocol}-learned routes
+  4. Check interface status on {protocol}-enabled interfaces
+  5. Review {protocol}-specific log entries for errors
+  6. If BGP: check session states, hold time, AS path issues
+  7. If OSPF: check area configuration, LSA database, DR/BDR election
+  8. Provide a summary of findings and recommendations
+```
+
+---
+
+## 31. Extended MCP Resources (BGP & OSPF)
 
 **File**: `RouterResources.cs` (modified)
 
 Additional URI template resources:
+
+| URI Template | Description | API Command |
+|---|---|---|
+| `mikrotik://{router}/routing/bgp/instances` | BGP instances | `/routing/bgp/instance/print` |
+| `mikrotik://{router}/routing/bgp/connections` | BGP connections | `/routing/bgp/connection/print` |
+| `mikrotik://{router}/routing/bgp/sessions` | Active BGP sessions | `/routing/bgp/session/print` |
+| `mikrotik://{router}/routing/bgp/templates` | BGP templates | `/routing/bgp/template/print` |
+| `mikrotik://{router}/routing/ospf/instances` | OSPF instances | `/routing/ospf/instance/print` |
+| `mikrotik://{router}/routing/ospf/areas` | OSPF areas | `/routing/ospf/area/print` |
+| `mikrotik://{router}/routing/ospf/interfaces` | Active OSPF interfaces | `/routing/ospf/interface/print` |
+| `mikrotik://{router}/routing/ospf/neighbors` | OSPF neighbors | `/routing/ospf/neighbor/print` |
+| `mikrotik://{router}/routing/ospf/lsa` | OSPF LSA database | `/routing/ospf/lsa/print` |
+
+---
+
+## 32. Previously Added MCP Resources
+
+**File**: `RouterResources.cs` (modified)
+
+Additional URI template resources added in earlier phases:
 
 | URI Template | Description | API Command |
 |---|---|---|
