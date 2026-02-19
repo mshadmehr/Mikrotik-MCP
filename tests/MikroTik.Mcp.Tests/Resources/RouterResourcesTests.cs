@@ -475,4 +475,183 @@ public class RouterResourcesTests
         Assert.Contains("backup-20250101.rsc", output);
         Assert.Contains("4096", output);
     }
+
+    // --- BGP Resources ---
+
+    [Fact]
+    public async Task GetBgpInstances_Returns_Formatted_Table()
+    {
+        var result = ApiCommandResult.SuccessWithRows([
+            new Dictionary<string, string>
+            {
+                ["name"] = "default",
+                ["as"] = "65000",
+                ["router-id"] = "1.1.1.1",
+                ["disabled"] = "false"
+            }
+        ]);
+        _client.ExecuteAsync(Arg.Any<ApiCommand>(), Arg.Any<CancellationToken>()).Returns(result);
+
+        var output = await RouterResources.GetBgpInstances(_routerManager, "main");
+
+        Assert.Contains("BGP Instances", output);
+        Assert.Contains("65000", output);
+    }
+
+    [Fact]
+    public async Task GetBgpConnections_Returns_Formatted_Table()
+    {
+        var result = ApiCommandResult.SuccessWithRows([
+            new Dictionary<string, string>
+            {
+                ["name"] = "peer1",
+                ["remote.address"] = "10.0.0.1",
+                ["remote.as"] = "65001",
+                ["local.role"] = "ebgp",
+                ["disabled"] = "false"
+            }
+        ]);
+        _client.ExecuteAsync(Arg.Any<ApiCommand>(), Arg.Any<CancellationToken>()).Returns(result);
+
+        var output = await RouterResources.GetBgpConnections(_routerManager, "main");
+
+        Assert.Contains("BGP Connections", output);
+        Assert.Contains("peer1", output);
+    }
+
+    [Fact]
+    public async Task GetBgpSessions_Returns_Formatted_Table()
+    {
+        var result = ApiCommandResult.SuccessWithRows([
+            new Dictionary<string, string>
+            {
+                ["name"] = "peer1",
+                ["remote.address"] = "10.0.0.1",
+                ["established"] = "true"
+            }
+        ]);
+        _client.ExecuteAsync(Arg.Any<ApiCommand>(), Arg.Any<CancellationToken>()).Returns(result);
+
+        var output = await RouterResources.GetBgpSessions(_routerManager, "main");
+
+        Assert.Contains("BGP Sessions", output);
+    }
+
+    [Fact]
+    public async Task GetBgpTemplates_Returns_Formatted_Table()
+    {
+        var result = ApiCommandResult.SuccessWithRows([
+            new Dictionary<string, string>
+            {
+                ["name"] = "default",
+                ["afi"] = "ip",
+                ["hold-time"] = "3m",
+                ["disabled"] = "false"
+            }
+        ]);
+        _client.ExecuteAsync(Arg.Any<ApiCommand>(), Arg.Any<CancellationToken>()).Returns(result);
+
+        var output = await RouterResources.GetBgpTemplates(_routerManager, "main");
+
+        Assert.Contains("BGP Templates", output);
+        Assert.Contains("default", output);
+    }
+
+    // --- OSPF Resources ---
+
+    [Fact]
+    public async Task GetOspfInstances_Returns_Formatted_Table()
+    {
+        var result = ApiCommandResult.SuccessWithRows([
+            new Dictionary<string, string>
+            {
+                ["name"] = "default-v2",
+                ["version"] = "2",
+                ["router-id"] = "1.1.1.1",
+                ["disabled"] = "false"
+            }
+        ]);
+        _client.ExecuteAsync(Arg.Any<ApiCommand>(), Arg.Any<CancellationToken>()).Returns(result);
+
+        var output = await RouterResources.GetOspfInstances(_routerManager, "main");
+
+        Assert.Contains("OSPF Instances", output);
+        Assert.Contains("default-v2", output);
+    }
+
+    [Fact]
+    public async Task GetOspfAreas_Returns_Formatted_Table()
+    {
+        var result = ApiCommandResult.SuccessWithRows([
+            new Dictionary<string, string>
+            {
+                ["name"] = "backbone",
+                ["area-id"] = "0.0.0.0",
+                ["instance"] = "default-v2",
+                ["type"] = "default"
+            }
+        ]);
+        _client.ExecuteAsync(Arg.Any<ApiCommand>(), Arg.Any<CancellationToken>()).Returns(result);
+
+        var output = await RouterResources.GetOspfAreas(_routerManager, "main");
+
+        Assert.Contains("OSPF Areas", output);
+        Assert.Contains("backbone", output);
+    }
+
+    [Fact]
+    public async Task GetOspfInterfaces_Returns_Formatted_Table()
+    {
+        var result = ApiCommandResult.SuccessWithRows([
+            new Dictionary<string, string>
+            {
+                ["interface"] = "ether1",
+                ["area"] = "backbone",
+                ["cost"] = "10"
+            }
+        ]);
+        _client.ExecuteAsync(Arg.Any<ApiCommand>(), Arg.Any<CancellationToken>()).Returns(result);
+
+        var output = await RouterResources.GetOspfInterfaces(_routerManager, "main");
+
+        Assert.Contains("OSPF Interfaces", output);
+    }
+
+    [Fact]
+    public async Task GetOspfNeighbors_Returns_Formatted_Table()
+    {
+        var result = ApiCommandResult.SuccessWithRows([
+            new Dictionary<string, string>
+            {
+                ["address"] = "10.0.0.2",
+                ["router-id"] = "2.2.2.2",
+                ["state"] = "full"
+            }
+        ]);
+        _client.ExecuteAsync(Arg.Any<ApiCommand>(), Arg.Any<CancellationToken>()).Returns(result);
+
+        var output = await RouterResources.GetOspfNeighbors(_routerManager, "main");
+
+        Assert.Contains("OSPF Neighbors", output);
+    }
+
+    [Fact]
+    public async Task GetOspfLsa_Returns_Formatted_Table()
+    {
+        var result = ApiCommandResult.SuccessWithRows([
+            new Dictionary<string, string>
+            {
+                ["type"] = "router",
+                ["id"] = "1.1.1.1",
+                ["originator"] = "1.1.1.1",
+                ["area"] = "backbone"
+            }
+        ]);
+        _client.ExecuteAsync(Arg.Any<ApiCommand>(), Arg.Any<CancellationToken>()).Returns(result);
+
+        var output = await RouterResources.GetOspfLsa(_routerManager, "main");
+
+        Assert.Contains("OSPF LSA", output);
+        Assert.Contains("1.1.1.1", output);
+    }
 }

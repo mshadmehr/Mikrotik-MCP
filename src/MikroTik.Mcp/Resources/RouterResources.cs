@@ -231,4 +231,123 @@ public sealed class RouterResources
         var result = await client.ExecuteAsync(command).ConfigureAwait(false);
         return ResponseFormatter.FormatTable(result.ToList(), "Files");
     }
+
+    // --- BGP Resources ---
+
+    [McpServerResource(UriTemplate = "mikrotik://{router}/routing/bgp/instances", Name = "BGP Instances"),
+     Description("List BGP instances")]
+    public static async Task<string> GetBgpInstances(
+        IRouterManager routerManager,
+        string router)
+    {
+        var client = routerManager.GetClient(router);
+        var command = new ApiCommand("/routing/bgp/instance/print")
+            .PropList("name", "as", "router-id", "routing-table", "vrf", "disabled");
+        var result = await client.ExecuteAsync(command).ConfigureAwait(false);
+        return ResponseFormatter.FormatTable(result.ToList(), "BGP Instances");
+    }
+
+    [McpServerResource(UriTemplate = "mikrotik://{router}/routing/bgp/connections", Name = "BGP Connections"),
+     Description("List BGP connections")]
+    public static async Task<string> GetBgpConnections(
+        IRouterManager routerManager,
+        string router)
+    {
+        var client = routerManager.GetClient(router);
+        var command = new ApiCommand("/routing/bgp/connection/print")
+            .PropList("name", "remote.address", "remote.as", "local.role", "connect", "listen", "instance", "disabled");
+        var result = await client.ExecuteAsync(command).ConfigureAwait(false);
+        return ResponseFormatter.FormatTable(result.ToList(), "BGP Connections");
+    }
+
+    [McpServerResource(UriTemplate = "mikrotik://{router}/routing/bgp/sessions", Name = "BGP Sessions"),
+     Description("List active BGP sessions")]
+    public static async Task<string> GetBgpSessions(
+        IRouterManager routerManager,
+        string router)
+    {
+        var client = routerManager.GetClient(router);
+        var command = new ApiCommand("/routing/bgp/session/print");
+        var result = await client.ExecuteAsync(command).ConfigureAwait(false);
+        return ResponseFormatter.FormatTable(result.ToList(), "BGP Sessions");
+    }
+
+    [McpServerResource(UriTemplate = "mikrotik://{router}/routing/bgp/templates", Name = "BGP Templates"),
+     Description("List BGP templates")]
+    public static async Task<string> GetBgpTemplates(
+        IRouterManager routerManager,
+        string router)
+    {
+        var client = routerManager.GetClient(router);
+        var command = new ApiCommand("/routing/bgp/template/print")
+            .PropList("name", "afi", "as", "hold-time", "nexthop-choice", "output.redistribute", "disabled");
+        var result = await client.ExecuteAsync(command).ConfigureAwait(false);
+        return ResponseFormatter.FormatTable(result.ToList(), "BGP Templates");
+    }
+
+    // --- OSPF Resources ---
+
+    [McpServerResource(UriTemplate = "mikrotik://{router}/routing/ospf/instances", Name = "OSPF Instances"),
+     Description("List OSPF instances")]
+    public static async Task<string> GetOspfInstances(
+        IRouterManager routerManager,
+        string router)
+    {
+        var client = routerManager.GetClient(router);
+        var command = new ApiCommand("/routing/ospf/instance/print")
+            .PropList("name", "version", "router-id", "vrf", "redistribute", "originate-default", "disabled");
+        var result = await client.ExecuteAsync(command).ConfigureAwait(false);
+        return ResponseFormatter.FormatTable(result.ToList(), "OSPF Instances");
+    }
+
+    [McpServerResource(UriTemplate = "mikrotik://{router}/routing/ospf/areas", Name = "OSPF Areas"),
+     Description("List OSPF areas")]
+    public static async Task<string> GetOspfAreas(
+        IRouterManager routerManager,
+        string router)
+    {
+        var client = routerManager.GetClient(router);
+        var command = new ApiCommand("/routing/ospf/area/print")
+            .PropList("name", "area-id", "instance", "type", "disabled");
+        var result = await client.ExecuteAsync(command).ConfigureAwait(false);
+        return ResponseFormatter.FormatTable(result.ToList(), "OSPF Areas");
+    }
+
+    [McpServerResource(UriTemplate = "mikrotik://{router}/routing/ospf/interfaces", Name = "OSPF Interfaces"),
+     Description("List active OSPF interfaces")]
+    public static async Task<string> GetOspfInterfaces(
+        IRouterManager routerManager,
+        string router)
+    {
+        var client = routerManager.GetClient(router);
+        var command = new ApiCommand("/routing/ospf/interface/print");
+        var result = await client.ExecuteAsync(command).ConfigureAwait(false);
+        return ResponseFormatter.FormatTable(result.ToList(), "OSPF Interfaces");
+    }
+
+    [McpServerResource(UriTemplate = "mikrotik://{router}/routing/ospf/neighbors", Name = "OSPF Neighbors"),
+     Description("List OSPF neighbors")]
+    public static async Task<string> GetOspfNeighbors(
+        IRouterManager routerManager,
+        string router)
+    {
+        var client = routerManager.GetClient(router);
+        var command = new ApiCommand("/routing/ospf/neighbor/print")
+            .PropList("address", "router-id", "instance", "area", "state", "adjacency", "priority");
+        var result = await client.ExecuteAsync(command).ConfigureAwait(false);
+        return ResponseFormatter.FormatTable(result.ToList(), "OSPF Neighbors");
+    }
+
+    [McpServerResource(UriTemplate = "mikrotik://{router}/routing/ospf/lsa", Name = "OSPF LSA"),
+     Description("List OSPF LSA database")]
+    public static async Task<string> GetOspfLsa(
+        IRouterManager routerManager,
+        string router)
+    {
+        var client = routerManager.GetClient(router);
+        var command = new ApiCommand("/routing/ospf/lsa/print")
+            .PropList("type", "id", "originator", "area", "instance", "age", "sequence", "self-originated");
+        var result = await client.ExecuteAsync(command).ConfigureAwait(false);
+        return ResponseFormatter.FormatTable(result.ToList(), "OSPF LSA Database");
+    }
 }
