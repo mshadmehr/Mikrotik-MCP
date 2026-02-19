@@ -107,4 +107,54 @@ public class DiagnosticPromptsTests
         Assert.Contains("input", output);
         Assert.Contains("forward", output);
     }
+
+    // --- DiagnoseRouting ---
+
+    [Fact]
+    public void DiagnoseRouting_Bgp_Includes_Bgp_Steps()
+    {
+        var output = DiagnosticPrompts.DiagnoseRouting("bgp");
+
+        Assert.Contains("BGP", output);
+        Assert.Contains("list_bgp_instances", output);
+        Assert.Contains("list_bgp_sessions", output);
+        Assert.Contains("list_bgp_connections", output);
+    }
+
+    [Fact]
+    public void DiagnoseRouting_Ospf_Includes_Ospf_Steps()
+    {
+        var output = DiagnosticPrompts.DiagnoseRouting("ospf");
+
+        Assert.Contains("OSPF", output);
+        Assert.Contains("list_ospf_instances", output);
+        Assert.Contains("list_ospf_neighbors", output);
+        Assert.Contains("list_ospf_areas", output);
+        Assert.Contains("list_ospf_lsa", output);
+    }
+
+    [Fact]
+    public void DiagnoseRouting_With_Router_Includes_Router_Name()
+    {
+        var output = DiagnosticPrompts.DiagnoseRouting("bgp", router: "core-router");
+
+        Assert.Contains("core-router", output);
+    }
+
+    [Fact]
+    public void DiagnoseRouting_Without_Router_Says_Default()
+    {
+        var output = DiagnosticPrompts.DiagnoseRouting("ospf");
+
+        Assert.Contains("the default router", output);
+    }
+
+    [Fact]
+    public void DiagnoseRouting_Unknown_Protocol_Returns_Generic()
+    {
+        var output = DiagnosticPrompts.DiagnoseRouting("rip");
+
+        Assert.Contains("rip", output);
+        Assert.Contains("instance configuration", output);
+    }
 }
