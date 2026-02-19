@@ -353,66 +353,66 @@
 
 ### 9.6 - BGP Integration Tests
 
-- [ ] Write integration tests: `BgpToolsIntegrationTests.cs` (against live CHR)
+- [x] Write integration tests: `BgpToolsIntegrationTests.cs` (9 tests against live CHR)
 
 ### 9.7 - OSPF Instance Tools
 
-- [ ] Create `Tools/OspfTools.cs` — `list_ospf_instances`, `add_ospf_instance`, `remove_ospf_instance`, `set_ospf_instance`, `enable_ospf_instance`, `disable_ospf_instance`
-- [ ] Write unit tests: `OspfToolsTests.cs` for instance tools
+- [x] Create `Tools/OspfTools.cs` — `list_ospf_instances`, `add_ospf_instance`, `remove_ospf_instance`, `set_ospf_instance`, `enable_ospf_instance`, `disable_ospf_instance`
+- [x] Write unit tests: `OspfToolsTests.cs` for instance tools (9 tests)
 
 ### 9.8 - OSPF Area Tools
 
-- [ ] Add OSPF area tools to `OspfTools.cs` — `list_ospf_areas`, `add_ospf_area`, `remove_ospf_area`, `set_ospf_area`
-- [ ] Write unit tests for OSPF area tools
+- [x] Add OSPF area tools to `OspfTools.cs` — `list_ospf_areas`, `add_ospf_area`, `remove_ospf_area`, `set_ospf_area`
+- [x] Write unit tests for OSPF area tools (6 tests)
 
 ### 9.9 - OSPF Area Range Tools
 
-- [ ] Add OSPF area range tools to `OspfTools.cs` — `list_ospf_area_ranges`, `add_ospf_area_range`, `remove_ospf_area_range`
-- [ ] Write unit tests for OSPF area range tools
+- [x] Add OSPF area range tools to `OspfTools.cs` — `list_ospf_area_ranges`, `add_ospf_area_range`, `remove_ospf_area_range`
+- [x] Write unit tests for OSPF area range tools (4 tests)
 
 ### 9.10 - OSPF Interface Template Tools
 
-- [ ] Add OSPF interface template tools to `OspfTools.cs` — `list_ospf_interface_templates`, `add_ospf_interface_template`, `remove_ospf_interface_template`, `set_ospf_interface_template`, `enable_ospf_interface_template`, `disable_ospf_interface_template`
-- [ ] Write unit tests for OSPF interface template tools
+- [x] Add OSPF interface template tools to `OspfTools.cs` — `list_ospf_interface_templates`, `add_ospf_interface_template`, `remove_ospf_interface_template`, `set_ospf_interface_template`, `enable_ospf_interface_template`, `disable_ospf_interface_template`
+- [x] Write unit tests for OSPF interface template tools (7 tests)
 
 ### 9.11 - OSPF Monitoring Tools (Read-Only)
 
-- [ ] Add OSPF monitoring tools to `OspfTools.cs` — `list_ospf_interfaces`, `list_ospf_neighbors`, `list_ospf_lsa`
-- [ ] Write unit tests for OSPF monitoring tools
+- [x] Add OSPF monitoring tools to `OspfTools.cs` — `list_ospf_interfaces`, `list_ospf_neighbors`, `list_ospf_lsa`
+- [x] Write unit tests for OSPF monitoring tools (6 tests)
 
 ### 9.12 - OSPF Static Neighbor Tools
 
-- [ ] Add OSPF static neighbor tools to `OspfTools.cs` — `list_ospf_static_neighbors`, `add_ospf_static_neighbor`, `remove_ospf_static_neighbor`
-- [ ] Write unit tests for OSPF static neighbor tools
+- [x] Add OSPF static neighbor tools to `OspfTools.cs` — `list_ospf_static_neighbors`, `add_ospf_static_neighbor`, `remove_ospf_static_neighbor`
+- [x] Write unit tests for OSPF static neighbor tools (4 tests)
 
 ### 9.13 - OSPF Input Validation
 
-- [ ] Add `ValidateOspfAreaId()` to `InputValidator.cs` — validate area ID format (IP-like: 0.0.0.0)
-- [ ] Add `ValidateOspfAreaType()` to `InputValidator.cs` — validate area type (default, stub, nssa)
-- [ ] Add `ValidateOspfNetworkType()` to `InputValidator.cs` — validate network type (broadcast, nbma, ptp, ptmp, ptp-unnumbered, virtual-link)
-- [ ] Add `ValidateOspfAuth()` to `InputValidator.cs` — validate auth method (simple, md5, sha1, sha256, sha384, sha512)
-- [ ] Add `ValidateOspfVersion()` to `InputValidator.cs` — validate OSPF version (2, 3)
-- [ ] Write unit tests for all new OSPF validators
+- [x] Add `ValidateOspfAreaId()` to `InputValidator.cs` — validate area ID format (IP-like: 0.0.0.0)
+- [x] Add `ValidateOspfAreaType()` to `InputValidator.cs` — validate area type (default, stub, nssa)
+- [x] Add `ValidateOspfNetworkType()` to `InputValidator.cs` — validate network type (broadcast, nbma, ptp, ptmp, ptp-unnumbered, virtual-link)
+- [x] Add `ValidateOspfAuth()` to `InputValidator.cs` — validate auth method (simple, md5, sha1, sha256, sha384, sha512)
+- [x] Add `ValidateOspfVersion()` to `InputValidator.cs` — validate OSPF version (2, 3)
+- [x] Write unit tests for all new OSPF validators (25 tests)
 
 ### 9.14 - OSPF Integration Tests
 
-- [ ] Write integration tests: `OspfToolsIntegrationTests.cs` (against live CHR)
+- [x] Write integration tests: `OspfToolsIntegrationTests.cs` (10 tests against live CHR)
 
 ### 9.15 - BGP & OSPF MCP Resources
 
-- [ ] Add `mikrotik://{router}/routing/bgp/instances` resource to `RouterResources.cs`
-- [ ] Add `mikrotik://{router}/routing/bgp/connections` resource
-- [ ] Add `mikrotik://{router}/routing/bgp/sessions` resource
-- [ ] Add `mikrotik://{router}/routing/bgp/templates` resource
-- [ ] Add `mikrotik://{router}/routing/ospf/instances` resource
-- [ ] Add `mikrotik://{router}/routing/ospf/areas` resource
-- [ ] Add `mikrotik://{router}/routing/ospf/interfaces` resource
-- [ ] Add `mikrotik://{router}/routing/ospf/neighbors` resource
-- [ ] Add `mikrotik://{router}/routing/ospf/lsa` resource
-- [ ] Write unit tests for all new BGP & OSPF resources
-- [ ] Write integration tests for new resources (against live CHR)
+- [x] Add `mikrotik://{router}/routing/bgp/instances` resource to `RouterResources.cs`
+- [x] Add `mikrotik://{router}/routing/bgp/connections` resource
+- [x] Add `mikrotik://{router}/routing/bgp/sessions` resource
+- [x] Add `mikrotik://{router}/routing/bgp/templates` resource
+- [x] Add `mikrotik://{router}/routing/ospf/instances` resource
+- [x] Add `mikrotik://{router}/routing/ospf/areas` resource
+- [x] Add `mikrotik://{router}/routing/ospf/interfaces` resource
+- [x] Add `mikrotik://{router}/routing/ospf/neighbors` resource
+- [x] Add `mikrotik://{router}/routing/ospf/lsa` resource
+- [x] Write unit tests for all new BGP & OSPF resources (9 tests)
+- [x] Write integration tests: `RoutingResourcesIntegrationTests.cs` (9 tests against live CHR)
 
 ### 9.16 - Routing Diagnostic Prompt
 
-- [ ] Add `diagnose_routing` prompt to `DiagnosticPrompts.cs` — guided BGP/OSPF diagnostic workflow
-- [ ] Write unit tests for the new routing diagnostic prompt
+- [x] Add `diagnose_routing` prompt to `DiagnosticPrompts.cs` — guided BGP/OSPF diagnostic workflow
+- [x] Write unit tests for the new routing diagnostic prompt (5 tests)
