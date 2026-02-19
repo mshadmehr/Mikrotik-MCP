@@ -225,7 +225,7 @@
 - [x] Create `RouterOsFixture` shared xUnit fixture for integration tests
 - [x] Create `TestRouterManager` for tool-level integration testing
 - [x] Write protocol diagnostic tests (sequential command isolation, error recovery, empty results)
-- [x] All 583 tests passing (102 API unit + 398 MCP unit + 83 MCP integration)
+- [x] All 588 tests passing (102 API unit + 402 MCP unit + 84 MCP integration)
 
 ### 5.7 - Documentation & Final Polish
 
@@ -276,14 +276,14 @@
 
 ### 8.1 - File Management Tools
 
-- [x] Create `Tools/FileTools.cs` - list_files, get_file_contents, remove_file, fetch_url
-- [x] Write unit tests: `FileToolsTests.cs` (13 tests)
-- [x] Write integration tests: `FileToolsIntegrationTests.cs` (3 tests against live CHR)
+- [x] Create `Tools/FileTools.cs` - list_files, get_file_contents, create_file, remove_file, fetch_url (with mode param)
+- [x] Write unit tests: `FileToolsTests.cs` (16 tests)
+- [x] Write integration tests: `FileToolsIntegrationTests.cs` (4 tests against live CHR)
 
 ### 8.2 - Configuration Export Tool
 
-- [x] Create `Tools/ExportImportTools.cs` - export_configuration (with show-sensitive, section scoping)
-- [x] Write unit tests: `ExportImportToolsTests.cs` (5 tests)
+- [x] Create `Tools/ExportImportTools.cs` - export_configuration (with show-sensitive, section, file params)
+- [x] Write unit tests: `ExportImportToolsTests.cs` (6 tests)
 
 ### 8.3 - Configuration Import Tool
 

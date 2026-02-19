@@ -15,6 +15,7 @@ public sealed class ExportImportTools
         IRouterManager routerManager,
         [Description("Configuration section to export (e.g., 'ip/firewall', 'ip/address'). Leave empty for full export.")] string? section = null,
         [Description("Include sensitive data like passwords in the export")] bool showSensitive = false,
+        [Description("Save to a file on the router instead of returning text (e.g., 'backup.rsc')")] string? file = null,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
         try
@@ -24,8 +25,13 @@ public sealed class ExportImportTools
 
             if (section is not null) command.Attribute("section", section);
             if (showSensitive) command.Attribute("show-sensitive", "");
+            if (file is not null) command.Attribute("file", file);
 
             var result = await client.ExecuteAsync(command).ConfigureAwait(false);
+
+            // When saving to file, return confirmation
+            if (file is not null)
+                return ResponseFormatter.FormatConfirmation($"Configuration exported to file: {file}.rsc");
 
             // The export result may come back in different formats depending on RouterOS version
             if (result.Count > 0)

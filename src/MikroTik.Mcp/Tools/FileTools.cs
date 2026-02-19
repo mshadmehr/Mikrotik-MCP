@@ -61,6 +61,46 @@ public sealed class FileTools
         }
     }
 
+    [McpServerTool, Description("Create or overwrite a text file on the router")]
+    public static async Task<string> CreateFile(
+        IRouterManager routerManager,
+        [Description("File name")] string name,
+        [Description("File contents")] string contents,
+        [Description("Router identifier. Leave empty for default router.")] string? router = null)
+    {
+        try
+        {
+            var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);
+
+            // Check if file already exists
+            var findCommand = new ApiCommand("/file/print")
+                .PropList(".id", "name")
+                .Where("name", name);
+            var findResult = await client.ExecuteAsync(findCommand).ConfigureAwait(false);
+
+            if (findResult.Count > 0)
+            {
+                // File exists — update contents via /file/set
+                var setCommand = new ApiCommand("/file/set")
+                    .Attribute(".id", findResult[0][".id"])
+                    .Attribute("contents", contents);
+                await client.ExecuteAsync(setCommand).ConfigureAwait(false);
+                return ResponseFormatter.FormatConfirmation($"File updated: {name}");
+            }
+
+            // File doesn't exist — create it via /file/add (RouterOS 7.x)
+            var addCommand = new ApiCommand("/file/add")
+                .Attribute("name", name)
+                .Attribute("contents", contents);
+            await client.ExecuteAsync(addCommand).ConfigureAwait(false);
+            return ResponseFormatter.FormatConfirmation($"File created: {name}");
+        }
+        catch (Exception ex)
+        {
+            return ResponseFormatter.FormatError(ex.Message);
+        }
+    }
+
     [McpServerTool, Description("Remove a file from the router")]
     public static async Task<string> RemoveFile(
         IRouterManager routerManager,
@@ -100,6 +140,7 @@ public sealed class FileTools
         IRouterManager routerManager,
         [Description("URL to fetch")] string url,
         [Description("Destination file path on the router")] string? dstPath = null,
+        [Description("Transfer mode (http, https, ftp, tftp)")] string? mode = null,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
         try
@@ -109,6 +150,7 @@ public sealed class FileTools
                 .Attribute("url", url);
 
             if (dstPath is not null) command.Attribute("dst-path", dstPath);
+            if (mode is not null) command.Attribute("mode", mode);
 
             var result = await client.ExecuteAsync(command).ConfigureAwait(false);
 

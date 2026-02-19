@@ -133,6 +133,32 @@ public class FileToolsTests
         Assert.Contains("Connection lost", output);
     }
 
+    // --- CreateFile ---
+
+    [Fact]
+    public async Task CreateFile_Returns_Confirmation()
+    {
+        _client.ExecuteAsync(Arg.Any<ApiCommand>(), Arg.Any<CancellationToken>())
+            .Returns(ApiCommandResult.Success());
+
+        var output = await FileTools.CreateFile(_routerManager, "test.rsc", "/ip address add address=10.0.0.1/24");
+
+        Assert.Contains("created", output, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("test.rsc", output);
+    }
+
+    [Fact]
+    public async Task CreateFile_On_Exception_Returns_Error()
+    {
+        _client.ExecuteAsync(Arg.Any<ApiCommand>(), Arg.Any<CancellationToken>())
+            .ThrowsAsync(new InvalidOperationException("Permission denied"));
+
+        var output = await FileTools.CreateFile(_routerManager, "test.rsc", "contents");
+
+        Assert.Contains("Error", output);
+        Assert.Contains("Permission denied", output);
+    }
+
     // --- RemoveFile ---
 
     [Fact]
@@ -210,6 +236,17 @@ public class FileToolsTests
             .Returns(ApiCommandResult.Success());
 
         var output = await FileTools.FetchUrl(_routerManager, "https://example.com/file.txt", dstPath: "download.txt");
+
+        Assert.Contains("Fetch completed", output, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task FetchUrl_With_Mode_Returns_Confirmation()
+    {
+        _client.ExecuteAsync(Arg.Any<ApiCommand>(), Arg.Any<CancellationToken>())
+            .Returns(ApiCommandResult.Success());
+
+        var output = await FileTools.FetchUrl(_routerManager, "ftp://192.168.1.1/file.bin", mode: "ftp");
 
         Assert.Contains("Fetch completed", output, StringComparison.OrdinalIgnoreCase);
     }

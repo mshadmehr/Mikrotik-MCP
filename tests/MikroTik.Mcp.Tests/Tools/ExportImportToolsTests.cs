@@ -83,6 +83,18 @@ public class ExportImportToolsTests
     }
 
     [Fact]
+    public async Task ExportConfiguration_With_File_Returns_Confirmation()
+    {
+        _client.ExecuteAsync(Arg.Any<ApiCommand>(), Arg.Any<CancellationToken>())
+            .Returns(ApiCommandResult.Success());
+
+        var output = await ExportImportTools.ExportConfiguration(_routerManager, file: "backup");
+
+        Assert.Contains("exported to file", output, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("backup.rsc", output);
+    }
+
+    [Fact]
     public async Task ExportConfiguration_On_Exception_Returns_Error_With_Suggestion()
     {
         _client.ExecuteAsync(Arg.Any<ApiCommand>(), Arg.Any<CancellationToken>())
