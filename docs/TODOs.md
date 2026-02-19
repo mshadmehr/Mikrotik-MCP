@@ -333,8 +333,8 @@
 
 ### 9.3 - BGP Template Tools
 
-- [ ] Add BGP template tools to `BgpTools.cs` — `list_bgp_templates`, `add_bgp_template`, `remove_bgp_template`, `set_bgp_template`
-- [ ] Write unit tests for BGP template tools
+- [x] Add BGP template tools to `BgpTools.cs` — `list_bgp_templates`, `add_bgp_template`, `remove_bgp_template`, `set_bgp_template`
+- [x] Write unit tests for BGP template tools (6 tests)
 
 ### 9.4 - BGP Session & RPKI Tools
 

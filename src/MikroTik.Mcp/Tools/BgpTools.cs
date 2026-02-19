@@ -339,4 +339,181 @@ public sealed class BgpTools
             return ResponseFormatter.FormatError(ex.Message);
         }
     }
+
+    // --- BGP Templates ---
+
+    [McpServerTool, Description("List BGP templates (protocol configuration inherited by connections)")]
+    public static async Task<string> ListBgpTemplates(
+        IRouterManager routerManager,
+        [Description("Router identifier. Leave empty for default router.")] string? router = null)
+    {
+        try
+        {
+            var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);
+            var command = new ApiCommand("/routing/bgp/template/print")
+                .PropList(".id", "name", "afi", "as", "hold-time", "keepalive-time",
+                    "multihop", "nexthop-choice", "use-bfd",
+                    "input.filter", "input.allow-as",
+                    "output.filter-chain", "output.network", "output.redistribute",
+                    "output.default-originate", "output.as-override", "output.remove-private-as",
+                    "vrf", "routing-table", "disabled");
+
+            var result = await client.ExecuteAsync(command).ConfigureAwait(false);
+            return ResponseFormatter.FormatTable(result.ToList(), "BGP Templates",
+                ["name", "afi", "as", "hold-time", "keepalive-time", "multihop",
+                 "nexthop-choice", "use-bfd", "output.redistribute",
+                 "output.default-originate", "vrf", "disabled"]);
+        }
+        catch (Exception ex)
+        {
+            return ResponseFormatter.FormatError(ex.Message);
+        }
+    }
+
+    [McpServerTool, Description("Add a BGP template")]
+    public static async Task<string> AddBgpTemplate(
+        IRouterManager routerManager,
+        [Description("Template name")] string name,
+        [Description("Address families (comma-separated: ip, ipv6, l2vpn, vpnv4, vpnv6, evpn)")] string? afi = null,
+        [Description("AS number (overrides instance)")] string? asNumber = null,
+        [Description("Hold time (e.g., '3m', '30s') — default: 3m")] string? holdTime = null,
+        [Description("Keepalive interval")] string? keepaliveTime = null,
+        [Description("Multi-hop (default: false)")] bool? multihop = null,
+        [Description("Next-hop selection (default, force-self, propagate)")] string? nexthopChoice = null,
+        [Description("Enable BFD (default: false)")] bool? useBfd = null,
+        [Description("Input routing filter chain name")] string? inputFilter = null,
+        [Description("Times to allow own AS in AS-PATH (0-10)")] int? inputAllowAs = null,
+        [Description("Output routing filter chain name")] string? outputFilterChain = null,
+        [Description("Output routing select chain name")] string? outputFilterSelect = null,
+        [Description("Address list name for local network advertisement")] string? outputNetwork = null,
+        [Description("Route types to redistribute (comma-separated: connected, static, ospf, rip, bgp, vpn, dhcp)")] string? outputRedistribute = null,
+        [Description("Default route distribution (never, always, if-installed)")] string? outputDefaultOriginate = null,
+        [Description("Replace remote AS in AS-PATH")] bool? outputAsOverride = null,
+        [Description("Remove private AS from AS-PATH")] bool? outputRemovePrivateAs = null,
+        [Description("VRF name")] string? vrf = null,
+        [Description("Routing table name")] string? routingTable = null,
+        [Description("Create disabled (default: false)")] bool disabled = false,
+        [Description("Comment")] string? comment = null,
+        [Description("Router identifier. Leave empty for default router.")] string? router = null)
+    {
+        try
+        {
+            var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);
+            var command = new ApiCommand("/routing/bgp/template/add")
+                .Attribute("name", name);
+
+            ApplyTemplateAttributes(command, afi, asNumber, holdTime, keepaliveTime,
+                multihop, nexthopChoice, useBfd, inputFilter, inputAllowAs,
+                outputFilterChain, outputFilterSelect, outputNetwork, outputRedistribute,
+                outputDefaultOriginate, outputAsOverride, outputRemovePrivateAs,
+                vrf, routingTable);
+            if (disabled) command.Attribute("disabled", "yes");
+            if (comment is not null) command.Attribute("comment", comment);
+
+            var result = await client.ExecuteAsync(command).ConfigureAwait(false);
+            return ResponseFormatter.FormatConfirmation(
+                $"BGP template added: {name}", result.ReturnValue);
+        }
+        catch (Exception ex)
+        {
+            return ResponseFormatter.FormatError(ex.Message);
+        }
+    }
+
+    [McpServerTool, Description("Remove a BGP template")]
+    public static async Task<string> RemoveBgpTemplate(
+        IRouterManager routerManager,
+        [Description("Template ID (e.g., '*1')")] string id,
+        [Description("Router identifier. Leave empty for default router.")] string? router = null)
+    {
+        try
+        {
+            var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);
+            var command = new ApiCommand("/routing/bgp/template/remove").Id(id);
+            await client.ExecuteAsync(command).ConfigureAwait(false);
+            return ResponseFormatter.FormatConfirmation($"BGP template removed (ID: {id})");
+        }
+        catch (Exception ex)
+        {
+            return ResponseFormatter.FormatError(ex.Message);
+        }
+    }
+
+    [McpServerTool, Description("Modify an existing BGP template")]
+    public static async Task<string> SetBgpTemplate(
+        IRouterManager routerManager,
+        [Description("Template ID or name")] string id,
+        [Description("Address families (comma-separated: ip, ipv6, l2vpn, vpnv4, vpnv6, evpn)")] string? afi = null,
+        [Description("AS number (overrides instance)")] string? asNumber = null,
+        [Description("Hold time (e.g., '3m', '30s')")] string? holdTime = null,
+        [Description("Keepalive interval")] string? keepaliveTime = null,
+        [Description("Multi-hop")] bool? multihop = null,
+        [Description("Next-hop selection (default, force-self, propagate)")] string? nexthopChoice = null,
+        [Description("Enable BFD")] bool? useBfd = null,
+        [Description("Input routing filter chain name")] string? inputFilter = null,
+        [Description("Times to allow own AS in AS-PATH (0-10)")] int? inputAllowAs = null,
+        [Description("Output routing filter chain name")] string? outputFilterChain = null,
+        [Description("Output routing select chain name")] string? outputFilterSelect = null,
+        [Description("Address list name for local network advertisement")] string? outputNetwork = null,
+        [Description("Route types to redistribute (comma-separated)")] string? outputRedistribute = null,
+        [Description("Default route distribution (never, always, if-installed)")] string? outputDefaultOriginate = null,
+        [Description("Replace remote AS in AS-PATH")] bool? outputAsOverride = null,
+        [Description("Remove private AS from AS-PATH")] bool? outputRemovePrivateAs = null,
+        [Description("VRF name")] string? vrf = null,
+        [Description("Routing table name")] string? routingTable = null,
+        [Description("Enable/disable")] bool? disabled = null,
+        [Description("Comment")] string? comment = null,
+        [Description("Router identifier. Leave empty for default router.")] string? router = null)
+    {
+        try
+        {
+            var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);
+            var command = new ApiCommand("/routing/bgp/template/set").Id(id);
+
+            ApplyTemplateAttributes(command, afi, asNumber, holdTime, keepaliveTime,
+                multihop, nexthopChoice, useBfd, inputFilter, inputAllowAs,
+                outputFilterChain, outputFilterSelect, outputNetwork, outputRedistribute,
+                outputDefaultOriginate, outputAsOverride, outputRemovePrivateAs,
+                vrf, routingTable);
+            if (disabled.HasValue) command.Attribute("disabled", disabled.Value ? "yes" : "no");
+            if (comment is not null) command.Attribute("comment", comment);
+
+            await client.ExecuteAsync(command).ConfigureAwait(false);
+            return ResponseFormatter.FormatConfirmation($"BGP template updated (ID: {id})");
+        }
+        catch (Exception ex)
+        {
+            return ResponseFormatter.FormatError(ex.Message);
+        }
+    }
+
+    private static void ApplyTemplateAttributes(
+        ApiCommand command,
+        string? afi, string? asNumber, string? holdTime, string? keepaliveTime,
+        bool? multihop, string? nexthopChoice, bool? useBfd,
+        string? inputFilter, int? inputAllowAs,
+        string? outputFilterChain, string? outputFilterSelect,
+        string? outputNetwork, string? outputRedistribute,
+        string? outputDefaultOriginate, bool? outputAsOverride,
+        bool? outputRemovePrivateAs, string? vrf, string? routingTable)
+    {
+        if (afi is not null) command.Attribute("afi", afi);
+        if (asNumber is not null) command.Attribute("as", asNumber);
+        if (holdTime is not null) command.Attribute("hold-time", holdTime);
+        if (keepaliveTime is not null) command.Attribute("keepalive-time", keepaliveTime);
+        if (multihop.HasValue) command.Attribute("multihop", multihop.Value ? "yes" : "no");
+        if (nexthopChoice is not null) command.Attribute("nexthop-choice", nexthopChoice);
+        if (useBfd.HasValue) command.Attribute("use-bfd", useBfd.Value ? "yes" : "no");
+        if (inputFilter is not null) command.Attribute("input.filter", inputFilter);
+        if (inputAllowAs.HasValue) command.Attribute("input.allow-as", inputAllowAs.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        if (outputFilterChain is not null) command.Attribute("output.filter-chain", outputFilterChain);
+        if (outputFilterSelect is not null) command.Attribute("output.filter-select", outputFilterSelect);
+        if (outputNetwork is not null) command.Attribute("output.network", outputNetwork);
+        if (outputRedistribute is not null) command.Attribute("output.redistribute", outputRedistribute);
+        if (outputDefaultOriginate is not null) command.Attribute("output.default-originate", outputDefaultOriginate);
+        if (outputAsOverride.HasValue) command.Attribute("output.as-override", outputAsOverride.Value ? "yes" : "no");
+        if (outputRemovePrivateAs.HasValue) command.Attribute("output.remove-private-as", outputRemovePrivateAs.Value ? "yes" : "no");
+        if (vrf is not null) command.Attribute("vrf", vrf);
+        if (routingTable is not null) command.Attribute("routing-table", routingTable);
+    }
 }

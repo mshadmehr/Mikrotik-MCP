@@ -258,4 +258,96 @@ public class BgpToolsTests
         Assert.Contains("disabled", output, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("*2", output);
     }
+
+    // --- BGP Templates ---
+
+    [Fact]
+    public async Task ListBgpTemplates_Returns_Templates()
+    {
+        var result = ApiCommandResult.SuccessWithRows([
+            new Dictionary<string, string>
+            {
+                ["name"] = "default",
+                ["afi"] = "ip",
+                ["hold-time"] = "3m",
+                ["nexthop-choice"] = "default",
+                ["output.redistribute"] = "connected,static",
+            },
+        ]);
+        _client.ExecuteAsync(Arg.Any<ApiCommand>(), Arg.Any<CancellationToken>()).Returns(result);
+
+        var output = await BgpTools.ListBgpTemplates(_routerManager);
+
+        Assert.Contains("default", output);
+        Assert.Contains("3m", output);
+        Assert.Contains("connected,static", output);
+    }
+
+    [Fact]
+    public async Task ListBgpTemplates_Empty_Returns_None()
+    {
+        _client.ExecuteAsync(Arg.Any<ApiCommand>(), Arg.Any<CancellationToken>())
+            .Returns(ApiCommandResult.SuccessWithRows([]));
+
+        var output = await BgpTools.ListBgpTemplates(_routerManager);
+
+        Assert.Contains("none", output, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task AddBgpTemplate_Returns_Confirmation()
+    {
+        _client.ExecuteAsync(Arg.Any<ApiCommand>(), Arg.Any<CancellationToken>())
+            .Returns(ApiCommandResult.Success("*1"));
+
+        var output = await BgpTools.AddBgpTemplate(
+            _routerManager, name: "my-template", afi: "ip,ipv6",
+            holdTime: "1m30s", nexthopChoice: "force-self");
+
+        Assert.Contains("added", output, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("my-template", output);
+    }
+
+    [Fact]
+    public async Task AddBgpTemplate_With_Output_Options()
+    {
+        _client.ExecuteAsync(Arg.Any<ApiCommand>(), Arg.Any<CancellationToken>())
+            .Returns(ApiCommandResult.Success("*2"));
+
+        var output = await BgpTools.AddBgpTemplate(
+            _routerManager, name: "full-template", afi: "ip",
+            outputRedistribute: "connected,static,ospf",
+            outputDefaultOriginate: "if-installed",
+            outputAsOverride: true, outputRemovePrivateAs: true,
+            useBfd: true, inputAllowAs: 2);
+
+        Assert.Contains("added", output, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("full-template", output);
+    }
+
+    [Fact]
+    public async Task RemoveBgpTemplate_Returns_Confirmation()
+    {
+        _client.ExecuteAsync(Arg.Any<ApiCommand>(), Arg.Any<CancellationToken>())
+            .Returns(ApiCommandResult.Success());
+
+        var output = await BgpTools.RemoveBgpTemplate(_routerManager, "*1");
+
+        Assert.Contains("removed", output, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("*1", output);
+    }
+
+    [Fact]
+    public async Task SetBgpTemplate_Returns_Confirmation()
+    {
+        _client.ExecuteAsync(Arg.Any<ApiCommand>(), Arg.Any<CancellationToken>())
+            .Returns(ApiCommandResult.Success());
+
+        var output = await BgpTools.SetBgpTemplate(
+            _routerManager, id: "*1", holdTime: "2m",
+            outputDefaultOriginate: "always");
+
+        Assert.Contains("updated", output, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("*1", output);
+    }
 }
