@@ -982,7 +982,87 @@ Guided basic firewall setup.
 
 ---
 
-## 20. Firewall Mangle Tools
+## 20. Firewall Raw Tools
+
+**File**: `FirewallRawTools.cs`
+
+Raw rules operate before connection tracking (conntrack). Useful for notrack, early drops, and bypassing stateful inspection.
+
+### `list_firewall_raw_rules`
+
+List firewall raw rules.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `chain` | string | no | Filter by chain (prerouting, output) |
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/firewall/raw/print`
+**Returns**: Table of raw rules with chain, action, addresses, protocol, ports, status, counters.
+
+### `add_firewall_raw_rule`
+
+Add a firewall raw rule.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `chain` | string | yes | Chain (prerouting, output) |
+| `action` | string | yes | Action (accept, drop, notrack, jump, log, return) |
+| `src_address` | string | no | Source address/subnet |
+| `dst_address` | string | no | Destination address/subnet |
+| `protocol` | string | no | Protocol (tcp, udp, icmp, etc.) |
+| `dst_port` | string | no | Destination port(s) |
+| `src_port` | string | no | Source port(s) |
+| `in_interface` | string | no | Input interface |
+| `out_interface` | string | no | Output interface |
+| `comment` | string | no | Rule comment |
+| `disabled` | bool | no | Create in disabled state (default: false) |
+| `place_before` | string | no | Place before this rule ID |
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/firewall/raw/add`
+**Returns**: Confirmation with rule ID.
+
+### `remove_firewall_raw_rule`
+
+Remove a firewall raw rule.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | Rule ID |
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/firewall/raw/remove`
+**Returns**: Confirmation.
+
+### `enable_firewall_raw_rule` / `disable_firewall_raw_rule`
+
+Enable or disable a firewall raw rule.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | Rule ID |
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/firewall/raw/enable` or `/ip/firewall/raw/disable`
+**Returns**: Confirmation.
+
+### `move_firewall_raw_rule`
+
+Move a firewall raw rule to a different position.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | Rule ID to move |
+| `destination` | string | no | Rule ID to place before (omit to move to end) |
+| `router` | string | no | Router identifier |
+
+**API**: `/ip/firewall/raw/move`
+**Returns**: Confirmation.
+
+---
+
+## 21. Firewall Mangle Tools
 
 **File**: `FirewallMangleTools.cs`
 
@@ -1068,7 +1148,7 @@ Move a firewall mangle rule to a different position.
 
 ---
 
-## 21. Firewall Address List Tools
+## 22. Firewall Address List Tools
 
 **File**: `FirewallAddressListTools.cs`
 
@@ -1114,7 +1194,7 @@ Remove an entry from a firewall address list.
 
 ---
 
-## 22. Routing Table & Rule Tools
+## 23. Routing Table & Rule Tools
 
 **File**: `RoutingTableTools.cs`
 
@@ -1197,7 +1277,7 @@ Remove a routing rule.
 
 ---
 
-## 23. File Management Tools
+## 24. File Management Tools
 
 **File**: `FileTools.cs`
 
@@ -1265,7 +1345,7 @@ Download a file from a URL to the router.
 
 ---
 
-## 24. Export/Import Tools
+## 25. Export/Import Tools
 
 **File**: `ExportImportTools.cs`
 
@@ -1299,7 +1379,7 @@ Import configuration from a file on the router.
 
 ---
 
-## 25. FTP Client for Binary File Transfer
+## 26. FTP Client for Binary File Transfer
 
 **File**: `FtpTools.cs` (tools), `src/MikroTik.RouterOs.Api/Ftp/` (API layer)
 
@@ -1359,7 +1439,7 @@ Delete a file on the router via FTP.
 
 ---
 
-## 26. Extended MCP Resources
+## 27. Extended MCP Resources
 
 **File**: `RouterResources.cs` (modified)
 
@@ -1367,6 +1447,7 @@ Additional URI template resources:
 
 | URI Template | Description | API Command |
 |---|---|---|
+| `mikrotik://{router}/firewall/raw` | Firewall raw rules (pre-conntrack) | `/ip/firewall/raw/print` |
 | `mikrotik://{router}/firewall/mangle` | Firewall mangle rules | `/ip/firewall/mangle/print` |
 | `mikrotik://{router}/firewall/address-list` | Firewall address lists | `/ip/firewall/address-list/print` |
 | `mikrotik://{router}/routing/tables` | Routing tables | `/routing/table/print` |

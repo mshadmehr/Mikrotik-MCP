@@ -225,7 +225,7 @@
 - [x] Create `RouterOsFixture` shared xUnit fixture for integration tests
 - [x] Create `TestRouterManager` for tool-level integration testing
 - [x] Write protocol diagnostic tests (sequential command isolation, error recovery, empty results)
-- [x] All 588 tests passing (102 API unit + 402 MCP unit + 84 MCP integration)
+- [x] All 605 tests passing (102 API unit + 416 MCP unit + 87 MCP integration)
 
 ### 5.7 - Documentation & Final Polish
 
@@ -248,9 +248,12 @@
 - [x] Write unit tests: `FirewallAddressListToolsTests.cs` (6 tests)
 - [x] Write integration tests: `FirewallAddressListToolsIntegrationTests.cs` (3 tests against live CHR)
 
-### 6.3 - Firewall Raw Tools *(deferred to future phase)*
+### 6.3 - Firewall Raw Tools
 
-- [ ] Create `Tools/FirewallRawTools.cs` - list, add, remove raw rules (mirrors filter, operates before conntrack)
+- [x] Create `Tools/FirewallRawTools.cs` - list, add, remove, enable, disable, move raw rules (pre-conntrack)
+- [x] Write unit tests: `FirewallRawToolsTests.cs` (13 tests)
+- [x] Write integration tests: `FirewallRawToolsIntegrationTests.cs` (3 tests against live CHR)
+- [x] Add `mikrotik://{router}/firewall/raw` resource with unit + integration tests
 
 ### 6.4 - Input Validation Updates
 

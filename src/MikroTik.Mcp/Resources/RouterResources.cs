@@ -154,6 +154,19 @@ public sealed class RouterResources
         return ResponseFormatter.FormatTable(items, "System Log (last 50 entries)");
     }
 
+    [McpServerResource(UriTemplate = "mikrotik://{router}/firewall/raw", Name = "Firewall Raw"),
+     Description("List firewall raw rules (pre-connection tracking)")]
+    public static async Task<string> GetFirewallRaw(
+        IRouterManager routerManager,
+        string router)
+    {
+        var client = routerManager.GetClient(router);
+        var command = new ApiCommand("/ip/firewall/raw/print")
+            .PropList("chain", "action", "src-address", "dst-address", "protocol", "dst-port", "disabled", "comment");
+        var result = await client.ExecuteAsync(command).ConfigureAwait(false);
+        return ResponseFormatter.FormatTable(result.ToList(), "Firewall Raw Rules");
+    }
+
     [McpServerResource(UriTemplate = "mikrotik://{router}/firewall/mangle", Name = "Firewall Mangle"),
      Description("List firewall mangle rules")]
     public static async Task<string> GetFirewallMangle(

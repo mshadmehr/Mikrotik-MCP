@@ -7,6 +7,14 @@ namespace MikroTik.Mcp.Tests.Integration;
 public class NewResourcesIntegrationTests(RouterOsFixture fixture)
 {
     [Fact]
+    public async Task GetFirewallRaw_Returns_Data()
+    {
+        var rm = fixture.CreateRouterManager();
+        var output = await RouterResources.GetFirewallRaw(rm, "test");
+        Assert.Contains("Raw Rules", output);
+    }
+
+    [Fact]
     public async Task GetFirewallMangle_Returns_Data()
     {
         var rm = fixture.CreateRouterManager();

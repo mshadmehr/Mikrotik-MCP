@@ -338,6 +338,29 @@ public class RouterResourcesTests
     }
 
     [Fact]
+    public async Task GetFirewallRaw_Returns_Formatted_Table()
+    {
+        var result = ApiCommandResult.SuccessWithRows([
+            new Dictionary<string, string>
+            {
+                ["chain"] = "prerouting",
+                ["action"] = "notrack",
+                ["protocol"] = "udp",
+                ["dst-port"] = "53",
+                ["disabled"] = "false",
+                ["comment"] = "Bypass conntrack for DNS"
+            }
+        ]);
+        _client.ExecuteAsync(Arg.Any<ApiCommand>(), Arg.Any<CancellationToken>()).Returns(result);
+
+        var output = await RouterResources.GetFirewallRaw(_routerManager, "main");
+
+        Assert.Contains("Firewall Raw Rules", output);
+        Assert.Contains("notrack", output);
+        Assert.Contains("53", output);
+    }
+
+    [Fact]
     public async Task GetFirewallMangle_Returns_Formatted_Table()
     {
         var result = ApiCommandResult.SuccessWithRows([
