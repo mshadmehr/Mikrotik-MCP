@@ -1301,32 +1301,61 @@ Import configuration from a file on the router.
 
 ## 25. FTP Client for Binary File Transfer
 
-**File**: `FileTools.cs` (tools), `src/MikroTik.RouterOs.Api/Ftp/` (API layer)
+**File**: `FtpTools.cs` (tools), `src/MikroTik.RouterOs.Api/Ftp/` (API layer)
 
 ### `upload_file`
 
-Upload a file to the router via FTP.
+Upload a local file to the router via FTP.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
+| `local_path` | string | yes | Local file path to upload |
 | `remote_path` | string | yes | Destination file path on the router |
-| `content_base64` | string | yes | Base64-encoded file content |
+| `port` | int | no | FTP port (default: 21) |
 | `router` | string | no | Router identifier |
 
-**API**: FTP PUT to router's FTP server (same credentials as API, port 21)
-**Returns**: Confirmation with uploaded file name and size.
+**API**: FTP PUT to router's FTP server (same credentials as API connection)
+**Returns**: Confirmation with uploaded file details.
 
 ### `download_file`
 
-Download a file from the router via FTP.
+Download a file from the router via FTP to a local path.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `remote_path` | string | yes | Source file path on the router |
+| `local_path` | string | yes | Local file path to save to |
+| `port` | int | no | FTP port (default: 21) |
 | `router` | string | no | Router identifier |
 
 **API**: FTP GET from router's FTP server
-**Returns**: File content as base64-encoded string with file name and size.
+**Returns**: Confirmation with downloaded file details.
+
+### `list_ftp_files`
+
+List files on the router via FTP directory listing.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `remote_path` | string | no | Remote directory path (default: "/") |
+| `port` | int | no | FTP port (default: 21) |
+| `router` | string | no | Router identifier |
+
+**API**: FTP LIST on router's FTP server
+**Returns**: List of files in the directory.
+
+### `delete_ftp_file`
+
+Delete a file on the router via FTP.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `remote_path` | string | yes | Remote file path to delete |
+| `port` | int | no | FTP port (default: 21) |
+| `router` | string | no | Router identifier |
+
+**API**: FTP DELE on router's FTP server
+**Returns**: Confirmation of deletion.
 
 ---
 
