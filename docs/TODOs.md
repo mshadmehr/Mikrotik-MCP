@@ -323,8 +323,8 @@
 
 ### 9.1 - BGP Instance Tools
 
-- [ ] Create `Tools/BgpTools.cs` — `list_bgp_instances`, `add_bgp_instance`, `remove_bgp_instance`, `set_bgp_instance`
-- [ ] Write unit tests: `BgpToolsTests.cs` for instance tools
+- [x] Create `Tools/BgpTools.cs` — `list_bgp_instances`, `add_bgp_instance`, `remove_bgp_instance`, `set_bgp_instance`
+- [x] Write unit tests: `BgpToolsTests.cs` for instance tools (7 tests)
 
 ### 9.2 - BGP Connection Tools
 
