@@ -338,9 +338,9 @@
 
 ### 9.4 - BGP Session & RPKI Tools
 
-- [ ] Add BGP session tool to `BgpTools.cs` — `list_bgp_sessions` (read-only)
-- [ ] Add BGP RPKI tools to `BgpTools.cs` — `list_bgp_rpki`, `add_bgp_rpki`, `remove_bgp_rpki`
-- [ ] Write unit tests for BGP session and RPKI tools
+- [x] Add BGP session tool to `BgpTools.cs` — `list_bgp_sessions` (read-only)
+- [x] Add BGP RPKI tools to `BgpTools.cs` — `list_bgp_rpki`, `add_bgp_rpki`, `remove_bgp_rpki`
+- [x] Write unit tests for BGP session and RPKI tools (6 tests)
 
 ### 9.5 - BGP Input Validation
 

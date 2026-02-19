@@ -516,4 +516,100 @@ public sealed class BgpTools
         if (vrf is not null) command.Attribute("vrf", vrf);
         if (routingTable is not null) command.Attribute("routing-table", routingTable);
     }
+
+    // --- BGP Sessions (read-only) ---
+
+    [McpServerTool, Description("List active BGP sessions (read-only)")]
+    public static async Task<string> ListBgpSessions(
+        IRouterManager routerManager,
+        [Description("Router identifier. Leave empty for default router.")] string? router = null)
+    {
+        try
+        {
+            var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);
+            var command = new ApiCommand("/routing/bgp/session/print");
+
+            var result = await client.ExecuteAsync(command).ConfigureAwait(false);
+            return ResponseFormatter.FormatTable(result.ToList(), "BGP Sessions",
+                ["name", "remote.address", "remote.as", "local.address", "local.role",
+                 "established", "uptime", "hold-time", "keepalive-time",
+                 "prefix-count", "updates-received", "updates-sent", "withdraws-received", "withdraws-sent"]);
+        }
+        catch (Exception ex)
+        {
+            return ResponseFormatter.FormatError(ex.Message);
+        }
+    }
+
+    // --- BGP RPKI ---
+
+    [McpServerTool, Description("List RPKI (Resource Public Key Infrastructure) server configurations")]
+    public static async Task<string> ListBgpRpki(
+        IRouterManager routerManager,
+        [Description("Router identifier. Leave empty for default router.")] string? router = null)
+    {
+        try
+        {
+            var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);
+            var command = new ApiCommand("/routing/rpki/print");
+
+            var result = await client.ExecuteAsync(command).ConfigureAwait(false);
+            return ResponseFormatter.FormatTable(result.ToList(), "BGP RPKI Servers",
+                ["group", "address", "port", "refresh-interval", "disabled"]);
+        }
+        catch (Exception ex)
+        {
+            return ResponseFormatter.FormatError(ex.Message);
+        }
+    }
+
+    [McpServerTool, Description("Add an RPKI server configuration")]
+    public static async Task<string> AddBgpRpki(
+        IRouterManager routerManager,
+        [Description("RPKI group name")] string group,
+        [Description("RTR server IP address")] string address,
+        [Description("RTR server port (default: 8282)")] int? port = null,
+        [Description("Refresh interval in seconds (default: 20)")] int? refreshInterval = null,
+        [Description("Comment")] string? comment = null,
+        [Description("Router identifier. Leave empty for default router.")] string? router = null)
+    {
+        try
+        {
+            var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);
+            var command = new ApiCommand("/routing/rpki/add")
+                .Attribute("group", group)
+                .Attribute("address", address);
+
+            if (port.HasValue) command.Attribute("port", port.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            if (refreshInterval.HasValue) command.Attribute("refresh-interval", refreshInterval.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            if (comment is not null) command.Attribute("comment", comment);
+
+            var result = await client.ExecuteAsync(command).ConfigureAwait(false);
+            return ResponseFormatter.FormatConfirmation(
+                $"RPKI server added: {group} ({address})", result.ReturnValue);
+        }
+        catch (Exception ex)
+        {
+            return ResponseFormatter.FormatError(ex.Message);
+        }
+    }
+
+    [McpServerTool, Description("Remove an RPKI server configuration")]
+    public static async Task<string> RemoveBgpRpki(
+        IRouterManager routerManager,
+        [Description("RPKI entry ID (e.g., '*1')")] string id,
+        [Description("Router identifier. Leave empty for default router.")] string? router = null)
+    {
+        try
+        {
+            var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);
+            var command = new ApiCommand("/routing/rpki/remove").Id(id);
+            await client.ExecuteAsync(command).ConfigureAwait(false);
+            return ResponseFormatter.FormatConfirmation($"RPKI server removed (ID: {id})");
+        }
+        catch (Exception ex)
+        {
+            return ResponseFormatter.FormatError(ex.Message);
+        }
+    }
 }
