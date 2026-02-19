@@ -318,6 +318,100 @@ public static partial class InputValidator
     }
 
     /// <summary>
+    /// Validates a BGP autonomous system number (0-4294967295, supports AS-Plain format).
+    /// </summary>
+    public static string? ValidateAsNumber(string? value, string paramName)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return $"{paramName} cannot be empty.";
+
+        if (!uint.TryParse(value, System.Globalization.CultureInfo.InvariantCulture, out _))
+            return $"{paramName} '{value}' is not a valid AS number (must be 0-4294967295).";
+
+        return null;
+    }
+
+    /// <summary>
+    /// Validates a BGP local role.
+    /// </summary>
+    public static string? ValidateBgpRole(string? value, string paramName)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return $"{paramName} cannot be empty.";
+
+        var validRoles = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "ebgp", "ibgp", "ebgp-customer", "ebgp-peer", "ebgp-provider",
+            "ebgp-rs", "ebgp-rs-client", "ibgp-rr"
+        };
+
+        if (!validRoles.Contains(value))
+            return $"{paramName} '{value}' is not a valid BGP role. Valid roles: {string.Join(", ", validRoles.Order())}.";
+
+        return null;
+    }
+
+    /// <summary>
+    /// Validates BGP address family identifiers (comma-separated).
+    /// </summary>
+    public static string? ValidateBgpAfi(string? value, string paramName)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return $"{paramName} cannot be empty.";
+
+        var validAfis = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "ip", "ipv6", "l2vpn", "l2vpn-cisco", "vpnv4", "vpnv6", "evpn"
+        };
+
+        foreach (var afi in value.Split(',', StringSplitOptions.TrimEntries))
+        {
+            if (!validAfis.Contains(afi))
+                return $"{paramName} '{afi}' is not a valid address family. Valid AFIs: {string.Join(", ", validAfis.Order())}.";
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Validates a BGP nexthop-choice value.
+    /// </summary>
+    public static string? ValidateNexthopChoice(string? value, string paramName)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return $"{paramName} cannot be empty.";
+
+        var validChoices = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "default", "force-self", "propagate"
+        };
+
+        if (!validChoices.Contains(value))
+            return $"{paramName} '{value}' is not a valid nexthop choice. Valid values: {string.Join(", ", validChoices.Order())}.";
+
+        return null;
+    }
+
+    /// <summary>
+    /// Validates a default-originate value (used by both BGP and OSPF).
+    /// </summary>
+    public static string? ValidateDefaultOriginate(string? value, string paramName)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return $"{paramName} cannot be empty.";
+
+        var validValues = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "never", "always", "if-installed"
+        };
+
+        if (!validValues.Contains(value))
+            return $"{paramName} '{value}' is not a valid originate-default value. Valid values: {string.Join(", ", validValues.Order())}.";
+
+        return null;
+    }
+
+    /// <summary>
     /// Helper: returns the first non-null error from a sequence of validations.
     /// Usage: ValidateAll(ValidateIp(ip, "ip"), ValidateMac(mac, "mac"))
     /// </summary>

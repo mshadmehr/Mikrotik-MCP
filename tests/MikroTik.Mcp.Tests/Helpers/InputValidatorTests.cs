@@ -411,6 +411,171 @@ public class InputValidatorTests
         Assert.NotNull(InputValidator.ValidateRoutingMark(input, "routing-mark"));
     }
 
+    // --- ValidateAsNumber ---
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("65000")]
+    [InlineData("65535")]
+    [InlineData("4294967295")]
+    public void ValidateAsNumber_Valid_Returns_Null(string input)
+    {
+        Assert.Null(InputValidator.ValidateAsNumber(input, "as"));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void ValidateAsNumber_Empty_Returns_Error(string? input)
+    {
+        var result = InputValidator.ValidateAsNumber(input, "as");
+        Assert.NotNull(result);
+        Assert.Contains("cannot be empty", result);
+    }
+
+    [Theory]
+    [InlineData("-1")]
+    [InlineData("abc")]
+    [InlineData("4294967296")]
+    [InlineData("65000.1")]
+    public void ValidateAsNumber_Invalid_Returns_Error(string input)
+    {
+        var result = InputValidator.ValidateAsNumber(input, "as");
+        Assert.NotNull(result);
+        Assert.Contains("not a valid AS number", result);
+    }
+
+    // --- ValidateBgpRole ---
+
+    [Theory]
+    [InlineData("ebgp")]
+    [InlineData("ibgp")]
+    [InlineData("ebgp-customer")]
+    [InlineData("ebgp-peer")]
+    [InlineData("ebgp-provider")]
+    [InlineData("ebgp-rs")]
+    [InlineData("ebgp-rs-client")]
+    [InlineData("ibgp-rr")]
+    public void ValidateBgpRole_Valid_Returns_Null(string input)
+    {
+        Assert.Null(InputValidator.ValidateBgpRole(input, "role"));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    public void ValidateBgpRole_Empty_Returns_Error(string? input)
+    {
+        var result = InputValidator.ValidateBgpRole(input, "role");
+        Assert.NotNull(result);
+        Assert.Contains("cannot be empty", result);
+    }
+
+    [Theory]
+    [InlineData("invalid")]
+    [InlineData("bgp")]
+    [InlineData("external")]
+    public void ValidateBgpRole_Invalid_Returns_Error(string input)
+    {
+        var result = InputValidator.ValidateBgpRole(input, "role");
+        Assert.NotNull(result);
+        Assert.Contains("not a valid BGP role", result);
+    }
+
+    // --- ValidateBgpAfi ---
+
+    [Theory]
+    [InlineData("ip")]
+    [InlineData("ipv6")]
+    [InlineData("ip,ipv6")]
+    [InlineData("vpnv4,vpnv6")]
+    [InlineData("evpn")]
+    [InlineData("l2vpn")]
+    [InlineData("l2vpn-cisco")]
+    public void ValidateBgpAfi_Valid_Returns_Null(string input)
+    {
+        Assert.Null(InputValidator.ValidateBgpAfi(input, "afi"));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    public void ValidateBgpAfi_Empty_Returns_Error(string? input)
+    {
+        var result = InputValidator.ValidateBgpAfi(input, "afi");
+        Assert.NotNull(result);
+        Assert.Contains("cannot be empty", result);
+    }
+
+    [Theory]
+    [InlineData("invalid")]
+    [InlineData("ip,bad")]
+    public void ValidateBgpAfi_Invalid_Returns_Error(string input)
+    {
+        var result = InputValidator.ValidateBgpAfi(input, "afi");
+        Assert.NotNull(result);
+        Assert.Contains("not a valid address family", result);
+    }
+
+    // --- ValidateNexthopChoice ---
+
+    [Theory]
+    [InlineData("default")]
+    [InlineData("force-self")]
+    [InlineData("propagate")]
+    public void ValidateNexthopChoice_Valid_Returns_Null(string input)
+    {
+        Assert.Null(InputValidator.ValidateNexthopChoice(input, "nexthop"));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    public void ValidateNexthopChoice_Empty_Returns_Error(string? input)
+    {
+        var result = InputValidator.ValidateNexthopChoice(input, "nexthop");
+        Assert.NotNull(result);
+        Assert.Contains("cannot be empty", result);
+    }
+
+    [Fact]
+    public void ValidateNexthopChoice_Invalid_Returns_Error()
+    {
+        var result = InputValidator.ValidateNexthopChoice("invalid", "nexthop");
+        Assert.NotNull(result);
+        Assert.Contains("not a valid nexthop choice", result);
+    }
+
+    // --- ValidateDefaultOriginate ---
+
+    [Theory]
+    [InlineData("never")]
+    [InlineData("always")]
+    [InlineData("if-installed")]
+    public void ValidateDefaultOriginate_Valid_Returns_Null(string input)
+    {
+        Assert.Null(InputValidator.ValidateDefaultOriginate(input, "originate"));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    public void ValidateDefaultOriginate_Empty_Returns_Error(string? input)
+    {
+        var result = InputValidator.ValidateDefaultOriginate(input, "originate");
+        Assert.NotNull(result);
+        Assert.Contains("cannot be empty", result);
+    }
+
+    [Fact]
+    public void ValidateDefaultOriginate_Invalid_Returns_Error()
+    {
+        var result = InputValidator.ValidateDefaultOriginate("invalid", "originate");
+        Assert.NotNull(result);
+        Assert.Contains("not a valid originate-default", result);
+    }
+
     // --- ValidateAll ---
 
     [Fact]

@@ -344,12 +344,12 @@
 
 ### 9.5 - BGP Input Validation
 
-- [ ] Add `ValidateAsNumber()` to `InputValidator.cs` — validate 32-bit AS numbers (0-4294967295)
-- [ ] Add `ValidateBgpRole()` to `InputValidator.cs` — validate local.role values (ebgp, ibgp, ebgp-customer, etc.)
-- [ ] Add `ValidateBgpAfi()` to `InputValidator.cs` — validate address family identifiers (ip, ipv6, l2vpn, vpnv4, vpnv6, evpn)
-- [ ] Add `ValidateNexthopChoice()` to `InputValidator.cs` — validate nexthop-choice values
-- [ ] Add `ValidateDefaultOriginate()` to `InputValidator.cs` — validate originate-default values (never, always, if-installed)
-- [ ] Write unit tests for all new BGP validators
+- [x] Add `ValidateAsNumber()` to `InputValidator.cs` — validate 32-bit AS numbers (0-4294967295)
+- [x] Add `ValidateBgpRole()` to `InputValidator.cs` — validate local.role values (ebgp, ibgp, ebgp-customer, etc.)
+- [x] Add `ValidateBgpAfi()` to `InputValidator.cs` — validate address family identifiers (ip, ipv6, l2vpn, vpnv4, vpnv6, evpn)
+- [x] Add `ValidateNexthopChoice()` to `InputValidator.cs` — validate nexthop-choice values
+- [x] Add `ValidateDefaultOriginate()` to `InputValidator.cs` — validate originate-default values (never, always, if-installed)
+- [x] Write unit tests for all new BGP validators (25 tests)
 
 ### 9.6 - BGP Integration Tests
 
