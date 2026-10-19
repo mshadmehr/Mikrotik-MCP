@@ -40,6 +40,12 @@ public sealed class RoutingTableTools
         [Description("Comment")] string? comment = null,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
+        var validationError = InputValidator.ValidateTextLength(comment, nameof(comment));
+        if (validationError is not null)
+        {
+            return ResponseFormatter.FormatError(validationError);
+        }
+
         try
         {
             var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);
@@ -65,6 +71,12 @@ public sealed class RoutingTableTools
         [Description("Table ID (e.g., '*1')")] string id,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
+        var validationError = InputValidator.ValidateId(id, nameof(id));
+        if (validationError is not null)
+        {
+            return ResponseFormatter.FormatError(validationError);
+        }
+
         try
         {
             var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);
@@ -112,6 +124,12 @@ public sealed class RoutingTableTools
         [Description("Comment")] string? comment = null,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
+        var validationError = InputValidator.ValidateTextLength(comment, nameof(comment));
+        if (validationError is not null)
+        {
+            return ResponseFormatter.FormatError(validationError);
+        }
+
         try
         {
             var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);
@@ -140,6 +158,12 @@ public sealed class RoutingTableTools
         [Description("Rule ID (e.g., '*1')")] string id,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
+        var validationError = InputValidator.ValidateId(id, nameof(id));
+        if (validationError is not null)
+        {
+            return ResponseFormatter.FormatError(validationError);
+        }
+
         try
         {
             var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);

@@ -47,6 +47,18 @@ public sealed class BgpTools
         [Description("Comment")] string? comment = null,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
+        var asError = InputValidator.ValidateAsNumber(asNumber, nameof(asNumber));
+        if (asError is not null)
+        {
+            return ResponseFormatter.FormatError(asError);
+        }
+
+        var validationError = InputValidator.ValidateTextLength(comment, nameof(comment));
+        if (validationError is not null)
+        {
+            return ResponseFormatter.FormatError(validationError);
+        }
+
         try
         {
             var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);
@@ -77,6 +89,12 @@ public sealed class BgpTools
         [Description("Instance ID (e.g., '*1')")] string id,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
+        var validationError = InputValidator.ValidateId(id, nameof(id));
+        if (validationError is not null)
+        {
+            return ResponseFormatter.FormatError(validationError);
+        }
+
         try
         {
             var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);
@@ -96,6 +114,12 @@ public sealed class BgpTools
         [Description("Instance ID")] string id,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
+        var validationError = InputValidator.ValidateId(id, nameof(id));
+        if (validationError is not null)
+        {
+            return ResponseFormatter.FormatError(validationError);
+        }
+
         try
         {
             var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);
@@ -115,6 +139,12 @@ public sealed class BgpTools
         [Description("Instance ID")] string id,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
+        var validationError = InputValidator.ValidateId(id, nameof(id));
+        if (validationError is not null)
+        {
+            return ResponseFormatter.FormatError(validationError);
+        }
+
         try
         {
             var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);
@@ -141,6 +171,20 @@ public sealed class BgpTools
         [Description("Comment")] string? comment = null,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
+        var asError = string.IsNullOrWhiteSpace(asNumber) ? null : InputValidator.ValidateAsNumber(asNumber, nameof(asNumber));
+        if (asError is not null)
+        {
+            return ResponseFormatter.FormatError(asError);
+        }
+
+        var validationError = InputValidator.ValidateAll(
+            InputValidator.ValidateId(id, nameof(id)),
+            InputValidator.ValidateTextLength(comment, nameof(comment)));
+        if (validationError is not null)
+        {
+            return ResponseFormatter.FormatError(validationError);
+        }
+
         try
         {
             var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);
@@ -209,6 +253,18 @@ public sealed class BgpTools
         [Description("Comment")] string? comment = null,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
+        var asError = string.IsNullOrWhiteSpace(remoteAs) ? null : InputValidator.ValidateAsNumber(remoteAs, nameof(remoteAs));
+        if (asError is not null)
+        {
+            return ResponseFormatter.FormatError(asError);
+        }
+
+        var validationError = InputValidator.ValidateTextLength(comment, nameof(comment));
+        if (validationError is not null)
+        {
+            return ResponseFormatter.FormatError(validationError);
+        }
+
         try
         {
             var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);
@@ -246,6 +302,12 @@ public sealed class BgpTools
         [Description("Connection ID (e.g., '*1')")] string id,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
+        var validationError = InputValidator.ValidateId(id, nameof(id));
+        if (validationError is not null)
+        {
+            return ResponseFormatter.FormatError(validationError);
+        }
+
         try
         {
             var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);
@@ -276,6 +338,20 @@ public sealed class BgpTools
         [Description("Comment")] string? comment = null,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
+        var asError = string.IsNullOrWhiteSpace(remoteAs) ? null : InputValidator.ValidateAsNumber(remoteAs, nameof(remoteAs));
+        if (asError is not null)
+        {
+            return ResponseFormatter.FormatError(asError);
+        }
+
+        var validationError = InputValidator.ValidateAll(
+            InputValidator.ValidateId(id, nameof(id)),
+            InputValidator.ValidateTextLength(comment, nameof(comment)));
+        if (validationError is not null)
+        {
+            return ResponseFormatter.FormatError(validationError);
+        }
+
         try
         {
             var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);
@@ -308,6 +384,12 @@ public sealed class BgpTools
         [Description("Connection ID")] string id,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
+        var validationError = InputValidator.ValidateId(id, nameof(id));
+        if (validationError is not null)
+        {
+            return ResponseFormatter.FormatError(validationError);
+        }
+
         try
         {
             var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);
@@ -327,6 +409,12 @@ public sealed class BgpTools
         [Description("Connection ID")] string id,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
+        var validationError = InputValidator.ValidateId(id, nameof(id));
+        if (validationError is not null)
+        {
+            return ResponseFormatter.FormatError(validationError);
+        }
+
         try
         {
             var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);
@@ -396,6 +484,18 @@ public sealed class BgpTools
         [Description("Comment")] string? comment = null,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
+        var asError = string.IsNullOrWhiteSpace(asNumber) ? null : InputValidator.ValidateAsNumber(asNumber, nameof(asNumber));
+        if (asError is not null)
+        {
+            return ResponseFormatter.FormatError(asError);
+        }
+
+        var validationError = InputValidator.ValidateTextLength(comment, nameof(comment));
+        if (validationError is not null)
+        {
+            return ResponseFormatter.FormatError(validationError);
+        }
+
         try
         {
             var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);
@@ -426,6 +526,12 @@ public sealed class BgpTools
         [Description("Template ID (e.g., '*1')")] string id,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
+        var validationError = InputValidator.ValidateId(id, nameof(id));
+        if (validationError is not null)
+        {
+            return ResponseFormatter.FormatError(validationError);
+        }
+
         try
         {
             var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);
@@ -465,6 +571,20 @@ public sealed class BgpTools
         [Description("Comment")] string? comment = null,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
+        var asError = string.IsNullOrWhiteSpace(asNumber) ? null : InputValidator.ValidateAsNumber(asNumber, nameof(asNumber));
+        if (asError is not null)
+        {
+            return ResponseFormatter.FormatError(asError);
+        }
+
+        var validationError = InputValidator.ValidateAll(
+            InputValidator.ValidateId(id, nameof(id)),
+            InputValidator.ValidateTextLength(comment, nameof(comment)));
+        if (validationError is not null)
+        {
+            return ResponseFormatter.FormatError(validationError);
+        }
+
         try
         {
             var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);
@@ -573,6 +693,12 @@ public sealed class BgpTools
         [Description("Comment")] string? comment = null,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
+        var validationError = InputValidator.ValidateTextLength(comment, nameof(comment));
+        if (validationError is not null)
+        {
+            return ResponseFormatter.FormatError(validationError);
+        }
+
         try
         {
             var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);
@@ -600,6 +726,12 @@ public sealed class BgpTools
         [Description("RPKI entry ID (e.g., '*1')")] string id,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
+        var validationError = InputValidator.ValidateId(id, nameof(id));
+        if (validationError is not null)
+        {
+            return ResponseFormatter.FormatError(validationError);
+        }
+
         try
         {
             var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);

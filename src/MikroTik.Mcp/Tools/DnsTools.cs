@@ -39,6 +39,12 @@ public sealed class DnsTools
         [Description("DNS cache size in KiB")] int? cacheSize = null,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
+        var noChangeError = servers is null && allowRemoteRequests is null && cacheSize is null ? "Nothing to change: specify at least one of servers, allowRemoteRequests or cacheSize." : null;
+        if (noChangeError is not null)
+        {
+            return ResponseFormatter.FormatError(noChangeError);
+        }
+
         try
         {
             var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);
@@ -89,6 +95,18 @@ public sealed class DnsTools
         [Description("Comment")] string? comment = null,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
+        var nameError = string.IsNullOrWhiteSpace(name) ? "name cannot be empty." : name.Any(char.IsWhiteSpace) ? "name must not contain whitespace." : null;
+        if (nameError is not null)
+        {
+            return ResponseFormatter.FormatError(nameError);
+        }
+
+        var validationError = InputValidator.ValidateTextLength(comment, nameof(comment));
+        if (validationError is not null)
+        {
+            return ResponseFormatter.FormatError(validationError);
+        }
+
         try
         {
             var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);
@@ -115,6 +133,12 @@ public sealed class DnsTools
         [Description("Entry ID")] string id,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
+        var validationError = InputValidator.ValidateId(id, nameof(id));
+        if (validationError is not null)
+        {
+            return ResponseFormatter.FormatError(validationError);
+        }
+
         try
         {
             var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);

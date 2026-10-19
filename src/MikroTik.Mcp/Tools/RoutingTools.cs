@@ -47,6 +47,18 @@ public sealed class RoutingTools
         [Description("Comment")] string? comment = null,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
+        var dstError = InputValidator.ValidateCidr(dstAddress, nameof(dstAddress));
+        if (dstError is not null)
+        {
+            return ResponseFormatter.FormatError(dstError);
+        }
+
+        var validationError = InputValidator.ValidateTextLength(comment, nameof(comment));
+        if (validationError is not null)
+        {
+            return ResponseFormatter.FormatError(validationError);
+        }
+
         try
         {
             var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);
@@ -75,6 +87,12 @@ public sealed class RoutingTools
         [Description("Route ID")] string id,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
+        var validationError = InputValidator.ValidateId(id, nameof(id));
+        if (validationError is not null)
+        {
+            return ResponseFormatter.FormatError(validationError);
+        }
+
         try
         {
             var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);

@@ -42,6 +42,18 @@ public sealed class ArpTools
         [Description("Comment")] string? comment = null,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
+        var inputError = InputValidator.ValidateAll(InputValidator.ValidateIpAddress(address, nameof(address)), InputValidator.ValidateMacAddress(macAddress, nameof(macAddress)));
+        if (inputError is not null)
+        {
+            return ResponseFormatter.FormatError(inputError);
+        }
+
+        var validationError = InputValidator.ValidateTextLength(comment, nameof(comment));
+        if (validationError is not null)
+        {
+            return ResponseFormatter.FormatError(validationError);
+        }
+
         try
         {
             var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);
@@ -68,6 +80,12 @@ public sealed class ArpTools
         [Description("ARP entry ID")] string id,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
+        var validationError = InputValidator.ValidateId(id, nameof(id));
+        if (validationError is not null)
+        {
+            return ResponseFormatter.FormatError(validationError);
+        }
+
         try
         {
             var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);

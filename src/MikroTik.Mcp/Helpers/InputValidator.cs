@@ -497,6 +497,39 @@ public static partial class InputValidator
         return null;
     }
 
+    /// <summary>Longest free-text comment the tools will send (RouterOS misbehaves with very large comments).</summary>
+    public const int MaxCommentLength = 1024;
+
+    /// <summary>
+    /// Validates the identifier of an existing item: a RouterOS internal id ("*1A"), or the name/address a
+    /// tool accepts instead. Rejects null, empty or blank values so that RouterOS never receives an empty
+    /// <c>.id</c> (which it treats as "nothing to do" and answers with success).
+    /// </summary>
+    public static string? ValidateId(string? value, string paramName)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return $"{paramName} is required (the item id, e.g. '*1A', as shown by the corresponding list tool).";
+
+        if (value.Length > 128)
+            return $"{paramName} is too long (max 128 characters).";
+
+        if (value.Any(char.IsControl))
+            return $"{paramName} contains control characters.";
+
+        return null;
+    }
+
+    /// <summary>
+    /// Validates the length of a free-text parameter (null is allowed: the parameter is optional).
+    /// </summary>
+    public static string? ValidateTextLength(string? value, string paramName, int maxLength = MaxCommentLength)
+    {
+        if (value is not null && value.Length > maxLength)
+            return $"{paramName} is too long ({value.Length} characters, max {maxLength}).";
+
+        return null;
+    }
+
     /// <summary>
     /// Helper: returns the first non-null error from a sequence of validations.
     /// Usage: ValidateAll(ValidateIp(ip, "ip"), ValidateMac(mac, "mac"))

@@ -72,6 +72,12 @@ public sealed class ExportImportTools
         [Description("File name on the router to import (e.g., 'backup.rsc')")] string fileName,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
+        var fileError = string.IsNullOrWhiteSpace(fileName) ? "fileName is required (e.g. 'backup.rsc')." : null;
+        if (fileError is not null)
+        {
+            return ResponseFormatter.FormatError(fileError);
+        }
+
         try
         {
             var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);

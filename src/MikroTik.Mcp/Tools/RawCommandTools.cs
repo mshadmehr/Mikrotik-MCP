@@ -13,39 +13,46 @@ public sealed class RawCommandTools
     public static async Task<string> ExecuteCommand(
         IRouterManager routerManager,
         [Description("API command path (e.g., '/ip/service/print', '/system/package/print')")] string command,
-        [Description("Comma-separated key=value attributes (e.g., 'address=1.2.3.4,interface=ether1')")] string? attributes = null,
-        [Description("Comma-separated query filters (e.g., '?name=ether1,?type=ether')")] string? query = null,
+        [Description("key=value attributes separated by newlines or commas (e.g., 'address=1.2.3.4,interface=ether1'). Commas inside a value are kept when the text after them is not another name= (dst-port=80,443); escape a comma as \\, when ambiguous.")] string? attributes = null,
+        [Description("Query words starting with '?', separated by newlines or commas (e.g., '?type=ether,?disabled=false')")] string? query = null,
         [Description("Comma-separated properties to return (e.g., 'name,type,status')")] string? proplist = null,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
+        var inputError = InputValidator.ValidateApiCommandPath(command, nameof(command));
+        if (inputError is not null)
+        {
+            return ResponseFormatter.FormatError(inputError);
+        }
+
+        if (!CommandInputParser.TryParseAttributes(attributes, out var parsedAttributes, out var attributeError))
+        {
+            return ResponseFormatter.FormatError(attributeError!);
+        }
+
+        if (!CommandInputParser.TryParseQueries(query, out var parsedQueries, out var queryError))
+        {
+            return ResponseFormatter.FormatError(queryError!);
+        }
+
         try
         {
             var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);
             var cmd = new ApiCommand(command);
 
-            if (attributes is not null)
+            foreach (var (key, value) in parsedAttributes)
             {
-                foreach (var attr in attributes.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-                {
-                    var eqIdx = attr.IndexOf('=');
-                    if (eqIdx > 0)
-                    {
-                        cmd.Attribute(attr[..eqIdx], attr[(eqIdx + 1)..]);
-                    }
-                }
+                cmd.Attribute(key, value);
             }
 
-            if (query is not null)
+            foreach (var q in parsedQueries)
             {
-                foreach (var q in query.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-                {
-                    cmd.Query(q);
-                }
+                cmd.Query(q);
             }
 
-            if (proplist is not null)
+            var propList = CommandInputParser.ParsePropList(proplist);
+            if (propList.Length > 0)
             {
-                cmd.PropList(proplist.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+                cmd.PropList(propList);
             }
 
             var result = await client.ExecuteAsync(cmd).ConfigureAwait(false);

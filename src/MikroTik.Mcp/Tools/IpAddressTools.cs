@@ -42,6 +42,18 @@ public sealed class IpAddressTools
         [Description("Create in disabled state")] bool disabled = false,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
+        var addressError = InputValidator.ValidateCidr(address, nameof(address));
+        if (addressError is not null)
+        {
+            return ResponseFormatter.FormatError(addressError);
+        }
+
+        var validationError = InputValidator.ValidateTextLength(comment, nameof(comment));
+        if (validationError is not null)
+        {
+            return ResponseFormatter.FormatError(validationError);
+        }
+
         try
         {
             var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);
@@ -68,6 +80,12 @@ public sealed class IpAddressTools
         [Description("Item ID (e.g., '*1') or the address string to find and remove")] string id,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
+        var validationError = InputValidator.ValidateId(id, nameof(id));
+        if (validationError is not null)
+        {
+            return ResponseFormatter.FormatError(validationError);
+        }
+
         try
         {
             var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);
@@ -104,6 +122,20 @@ public sealed class IpAddressTools
         [Description("Enable or disable")] bool? disabled = null,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
+        var addressError = address is null ? null : InputValidator.ValidateCidr(address, nameof(address));
+        if (addressError is not null)
+        {
+            return ResponseFormatter.FormatError(addressError);
+        }
+
+        var validationError = InputValidator.ValidateAll(
+            InputValidator.ValidateId(id, nameof(id)),
+            InputValidator.ValidateTextLength(comment, nameof(comment)));
+        if (validationError is not null)
+        {
+            return ResponseFormatter.FormatError(validationError);
+        }
+
         try
         {
             var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);

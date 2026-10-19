@@ -123,10 +123,22 @@ public class ArpToolsTests
         _client.ExecuteAsync(Arg.Any<ApiCommand>(), Arg.Any<CancellationToken>())
             .ThrowsAsync(new InvalidOperationException("Invalid MAC address"));
 
-        var output = await ArpTools.AddArpEntry(_routerManager, "192.168.1.50", "INVALID", "ether1");
+        var output = await ArpTools.AddArpEntry(_routerManager, "192.168.1.50", "AA:BB:CC:DD:EE:FF", "ether1");
 
         Assert.Contains("Error", output);
         Assert.Contains("Invalid MAC address", output);
+    }
+
+    [Theory]
+    [InlineData("192.168.1.50", "INVALID", "macAddress")]
+    [InlineData("999.1.1.1", "AA:BB:CC:DD:EE:FF", "address")]
+    public async Task AddArpEntry_Rejects_Invalid_Input_Without_Calling_The_Router(string ip, string mac, string what)
+    {
+        var output = await ArpTools.AddArpEntry(_routerManager, ip, mac, "ether1");
+
+        Assert.StartsWith("Error:", output);
+        Assert.Contains(what, output);
+        await _client.DidNotReceiveWithAnyArgs().ExecuteAsync(default!, default);
     }
 
     // --- RemoveArpEntry ---
