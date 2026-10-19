@@ -133,6 +133,55 @@ public class FileToolsTests
         Assert.Contains("Connection lost", output);
     }
 
+    [Fact]
+    public async Task GetFileContents_Large_File_Explains_The_Api_Limit()
+    {
+        // RouterOS omits "contents" for files of 4096+ bytes (E2E F-012)
+        var result = ApiCommandResult.SuccessWithRows([
+            new Dictionary<string, string> { ["name"] = "big.txt", ["type"] = ".txt file", ["size"] = "5000" }
+        ]);
+        _client.ExecuteAsync(Arg.Any<ApiCommand>(), Arg.Any<CancellationToken>()).Returns(result);
+
+        var output = await FileTools.GetFileContents(_routerManager, "big.txt");
+
+        Assert.StartsWith("Error:", output);
+        Assert.Contains("5000 bytes", output);
+        Assert.Contains("download_file", output);
+        Assert.DoesNotContain("binary or empty", output);
+    }
+
+    [Fact]
+    public async Task GetFileContents_Empty_File_Says_So()
+    {
+        var result = ApiCommandResult.SuccessWithRows([
+            new Dictionary<string, string> { ["name"] = "empty.txt", ["size"] = "0" }
+        ]);
+        _client.ExecuteAsync(Arg.Any<ApiCommand>(), Arg.Any<CancellationToken>()).Returns(result);
+
+        var output = await FileTools.GetFileContents(_routerManager, "empty.txt");
+
+        Assert.Contains("empty file", output);
+    }
+
+    [Fact]
+    public async Task CreateFile_Rejects_Content_That_Would_Break_The_Api_Connection()
+    {
+        var output = await FileTools.CreateFile(_routerManager, "huge.txt", new string('x', 70_000));
+
+        Assert.StartsWith("Error:", output);
+        Assert.Contains("upload_file", output);
+        _routerManager.DidNotReceiveWithAnyArgs().GetDefaultClient();
+    }
+
+    [Fact]
+    public async Task CreateFile_Counts_Bytes_Not_Characters()
+    {
+        // 20 000 four-byte characters = 80 000 bytes
+        var output = await FileTools.CreateFile(_routerManager, "emoji.txt", string.Concat(Enumerable.Repeat("\U0001F642", 20_000)));
+
+        Assert.StartsWith("Error:", output);
+    }
+
     // --- CreateFile ---
 
     [Fact]

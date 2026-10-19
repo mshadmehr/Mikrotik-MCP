@@ -26,13 +26,16 @@ public class FtpClient(FtpOptions options) : IFtpClient
         await LoginAsync(reader, writer, ct).ConfigureAwait(false);
         await SetBinaryModeAsync(reader, writer, ct).ConfigureAwait(false);
 
-        var (dataHost, dataPort) = await EnterPassiveModeAsync(reader, writer, ct).ConfigureAwait(false);
-
-        await SendCommandAsync(writer, $"STOR {remotePath}", ct).ConfigureAwait(false);
+        // Use the control connection's host for the data channel: the address in the 227 reply is the router's
+        // own (often private/NATed) address and is unreachable when the router sits behind port mappings.
+        var (_, dataPort) = await EnterPassiveModeAsync(reader, writer, ct).ConfigureAwait(false);
+        var dataHost = options.Host;
 
         using var dataClient = new TcpClient();
         await ConnectWithTimeoutAsync(dataClient, dataHost, dataPort, ct).ConfigureAwait(false);
         using var dataStream = dataClient.GetStream();
+
+        await SendCommandAsync(writer, $"STOR {remotePath}", ct).ConfigureAwait(false);
 
         var response = await ReadResponseAsync(reader, ct).ConfigureAwait(false); // 150 opening data connection
         EnsureResponseCode(response, 150, 125);
@@ -66,7 +69,10 @@ public class FtpClient(FtpOptions options) : IFtpClient
         await LoginAsync(reader, writer, ct).ConfigureAwait(false);
         await SetBinaryModeAsync(reader, writer, ct).ConfigureAwait(false);
 
-        var (dataHost, dataPort) = await EnterPassiveModeAsync(reader, writer, ct).ConfigureAwait(false);
+        // Use the control connection's host for the data channel: the address in the 227 reply is the router's
+        // own (often private/NATed) address and is unreachable when the router sits behind port mappings.
+        var (_, dataPort) = await EnterPassiveModeAsync(reader, writer, ct).ConfigureAwait(false);
+        var dataHost = options.Host;
 
         await SendCommandAsync(writer, $"RETR {remotePath}", ct).ConfigureAwait(false);
 
@@ -101,7 +107,10 @@ public class FtpClient(FtpOptions options) : IFtpClient
         await ReadResponseAsync(reader, ct).ConfigureAwait(false); // 220 welcome
         await LoginAsync(reader, writer, ct).ConfigureAwait(false);
 
-        var (dataHost, dataPort) = await EnterPassiveModeAsync(reader, writer, ct).ConfigureAwait(false);
+        // Use the control connection's host for the data channel: the address in the 227 reply is the router's
+        // own (often private/NATed) address and is unreachable when the router sits behind port mappings.
+        var (_, dataPort) = await EnterPassiveModeAsync(reader, writer, ct).ConfigureAwait(false);
+        var dataHost = options.Host;
 
         await SendCommandAsync(writer, $"NLST {remotePath}", ct).ConfigureAwait(false);
 
@@ -144,7 +153,7 @@ public class FtpClient(FtpOptions options) : IFtpClient
 
         await SendCommandAsync(writer, $"DELE {remotePath}", ct).ConfigureAwait(false);
         var response = await ReadResponseAsync(reader, ct).ConfigureAwait(false);
-        EnsureResponseCode(response, 250);
+        EnsureResponseCode(response, 250, 200); // RouterOS replies "200 Command okay"
 
         await SendCommandAsync(writer, "QUIT", ct).ConfigureAwait(false);
     }

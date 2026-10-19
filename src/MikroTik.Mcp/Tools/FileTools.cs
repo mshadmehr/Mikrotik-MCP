@@ -9,6 +9,9 @@ namespace MikroTik.Mcp.Tools;
 [McpServerToolType]
 public sealed class FileTools
 {
+    /// <summary>Largest file body create_file will send in one API value.</summary>
+    internal const int MaxCreateFileBytes = 32_000;
+
     [McpServerTool, Description("List files on the router")]
     public static async Task<string> ListFiles(
         IRouterManager routerManager,
@@ -53,6 +56,17 @@ public sealed class FileTools
             if (result[0].TryGetValue("contents", out var contents))
                 return $"File: {name}\n\n{contents}";
 
+            // RouterOS leaves out "contents" for files of 4096 bytes or more (and for binary files).
+            var hasSize = long.TryParse(result[0].GetValueOrDefault("size"),
+                System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var size);
+            if (hasSize && size == 0)
+                return $"File: {name}\n\n(empty file)";
+
+            if (hasSize && size > ExportImportTools.MaxInlineBytes)
+                return ResponseFormatter.FormatError(
+                    $"File '{name}' is {size} bytes. The RouterOS API returns file contents only below " +
+                    $"{ExportImportTools.MaxInlineBytes + 1} bytes; use download_file (FTP) to retrieve it.");
+
             return ResponseFormatter.FormatError($"File '{name}' has no contents (may be binary or empty).");
         }
         catch (Exception ex)
@@ -65,9 +79,27 @@ public sealed class FileTools
     public static async Task<string> CreateFile(
         IRouterManager routerManager,
         [Description("File name")] string name,
-        [Description("File contents")] string contents,
+        [Description("File contents (up to 32000 bytes; use upload_file for larger files)")] string contents,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return ResponseFormatter.FormatError("name is required.");
+        }
+
+        // RouterOS closes the API connection when a single value reaches 64 KB, so stay well below that.
+        if (contents is null)
+        {
+            return ResponseFormatter.FormatError("contents is required (use an empty string for an empty file).");
+        }
+
+        var byteCount = System.Text.Encoding.UTF8.GetByteCount(contents);
+        if (byteCount > MaxCreateFileBytes)
+        {
+            return ResponseFormatter.FormatError(
+                $"contents is {byteCount} bytes; create_file accepts at most {MaxCreateFileBytes}. Use upload_file (FTP) for larger files.");
+        }
+
         try
         {
             var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);
