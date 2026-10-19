@@ -416,3 +416,27 @@
 
 - [x] Add `diagnose_routing` prompt to `DiagnosticPrompts.cs` — guided BGP/OSPF diagnostic workflow
 - [x] Write unit tests for the new routing diagnostic prompt (5 tests)
+
+## Phase 10: End-to-End Validation Against a Real RouterOS CHR
+
+### 10.1 - Test Plan
+
+- [x] Draft docs/E2E-TEST-PLAN.md (phases PRE/FIX/PRO/CFG/RO/lifecycles/DIA/FIL/RAW/RES/PRM/VAL/ROB/SEC/MUL/DOC/REB/END)
+- [x] Add helper scripts: docs/e2e/mcp-broker.ps1, docs/e2e/mcp-call.ps1 (stdio session driver), docs/e2e/rest.ps1 (REST oracle)
+- [ ] Review the plan, answer decisions D1-D7, set Status to APPROVED
+- [ ] Verify docs/e2e/rest.ps1 against a live CHR (only tested against a mock so far)
+
+### 10.2 - Execution (blocked until the plan is approved)
+
+- [ ] Execute the plan; results in docs/test-runs/<run-id>/ (REPORT.md, RUN-LOG.md, findings/)
+- [ ] Triage findings; add a fix item here for each S1/S2 finding
+- [ ] Re-run the failed cases after fixes
+
+### 10.3 - Pre-identified hypotheses to confirm (see plan section 5)
+
+- [ ] H-01 env-var router configuration does not bind (observed)
+- [ ] H-02 `InputValidator` is not called by any tool (observed)
+- [ ] H-03 `connect` to a bad host/credentials retries without bound (partly observed)
+- [ ] H-04 FTP data connection uses the host from the PASV reply
+- [ ] H-05 `execute_command` splits attribute values on commas
+- [ ] H-06 .. H-18 see plan
