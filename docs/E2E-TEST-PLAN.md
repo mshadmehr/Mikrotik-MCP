@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Status** | **DRAFT — NOT APPROVED. An agent must not execute this plan until Status is `APPROVED`.** |
-| Plan version | 0.1 (drafted 2026-10-19 against `main` @ `6872e30`) |
-| Reviewer | _(name)_ |
-| Approved on | _(date)_ — fill in `Status: APPROVED`, reviewer and date, then answer the decisions in §1 |
+| **Status** | **APPROVED** — an agent must not execute this plan unless Status is `APPROVED` |
+| Plan version | 1.0 (drafted and approved 2026-10-19 against `main` @ `6872e30`) |
+| Reviewer | Mohammad Shadmehr (project owner) |
+| Approved on | 2026-10-19 — decisions D1–D7 answered in §1.1 (defaults accepted) |
 | Executor | An autonomous coding agent (Claude Code or equivalent) with shell, Docker and file access |
 | Output | `docs/test-runs/<run-id>/` — see §9 |
 

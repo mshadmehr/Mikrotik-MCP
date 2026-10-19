@@ -424,20 +424,47 @@
 - [x] Draft docs/E2E-TEST-PLAN.md (phases PRE/FIX/PRO/CFG/RO/lifecycles/DIA/FIL/RAW/RES/PRM/VAL/ROB/SEC/MUL/DOC/REB/END)
 - [x] Add helper scripts: docs/e2e/mcp-broker.ps1, docs/e2e/mcp-call.ps1 (stdio session driver), docs/e2e/rest.ps1 (REST oracle)
 - [x] Answer decisions D1-D7 (all proposed defaults accepted, 2026-10-19)
-- [ ] Review the rest of the plan and set Status to APPROVED
+- [x] Review the rest of the plan and set Status to APPROVED (2026-10-19)
 - [ ] Verify docs/e2e/rest.ps1 against a live CHR (only tested against a mock so far)
 
-### 10.2 - Execution (blocked until the plan is approved)
+### 10.2 - Execution
 
-- [ ] Execute the plan; results in docs/test-runs/<run-id>/ (REPORT.md, RUN-LOG.md, findings/)
-- [ ] Triage findings; add a fix item here for each S1/S2 finding
+- [x] Execute the plan; results in docs/test-runs/20261019-1344-93afceb/ (REPORT.md, RUN-LOG.md, findings/) - 202 cases, 24 findings (S1 4, S2 9, S3 10, S4 1)
+- [x] Triage findings; fix items added below (10.4)
 - [ ] Re-run the failed cases after fixes
 
 ### 10.3 - Pre-identified hypotheses to confirm (see plan section 5)
 
-- [ ] H-01 env-var router configuration does not bind (observed)
-- [ ] H-02 `InputValidator` is not called by any tool (observed)
-- [ ] H-03 `connect` to a bad host/credentials retries without bound (partly observed)
-- [ ] H-04 FTP data connection uses the host from the PASV reply
-- [ ] H-05 `execute_command` splits attribute values on commas
-- [ ] H-06 .. H-18 see plan
+- [x] H-01 env-var router configuration does not bind - CONFIRMED (F-004)
+- [x] H-02 `InputValidator` is not called by any tool - CONFIRMED (F-019, F-017)
+- [x] H-03 `connect` to a bad host/credentials retries without bound - CONFIRMED (F-002, F-003)
+- [x] H-04 FTP data connection uses the host from the PASV reply - CONFIRMED by behaviour (F-022)
+- [x] H-05 `execute_command` splits attribute values on commas - CONFIRMED (F-015)
+- [x] H-06 .. H-18 verdicts in `docs/test-runs/20261019-1344-93afceb/REPORT.md` (H-16 refuted, H-13/H-15 partial, rest confirmed)
+### 10.4 - Fixes from the E2E run (all pending; details in docs/test-runs/20261019-1344-93afceb/findings/)
+
+S1:
+- [ ] F-001 Pool is keyed by host:port and skips login for a second connect (credential bypass / privilege mix-up) - include credentials in the pool key or verify on every connect
+- [ ] F-002 connect hangs forever on any failure (unbounded ConnectWithBackoffAsync, no timeout/cancellation) - fail fast, bounded retries only for background reconnect
+- [ ] F-010 ExecuteStreamAsync does not drain after !trap - next replies are shifted by one after a failed ping/traceroute
+- [ ] F-020 Streaming commands do not hold the command lock / ExecuteAsync ignores tags - concurrent calls hang or corrupt each other
+
+S2:
+- [ ] F-004 Environment-variable configuration (MIKROTIK__Routers__0__*) never binds - fix prefix/binding and update README + docker-compose.yml
+- [ ] F-005 CommandTimeout (and DefaultPort/DefaultUseSsl) options are never used - implement or remove
+- [ ] F-007 OSPF interface template sends uthentication-key; RouterOS needs uth-key
+- [ ] F-008 Keepalive probe interferes with in-flight commands (commands spanning 30 s fail, internal ObjectDisposedException leaks)
+- [ ] F-011 Dead connection is not detected on use - calls fail until the keepalive reconnects
+- [ ] F-013 xport_configuration inline mode returns nothing and section is invalid
+- [ ] F-015 xecute_command splits attributes/query on commas (values with commas truncated silently)
+- [ ] F-017 31 id-taking tools report Success for empty/null ids; null id leaks NullReferenceException
+- [ ] F-018 get_log topics filter never matches (?topics~x unsupported by the API)
+
+S3/S4 (grouped, see findings): F-003, F-006, F-009, F-012, F-014, F-016, F-019, F-021, F-022, F-023, F-024
+- [ ] Wire InputValidator into the tools (F-019) and require non-empty ids (F-017)
+- [ ] Return isError=true for tool failures (F-023); give resources meaningful errors (F-016)
+- [ ] Fix traceroute columns (F-009), .proplist word (F-014), queue burst parameters (F-006), file size limits (F-012), FTP delete/PASV (F-022)
+- [ ] Refresh README/spec/TODO counts, Docker paths, TLS prerequisites, add tool annotations and text/plain mimeType (F-024)
+- [ ] Add live end-to-end tests for the above (real RouterManager, failed connect, failing ping then reads, concurrent ping + reads, env-var config) so the 115 passing integration tests no longer miss them
+- [ ] Replace docs/e2e/mcp-broker.ps1 and mcp-call.ps1 with the fixed copies from the run's harness/ folder; apply the est.ps1 fixes listed in REPORT.md (errata E-3/E-4)
+- [ ] Re-run the failed cases of the E2E plan after the fixes (use esults.csv for the list)
