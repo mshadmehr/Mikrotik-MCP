@@ -479,8 +479,11 @@ S3/S4:
 
 ### 10.5 - Findings from the re-run (docs/test-runs/20261019-1749-858bd02/findings/)
 
-- [ ] F-001 (S3) `ping` with `count=0` or a huge count never returns (idle timeout never fires): validate count range and/or add an overall deadline
-- [ ] F-002 (S4) whitespace-only values accepted (`set_identity "   "`, firewall `chain=" "`): treat blank like empty
-- [ ] F-003 (S4) `router=""` is not treated as omitted ("Leave empty for default router"): normalise empty/blank to null
-- [ ] F-004 (S4) resource read on a stalled router fails with "Client disposed." instead of the timeout cause
-- [ ] F-005 (S4) `get_log` / `list_firewall_connections` with `limit <= 0` silently return "(none)": validate `limit >= 1`
+- [x] F-001 (S3) `ping`/`traceroute` `count` validated to 1-100 (0 or a huge count never returned): `InputValidator.ValidateProbeCount`
+- [x] F-002 (S4) whitespace-only `set_identity` name and firewall `chain` (filter, NAT, mangle, raw) rejected: `ValidateRequiredText` / `ValidateFirewallChain` wired in
+- [x] F-003 (S4) `router=""`/blank now selects the default router (`RouterManager.GetClient`/`GetCredentials`)
+- [x] F-004 (S4) a command interrupted by a client replacement now fails with "The connection to host:port was closed while the command was running ..." instead of "Client disposed." (cause: the keepalive probe replaced the stalled client under the pending command)
+- [x] F-005 (S4) `get_log` / `list_firewall_connections` reject `limit < 1` (`ValidateLimit`)
+
+- [x] Document the stale-images policy (E2E-TEST-PLAN.md §4.1/DOC-01, CLAUDE.md): rebuilding/pulling/re-tagging images before an E2E run is always OK
+- [x] Verify F-001..F-005 live on a CHR (docs/test-runs/20261019-fixverify2/) and add regression tests (E2eRound2RegressionTests, RouterManagerDefaultRouterTests, ClientReliabilityTests; suite now 120 API + 908 MCP incl. integration)
