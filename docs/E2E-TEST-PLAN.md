@@ -157,7 +157,13 @@ helpers here are PowerShell so Python is optional. **Reference-workstation quirk
 running, but its `PATH` entry is corrupted (garbage characters after `...\resources\bin`), so `docker` is not found by name.** Use
 `C:\Program Files\Docker\Docker\resources\bin\docker.exe` (Compose v5.6.0 is `docker compose`), or in PRE-01 prepend that directory to
 `$env:PATH` for the session. Already present locally: images `evilfreelancer/docker-routeros:latest` and `mikrotik/chr:latest` (no pull needed;
-record the digest used) and a stale `mikrotik-mcp:latest` (DOC-01 builds its own `mikrotik-mcp:e2e`).
+record the digest used) and a possibly stale `mikrotik-mcp:latest`.
+
+**Stale images policy (project owner decision, 2026-10-19):** it is always fine to rebuild, pull or re-tag images before an E2E run — including
+overwriting a stale local `mikrotik-mcp:latest` (`docker build -f local-environment/docker/Dockerfile -t mikrotik-mcp:latest .`) and running
+`docker compose pull` / `docker pull evilfreelancer/docker-routeros:latest` or `docker compose up -d --build`. Do this in PRE-04/DOC-01 whenever an
+image is older than the source under test or behaves like an old build (e.g. `Unknown tool: get_identity` = PascalCase tools from a pre-snake_case
+image). A stale image silently invalidates results, so prefer refreshing over working around it. Record the image IDs/digests used in `env.md`.
 
 ### 4.2 Two ways to drive the server
 
@@ -649,7 +655,7 @@ comment) — that is the practical impact of H-02.
 
 | ID | Mode | Steps | Expected | Checks |
 |---|---|---|---|---|
-| DOC-01 | – | `docker build -f local-environment/docker/Dockerfile -t mikrotik-mcp:e2e .` (README says `docker/Dockerfile` — H-08) | Build succeeds; image Ubuntu-based runtime | Record image size & time |
+| DOC-01 | – | `docker build -f local-environment/docker/Dockerfile -t mikrotik-mcp:e2e -t mikrotik-mcp:latest .` (README says `docker/Dockerfile` — H-08). Tagging `latest` too is intended: `docker compose` (DOC-04) reuses whatever `mikrotik-mcp:latest` exists, so a stale one must be replaced (see *Stale images policy* in §4.1) | Build succeeds; image Ubuntu-based runtime | Record image size & time |
 | DOC-02 | B | Broker with `-FileName docker -ServerArgs run,-i,--rm,mikrotik-mcp:e2e`; handshake, `tools/list` | 141 tools; clean stdout | |
 | DOC-03 | B | In that session: `connect {host:"host.docker.internal", port:12728, useSsl:false, …}` then `get_identity`, `list_interfaces` | Works (Docker Desktop host alias) | Equivalent to CFG-03/05 from inside a container |
 | DOC-04 | B | Compose env contract (H-01): `docker run -i --rm -e MIKROTIK__Routers__0__Host=host.docker.internal -e MIKROTIK__Routers__0__Port=12728 -e MIKROTIK__Routers__0__UseSsl=false -e MIKROTIK__Routers__0__Name=dock mikrotik-mcp:e2e` then `list_connections`; repeat with `MIKROTIK_MikroTik__Routers__0__…` | Documented form must work; record which binds | Also try `docker compose -f local-environment/docker/docker-compose.yml run --rm -T mikrotik-mcp` with `MIKROTIK_HOST=host.docker.internal MIKROTIK_PORT=12728 MIKROTIK_USE_SSL=false` |

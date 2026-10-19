@@ -49,6 +49,12 @@ docker build -f docker/Dockerfile -t mikrotik-mcp .
 docker run -i --rm mikrotik-mcp
 ```
 
+## E2E / Docker images
+
+Stale local images are never a reason to work around anything: before running an E2E test it is always OK to
+rebuild, pull or re-tag (`docker build ... -t mikrotik-mcp:latest`, `docker pull evilfreelancer/docker-routeros:latest`,
+`docker compose up -d --build`), including overwriting a stale `mikrotik-mcp:latest`. See `docs/E2E-TEST-PLAN.md` §4.1.
+
 ## Code Style
 
 - Use `file-scoped namespaces`
