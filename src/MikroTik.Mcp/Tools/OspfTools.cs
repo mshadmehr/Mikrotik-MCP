@@ -673,7 +673,7 @@ public sealed class OspfTools
         if (type is not null) command.Attribute("type", type);
         if (auth is not null) command.Attribute("auth", auth);
         if (authId.HasValue) command.Attribute("auth-id", authId.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
-        if (authenticationKey is not null) command.Attribute("authentication-key", authenticationKey);
+        if (authenticationKey is not null) command.Attribute("auth-key", authenticationKey);
         if (passive.HasValue) command.Attribute("passive", passive.Value ? "yes" : "no");
         if (instanceId.HasValue) command.Attribute("instance-id", instanceId.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
         if (vlinkNeighborId is not null) command.Attribute("vlink-neighbor-id", vlinkNeighborId);

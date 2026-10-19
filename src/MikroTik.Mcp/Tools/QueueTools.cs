@@ -37,9 +37,11 @@ public sealed class QueueTools
         [Description("Queue name")] string name,
         [Description("Target address/subnet")] string target,
         [Description("Max bandwidth (e.g., '10M/10M' for upload/download)")] string? maxLimit = null,
-        [Description("Burst limit (e.g., '15M/15M')")] string? burstLimit = null,
+        [Description("Burst limit (e.g., '15M/15M'); RouterOS also needs burstThreshold and burstTime")] string? burstLimit = null,
         [Description("Comment")] string? comment = null,
-        [Description("Router identifier. Leave empty for default router.")] string? router = null)
+        [Description("Router identifier. Leave empty for default router.")] string? router = null,
+        [Description("Burst threshold (e.g., '10M/10M'); required with burstLimit")] string? burstThreshold = null,
+        [Description("Burst time (e.g., '10s/10s'); required with burstLimit")] string? burstTime = null)
     {
         var validationError = InputValidator.ValidateTextLength(comment, nameof(comment));
         if (validationError is not null)
@@ -56,6 +58,8 @@ public sealed class QueueTools
 
             if (maxLimit is not null) command.Attribute("max-limit", maxLimit);
             if (burstLimit is not null) command.Attribute("burst-limit", burstLimit);
+            if (burstThreshold is not null) command.Attribute("burst-threshold", burstThreshold);
+            if (burstTime is not null) command.Attribute("burst-time", burstTime);
             if (comment is not null) command.Attribute("comment", comment);
 
             var result = await client.ExecuteAsync(command).ConfigureAwait(false);
