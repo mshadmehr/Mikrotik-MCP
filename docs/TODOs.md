@@ -473,6 +473,14 @@ S3/S4:
 - [x] F-023 `isError=true` for tool failures
 - [x] F-024 README rewritten (generated tool table), tool annotations, text/plain resources, prompt names, Docker/TLS/env-var docs
 - [x] Live end-to-end re-verification of all 24 findings (docs/test-runs/20261019-fixverify/)
-- [ ] Re-run the full E2E plan (all 202 cases) on the fixed build and compare with the first run
+- [x] Re-run the full E2E plan on the fixed build and compare with the first run (docs/test-runs/20261019-1749-858bd02/: 209 cases, PASS 179 / OBS 29 / FAIL 1; tools 141/141, resources 26/26, prompts 4/4)
 - [x] Replace `docs/e2e/mcp-broker.ps1` and `mcp-call.ps1` with the fixed copies from the first run's `harness/` folder; apply the `rest.ps1` fixes listed in its REPORT.md (errata E-3/E-4)
 - [x] Add live end-to-end tests to the integration suite: `RouterManagerIntegrationTests.cs` (5 tests: real `RouterManager`, failed `connect`, failing ping then reads, concurrent ping + reads, wrong password, env-var config); suite now 119 API + 876 MCP = 995 tests
+
+### 10.5 - Findings from the re-run (docs/test-runs/20261019-1749-858bd02/findings/)
+
+- [ ] F-001 (S3) `ping` with `count=0` or a huge count never returns (idle timeout never fires): validate count range and/or add an overall deadline
+- [ ] F-002 (S4) whitespace-only values accepted (`set_identity "   "`, firewall `chain=" "`): treat blank like empty
+- [ ] F-003 (S4) `router=""` is not treated as omitted ("Leave empty for default router"): normalise empty/blank to null
+- [ ] F-004 (S4) resource read on a stalled router fails with "Client disposed." instead of the timeout cause
+- [ ] F-005 (S4) `get_log` / `list_firewall_connections` with `limit <= 0` silently return "(none)": validate `limit >= 1`
