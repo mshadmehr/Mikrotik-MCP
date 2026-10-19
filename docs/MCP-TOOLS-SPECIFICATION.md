@@ -9,6 +9,13 @@ Each tool entry includes:
 - **RouterOS API command(s)** used internally
 - **Output format** description
 
+> **Status note (updated after the end-to-end run, docs/test-runs/20261019-1344-93afceb).** This document is the original
+> design. The generated, authoritative list of all 141 tools (with read-only/destructive effect) is in the README, the
+> resource list (26 URIs) is in `src/MikroTik.Mcp/Resources/RouterResources.cs`, and the prompts (4) in
+> `Prompts/DiagnosticPrompts.cs`. Where this document and the implementation differ, the "Implementation notes" below
+> and the README win. Argument names on the wire are **camelCase** (`useSsl`, `macAddress`, `maxLimit`), not the
+> snake_case shown in some tables below.
+
 ## Conventions
 
 - All tools accept an optional `router` parameter (string, nullable) to specify which router
@@ -16,6 +23,20 @@ Each tool entry includes:
 - Tool names use `snake_case` per MCP naming conventions.
 - All tools return formatted text (not raw JSON) unless the raw format is explicitly more useful.
 - Destructive operations (remove, disable) include the item identifier in the confirmation response.
+
+### Implementation notes (current behaviour)
+
+- **Argument names** are camelCase; tool names are snake_case.
+- **Errors**: every failure is text starting with `Error:` and the MCP result has `isError = true`. Missing/ill-typed
+  arguments are reported by the SDK as `isError = true` with a generic message.
+- **Ids**: `remove_*`, `set_*`, `enable_*`, `disable_*`, `move_*` require a non-empty id; empty/blank/null is rejected
+  before anything is sent to the router.
+- **Timeouts**: `ConnectionTimeoutMs` bounds connect+TLS+login; `CommandTimeoutMs` is an idle timeout per command (no
+  reply for that long -> error and `/cancel`). Both are configurable.
+- **Concurrency**: commands are tagged and multiplexed on one connection per router; tool calls may run in parallel.
+- **Annotations**: tools carry `readOnlyHint` / `destructiveHint` / `idempotentHint` / `openWorldHint`.
+- **Limits**: comments <= 1024 characters; `create_file` <= 32000 bytes; the API returns file contents only below
+  4096 bytes.
 
 ---
 
@@ -37,7 +58,10 @@ Connect to a MikroTik router via the RouterOS API.
 | `name` | string | no | Friendly name for this connection |
 
 **API**: TCP/TLS connection + `/login`
-**Returns**: Connection confirmation with router identity and RouterOS version.
+**Returns**: `Connected to <host>:<port> as '<name>'` (identity and version are not included; call `get_identity` /
+`get_system_resource`). Fails fast with `Error: Failed to connect to <host>:<port>: <reason>` for wrong credentials,
+refused/unreachable hosts, timeouts and TLS handshake failures. A failed connect registers nothing. Connections are
+keyed by host, port, TLS mode, user and password.
 
 ### `disconnect`
 
@@ -55,7 +79,8 @@ Disconnect from a MikroTik router.
 List all active router connections.
 
 **Parameters**: None
-**Returns**: Table of active connections with name, host, port, SSL status, uptime, RouterOS version.
+**Returns**: Table of registered connections with identifier, host, port, SSL flag and state
+(`Connected` / `NotConnected` for pre-configured routers that have not been used yet).
 
 ---
 
@@ -690,7 +715,7 @@ Traceroute to a host from the router.
 
 **API**: `/tool/traceroute` with `=address=`, optional `=timeout=`, `=count=`
 Streaming command.
-**Returns**: Hop-by-hop results with addresses and round-trip times.
+**Returns**: The last round, one row per hop: hop number, address, loss, sent, last/avg/best/worst/std-dev (ms), status.
 
 ---
 
@@ -826,8 +851,10 @@ Add a simple queue.
 |---|---|---|---|
 | `name` | string | yes | Queue name |
 | `target` | string | yes | Target address/subnet |
-| `max_limit` | string | no | Max bandwidth (e.g., "10M/10M") |
-| `burst_limit` | string | no | Burst limit |
+| `maxLimit` | string | no | Max bandwidth (e.g., "10M/10M") |
+| `burstLimit` | string | no | Burst limit (RouterOS also requires `burstThreshold` and `burstTime`) |
+| `burstThreshold` | string | no | Burst threshold (e.g., "5M/5M") |
+| `burstTime` | string | no | Burst time (e.g., "10s/10s") |
 | `comment` | string | no | Comment |
 | `router` | string | no | Router identifier |
 
@@ -878,8 +905,9 @@ Get recent system log entries.
 | `limit` | int | no | Max entries to return (default: 50) |
 | `router` | string | no | Router identifier |
 
-**API**: `/log/print` with optional `?topics~<topic>` query
-**Returns**: Log entries with time, topics, and message.
+**API**: `/log/print`; the `topics` filter (all listed topics must be present, comma-separated) is applied on the client
+because the API has no "contains" operator for list-valued properties.
+**Returns**: The last `limit` entries with time, topics, and message.
 
 ---
 
@@ -895,9 +923,9 @@ not covered by the specific tools above.
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `command` | string | yes | API command path (e.g., "/ip/service/print") |
-| `attributes` | string | no | Comma-separated key=value pairs (e.g., "address=1.2.3.4,interface=ether1") |
-| `query` | string | no | Comma-separated query filters (e.g., "?name=ether1,?type=ether") |
-| `proplist` | string | no | Comma-separated properties to return |
+| `attributes` | string | no | key=value items separated by newlines, or by a comma followed by the next `name=` (e.g., "address=1.2.3.4,interface=ether1"). Commas inside a value are kept ("dst-port=80,443"); a backslash before a comma forces a literal comma. Items without `name=` are an error |
+| `query` | string | no | Query words starting with `?`, separated by newlines or commas (e.g., "?name=ether1,?type=ether") |
+| `proplist` | string | no | Comma-separated properties to return (sent as `=.proplist=`) |
 | `router` | string | no | Router identifier |
 
 **API**: Constructs and sends the specified command with given attributes and queries.
@@ -1355,15 +1383,17 @@ Export router configuration.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `section` | string | no | Configuration section to export (e.g., "ip/firewall", "interface") |
-| `show_sensitive` | bool | no | Include sensitive data like passwords (default: false) |
-| `file` | string | no | Save to router file (omit to return text directly) |
+| `section` | string | no | Menu path to export (e.g., "ip/firewall", "interface"); runs `/<section>/export` |
+| `showSensitive` | bool | no | Include sensitive data like passwords and keys (default: false) |
+| `file` | string | no | Keep the export under this file name on the router (omit for a temporary file) |
 | `router` | string | no | Router identifier |
 
-**API**: `/export` with optional `=section=`, `=show-sensitive=`, `=file=`
-- Without `file`: returns export text directly as tool output
-- With `file`: saves to router filesystem, returns confirmation
-**Returns**: Export text or file save confirmation.
+**API**: `/export` or `/<section>/export` with `=file=<name>` and optional `=show-sensitive=`, then `/file/print` to read the
+result. RouterOS cannot stream an export over the API.
+- Without `file`: exports to a temporary file, returns the text if it is below 4096 bytes and deletes the file; larger
+  exports stay on the router and the tool explains how to fetch them (`download_file`).
+- With `file`: keeps the file and returns confirmation (plus the text when it fits).
+**Returns**: Export text or file confirmation with size.
 
 ### `import_configuration`
 

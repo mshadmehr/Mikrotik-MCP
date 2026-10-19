@@ -62,9 +62,21 @@ The tests connect to `localhost:12728` by default. Override with environment var
 ```bash
 cd local-environment/docker
 
-# Build and run the MCP server (requires a router to connect to)
-MIKROTIK_HOST=host.docker.internal MIKROTIK_PORT=12728 MIKROTIK_USE_SSL=false docker compose up --build
+# Build the image once (keeps build output off the MCP stdio stream), then run against the CHR started above
+docker build -f Dockerfile -t mikrotik-mcp ../..
+MIKROTIK_HOST=host.docker.internal MIKROTIK_PORT=12728 MIKROTIK_USE_SSL=false docker compose run --rm -T mikrotik-mcp
 ```
+
+The compose file passes `MIKROTIK__Routers__0__*` variables to the server (see the main README for the full list).
+
+### Notes on the CHR container
+
+- The `evilfreelancer/docker-routeros` image hands the **container's Docker address to the RouterOS guest** (typically `172.20.0.2` on the compose network). Published ports (`127.0.0.1:12728` etc.) reach the guest through Docker's port mapping.
+- **FTP** (`upload_file`, `download_file`, `list_ftp_files`, `delete_ftp_file`): the FTP control port can be published (add `"12021:21"`), but the passive *data* ports are random and cannot be published, so transfers from the host fail. Run the MCP server in a container on the same Docker network instead and connect to the guest address, e.g.
+  `docker run -i --rm --network docker_default mikrotik-mcp` and `connect host=172.20.0.2 port=8728 useSsl=false`.
+- **REST** (`http://127.0.0.1:12080/rest`, user `admin`, empty password) is handy as an independent view of the router's state when verifying tool results.
+- A paused container (`docker pause mikrotik-chr-test`) is a convenient way to test timeouts; `docker restart` tests reconnection.
+- A stock CHR has **no certificate** for `api-ssl`; create one (see the main README) before using `useSsl=true` against port 12729.
 
 ### Stop Everything
 

@@ -441,30 +441,38 @@
 - [x] H-04 FTP data connection uses the host from the PASV reply - CONFIRMED by behaviour (F-022)
 - [x] H-05 `execute_command` splits attribute values on commas - CONFIRMED (F-015)
 - [x] H-06 .. H-18 verdicts in `docs/test-runs/20261019-1344-93afceb/REPORT.md` (H-16 refuted, H-13/H-15 partial, rest confirmed)
-### 10.4 - Fixes from the E2E run (all pending; details in docs/test-runs/20261019-1344-93afceb/findings/)
+### 10.4 - Fixes from the E2E run (all fixed; verified live in docs/test-runs/20261019-fixverify/)
 
 S1:
-- [ ] F-001 Pool is keyed by host:port and skips login for a second connect (credential bypass / privilege mix-up) - include credentials in the pool key or verify on every connect
-- [ ] F-002 connect hangs forever on any failure (unbounded ConnectWithBackoffAsync, no timeout/cancellation) - fail fast, bounded retries only for background reconnect
-- [ ] F-010 ExecuteStreamAsync does not drain after !trap - next replies are shifted by one after a failed ping/traceroute
-- [ ] F-020 Streaming commands do not hold the command lock / ExecuteAsync ignores tags - concurrent calls hang or corrupt each other
+- [x] F-001 Pool is keyed by host, port, TLS, user and password hash; a second `connect` always logs in
+- [x] F-002 `connect` is one bounded attempt (ConnectionTimeout covers TCP, TLS and login); no endless retry
+- [x] F-010 Replies are routed by tag; stale sentences of finished commands are dropped (no shifted replies)
+- [x] F-020 One reader loop per connection; streaming and regular commands run concurrently
 
 S2:
-- [ ] F-004 Environment-variable configuration (MIKROTIK__Routers__0__*) never binds - fix prefix/binding and update README + docker-compose.yml
-- [ ] F-005 CommandTimeout (and DefaultPort/DefaultUseSsl) options are never used - implement or remove
-- [ ] F-007 OSPF interface template sends uthentication-key; RouterOS needs uth-key
-- [ ] F-008 Keepalive probe interferes with in-flight commands (commands spanning 30 s fail, internal ObjectDisposedException leaks)
-- [ ] F-011 Dead connection is not detected on use - calls fail until the keepalive reconnects
-- [ ] F-013 xport_configuration inline mode returns nothing and section is invalid
-- [ ] F-015 xecute_command splits attributes/query on commas (values with commas truncated silently)
-- [ ] F-017 31 id-taking tools report Success for empty/null ids; null id leaks NullReferenceException
-- [ ] F-018 get_log topics filter never matches (?topics~x unsupported by the API)
+- [x] F-004 Environment variables bind without prefix filter (`MIKROTIK__Routers__0__Host`); legacy `MIKROTIK_` form kept
+- [x] F-005 `CommandTimeout` enforced as idle timeout with `/cancel`; unused `DefaultPort`/`DefaultUseSsl` removed
+- [x] F-007 OSPF interface template sends `auth-key`
+- [x] F-008 Keepalive no longer interferes with running commands
+- [x] F-011 Socket failures mark the connection faulted; the pool replaces it on next use
+- [x] F-013 `export_configuration` exports via a router file and reads it back (menu-path section)
+- [x] F-015 `execute_command` parses attributes/queries context-aware (commas in values, `\,` escape, errors for bad items)
+- [x] F-017 Empty/null ids rejected by every id-taking tool
+- [x] F-018 `get_log` topic filter runs on the client
 
-S3/S4 (grouped, see findings): F-003, F-006, F-009, F-012, F-014, F-016, F-019, F-021, F-022, F-023, F-024
-- [ ] Wire InputValidator into the tools (F-019) and require non-empty ids (F-017)
-- [ ] Return isError=true for tool failures (F-023); give resources meaningful errors (F-016)
-- [ ] Fix traceroute columns (F-009), .proplist word (F-014), queue burst parameters (F-006), file size limits (F-012), FTP delete/PASV (F-022)
-- [ ] Refresh README/spec/TODO counts, Docker paths, TLS prerequisites, add tool annotations and text/plain mimeType (F-024)
-- [ ] Add live end-to-end tests for the above (real RouterManager, failed connect, failing ping then reads, concurrent ping + reads, env-var config) so the 115 passing integration tests no longer miss them
-- [ ] Replace docs/e2e/mcp-broker.ps1 and mcp-call.ps1 with the fixed copies from the run's harness/ folder; apply the est.ps1 fixes listed in REPORT.md (errata E-3/E-4)
-- [ ] Re-run the failed cases of the E2E plan after the fixes (use esults.csv for the list)
+S3/S4:
+- [x] F-003 No ghost registration after a failed connect
+- [x] F-006 `add_simple_queue` has `burstThreshold` / `burstTime`
+- [x] F-009 Traceroute shows hop, loss and avg/best/worst; ping appends the router summary
+- [x] F-012 File size limits explained/enforced (4095-byte read limit, 32000-byte `create_file`)
+- [x] F-014 `.proplist` is sent as `=.proplist=`
+- [x] F-016 Resource and prompt errors carry the real cause
+- [x] F-019 Validators wired in where silent corruption was observed (AS number, CIDR, MAC, OSPF area/version, mangle marks, ids, comments)
+- [x] F-021 Comment length capped at 1024
+- [x] F-022 FTP: data channel uses the control host, `STOR` after data connect, `DELE` accepts 200
+- [x] F-023 `isError=true` for tool failures
+- [x] F-024 README rewritten (generated tool table), tool annotations, text/plain resources, prompt names, Docker/TLS/env-var docs
+- [x] Live end-to-end re-verification of all 24 findings (docs/test-runs/20261019-fixverify/)
+- [ ] Re-run the full E2E plan (all 202 cases) on the fixed build and compare with the first run
+- [ ] Replace `docs/e2e/mcp-broker.ps1` and `mcp-call.ps1` with the fixed copies from the first run's `harness/` folder; apply the `rest.ps1` fixes listed in its REPORT.md (errata E-3/E-4)
+- [ ] Add live end-to-end tests to the integration suite (real `RouterManager`, failed `connect`, failing ping then reads, concurrent ping + reads, env-var config)

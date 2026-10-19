@@ -1,5 +1,9 @@
 services:
   mikrotik-mcp:
+    # Build the image once with `docker build -f local-environment/docker/Dockerfile -t mikrotik-mcp .`;
+    # compose then reuses it. If the image is missing, compose builds it and prints build progress to stdout,
+    # which corrupts an MCP stdio stream - so build first and start with `docker compose run --rm -T`.
+    image: mikrotik-mcp
     build:
       context: ../../
       dockerfile: local-environment/docker/Dockerfile

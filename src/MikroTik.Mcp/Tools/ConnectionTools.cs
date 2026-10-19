@@ -41,8 +41,31 @@ public sealed class ConnectionTools
         }
         catch (Exception ex)
         {
-            return $"Error: Failed to connect to {host}:{actualPort}: {ex.Message}";
+            return ResponseFormatter.FormatError(DescribeConnectFailure(ex, host, actualPort));
         }
+    }
+
+    /// <summary>
+    /// Builds the user-facing text for a failed connect: the cause, once, with the target, and a hint for the
+    /// most common TLS pitfall (a stock router has no certificate assigned to api-ssl).
+    /// </summary>
+    public static string DescribeConnectFailure(Exception ex, string host, int port)
+    {
+        var message = ex.Message;
+        var target = $"{host}:{port}";
+        var text = message.Contains(target, StringComparison.Ordinal)
+            ? message
+            : $"Failed to connect to {target}: {message}";
+
+        if (message.Contains("TLS alert", StringComparison.OrdinalIgnoreCase)
+            || message.Contains("HandshakeFailure", StringComparison.OrdinalIgnoreCase))
+        {
+            text += " Hint: api-ssl needs a certificate on the router " +
+                    "(/certificate add + sign, then /ip service set api-ssl certificate=<name>); " +
+                    "alternatively connect with useSsl=false to the plain API port (8728).";
+        }
+
+        return text;
     }
 
     [McpServerTool(Destructive = true, Idempotent = false, OpenWorld = false), Description("Disconnect from a MikroTik router")]

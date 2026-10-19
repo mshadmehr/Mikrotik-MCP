@@ -150,4 +150,32 @@ public class ConnectionToolsTests
         Assert.Contains("home", output);
         Assert.Contains("10.0.0.1", output);
     }
+    [Fact]
+    public void DescribeConnectFailure_Does_Not_Repeat_The_Target()
+    {
+        var text = ConnectionTools.DescribeConnectFailure(
+            new InvalidOperationException("Failed to connect to 10.0.0.1:8728: refused"), "10.0.0.1", 8728);
+
+        Assert.Equal("Failed to connect to 10.0.0.1:8728: refused", text);
+    }
+
+    [Fact]
+    public void DescribeConnectFailure_Adds_The_Target_When_Missing()
+    {
+        var text = ConnectionTools.DescribeConnectFailure(
+            new InvalidOperationException("invalid user name or password (6)"), "10.0.0.1", 8728);
+
+        Assert.Equal("Failed to connect to 10.0.0.1:8728: invalid user name or password (6)", text);
+    }
+
+    [Fact]
+    public void DescribeConnectFailure_Explains_Missing_Certificate_For_Tls_Handshake_Failures()
+    {
+        var text = ConnectionTools.DescribeConnectFailure(
+            new InvalidOperationException("Authentication failed because the remote party sent a TLS alert: 'HandshakeFailure'."),
+            "10.0.0.1", 8729);
+
+        Assert.Contains("api-ssl needs a certificate", text);
+        Assert.Contains("useSsl=false", text);
+    }
 }
