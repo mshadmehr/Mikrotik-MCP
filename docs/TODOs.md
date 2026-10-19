@@ -425,13 +425,13 @@
 - [x] Add helper scripts: docs/e2e/mcp-broker.ps1, docs/e2e/mcp-call.ps1 (stdio session driver), docs/e2e/rest.ps1 (REST oracle)
 - [x] Answer decisions D1-D7 (all proposed defaults accepted, 2026-10-19)
 - [x] Review the rest of the plan and set Status to APPROVED (2026-10-19)
-- [ ] Verify docs/e2e/rest.ps1 against a live CHR (only tested against a mock so far)
+- [x] Verify docs/e2e/rest.ps1 against a live CHR (create/find/snapshot/cleanup exercised on CHR 7.20.4; fixed bridge-port cleanup, `*0` row exclusion, cleanup order)
 
 ### 10.2 - Execution
 
 - [x] Execute the plan; results in docs/test-runs/20261019-1344-93afceb/ (REPORT.md, RUN-LOG.md, findings/) - 202 cases, 24 findings (S1 4, S2 9, S3 10, S4 1)
 - [x] Triage findings; fix items added below (10.4)
-- [ ] Re-run the failed cases after fixes
+- [x] Re-run the failed cases after fixes (docs/test-runs/20261019-fixverify/)
 
 ### 10.3 - Pre-identified hypotheses to confirm (see plan section 5)
 
@@ -474,5 +474,5 @@ S3/S4:
 - [x] F-024 README rewritten (generated tool table), tool annotations, text/plain resources, prompt names, Docker/TLS/env-var docs
 - [x] Live end-to-end re-verification of all 24 findings (docs/test-runs/20261019-fixverify/)
 - [ ] Re-run the full E2E plan (all 202 cases) on the fixed build and compare with the first run
-- [ ] Replace `docs/e2e/mcp-broker.ps1` and `mcp-call.ps1` with the fixed copies from the first run's `harness/` folder; apply the `rest.ps1` fixes listed in its REPORT.md (errata E-3/E-4)
-- [ ] Add live end-to-end tests to the integration suite (real `RouterManager`, failed `connect`, failing ping then reads, concurrent ping + reads, env-var config)
+- [x] Replace `docs/e2e/mcp-broker.ps1` and `mcp-call.ps1` with the fixed copies from the first run's `harness/` folder; apply the `rest.ps1` fixes listed in its REPORT.md (errata E-3/E-4)
+- [x] Add live end-to-end tests to the integration suite: `RouterManagerIntegrationTests.cs` (5 tests: real `RouterManager`, failed `connect`, failing ping then reads, concurrent ping + reads, wrong password, env-var config); suite now 119 API + 876 MCP = 995 tests

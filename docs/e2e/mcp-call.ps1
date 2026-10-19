@@ -47,11 +47,16 @@ if ($Tool) {
 $null = $msg | ConvertFrom-Json   # fail fast on invalid JSON before sending
 
 $sw = [System.Diagnostics.Stopwatch]::StartNew()
-[System.IO.File]::AppendAllText((Join-Path $Dir 'requests.jsonl'), $msg + "`n", $utf8)
+for ($i = 0; $i -lt 40; $i++) {
+    try { $fs = [System.IO.File]::Open((Join-Path $Dir 'requests.jsonl'), 'Append', 'Write', 'ReadWrite'); try { $w = [System.IO.StreamWriter]::new($fs, $utf8); $w.Write($msg + "`n"); $w.Flush() } finally { $fs.Dispose() }; break }
+    catch [System.IO.IOException] { Start-Sleep -Milliseconds 25 }
+}
 
 $resFile = Join-Path $Dir 'responses.jsonl'
 while ($sw.Elapsed.TotalSeconds -lt $TimeoutSec) {
-    foreach ($line in [System.IO.File]::ReadAllLines($resFile, $utf8)) {
+        $lines = @()
+    try { $fs = [System.IO.File]::Open($resFile, 'Open', 'Read', 'ReadWrite'); try { $lines = ([System.IO.StreamReader]::new($fs, $utf8)).ReadToEnd() -split "`n" | ForEach-Object { $_.TrimEnd("`r") } | Where-Object { $_ } } finally { $fs.Dispose() } } catch [System.IO.IOException] { }
+    foreach ($line in $lines) {
         if ($line -notmatch '"id"\s*:\s*' + $id + '\s*[,}]') { continue }
         $r = $line | ConvertFrom-Json
         if ($r.id -ne $id) { continue }

@@ -17,6 +17,9 @@
     RestCleanupMcptest                           -> deletes every object whose name/comment starts with 'mcptest' (reverse dependency order)
 
   RouterOS REST verbs:  GET read | PUT create | PATCH update | DELETE remove (path .../<id>) | POST run a command
+  Quirks: singleton menus (/system/identity, /ip/dns) cannot be PATCHed -> POST <menu>/set with the fields;
+          /file rows are deleted by file name, not by .id; /ip/service also lists dynamic connection rows
+          named api/www (RestSnapshot keeps only dynamic=false).
 #>
 
 $script:RestBase = if ($env:E2E_REST_BASE) { $env:E2E_REST_BASE } else { 'http://127.0.0.1:12080/rest' }
@@ -69,7 +72,10 @@ function RestSnapshot {
     $snap = [ordered]@{ taken = (Get-Date -Format 'o'); menus = [ordered]@{} }
     foreach ($m in $script:SnapshotMenus) {
         $r = RestTry GET $m
-        $snap.menus[$m] = if ($r.ok) { $r.result } else { @{ unavailable = $r.error } }
+        # An empty menu comes back as $null -> record an empty array; drop dynamic rows of /ip/service
+        $snap.menus[$m] = if (-not $r.ok) { @{ unavailable = $r.error } }
+                          elseif ($m -eq '/ip/service') { @(@($r.result) | Where-Object { [string]$_.dynamic -ne 'true' }) }
+                          else { @($r.result) }
     }
     $snap | ConvertTo-Json -Depth 20 | Set-Content -Path $OutFile -Encoding utf8NoBOM
     "snapshot written: $OutFile ($($snap.menus.Count) menus)"
@@ -82,7 +88,7 @@ function RestCleanupMcptest {
         '/routing/bgp/connection', '/routing/bgp/template', '/routing/bgp/instance', '/routing/rpki',
         '/routing/rule', '/ip/firewall/mangle', '/ip/firewall/raw', '/ip/firewall/filter', '/ip/firewall/nat', '/ip/firewall/address-list',
         '/queue/simple', '/ip/dns/static', '/ip/arp', '/ip/dhcp-server/lease', '/ip/dhcp-server/network', '/ip/dhcp-server', '/ip/pool',
-        '/ip/route', '/ip/address', '/ip/ipsec/peer', '/interface/wireguard/peers', '/interface/wireguard', '/interface/vlan', '/interface/bridge/port', '/interface/bridge',
+        '/ip/route', '/ip/address', '/ip/ipsec/peer', '/interface/wireguard/peers', '/interface/wireguard', '/interface/bridge/port', '/interface/vlan', '/interface/bridge',
         '/routing/table', '/user', '/file', '/system/script', '/certificate'
     )
     foreach ($m in $menus) {
@@ -90,9 +96,12 @@ function RestCleanupMcptest {
         if (-not $rows.ok) { continue }
         foreach ($row in @($rows.result)) {
             $hit = ($row.name -like 'mcptest*') -or ($row.comment -like 'mcptest*') -or ($row.list -like 'mcptest*') -or ($row.'routing-mark' -like 'mcptest*')
+            # bridge-port rows carry no name/comment of their own: match on the member interface or the bridge
+            if ($m -eq '/interface/bridge/port') { $hit = $hit -or ($row.interface -like 'mcptest*') -or ($row.bridge -like 'mcptest*') }
             # REST returns booleans as the strings "true"/"false" ("false" is truthy in PowerShell) -> compare explicitly
-            if ($hit -and $row.'.id' -and ([string]$row.dynamic -ne 'true') -and $row.'.id' -ne '*0') {
-                $d = RestTry DELETE "$m/$($row.'.id')"
+            if ($hit -and $row.'.id' -and ([string]$row.dynamic -ne 'true')) {
+                $key = if ($m -eq '/file') { $row.name } else { $row.'.id' }   # REST cannot delete a file by .id
+                $d = RestTry DELETE "$m/$key"
                 '{0,-8} {1}/{2} {3}' -f ($(if ($d.ok) { 'deleted' } else { 'FAILED' })), $m, $row.'.id', ($row.name ?? $row.comment ?? $row.list)
             }
         }

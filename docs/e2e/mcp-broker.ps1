@@ -43,14 +43,29 @@ New-Item -ItemType File -Force -Path $req, $res, $err, $trn | Out-Null
 Set-Content -Path (Join-Path $Dir 'broker.pid') -Value $PID
 
 $utf8 = [System.Text.UTF8Encoding]::new($false)
+
+# Read all lines without taking an exclusive lock (mcp-call appends concurrently); returns @() on a transient IO error.
+function ReadLinesShared([string]$path) {
+    try {
+        $fs = [System.IO.File]::Open($path, 'Open', 'Read', 'ReadWrite')
+        try { $sr = [System.IO.StreamReader]::new($fs, $utf8); $txt = $sr.ReadToEnd() } finally { $fs.Dispose() }
+        Write-Output -NoEnumerate ([string[]]@($txt -split "`n" | ForEach-Object { $_.TrimEnd("`r") } | Where-Object { $_ -ne '' }))
+    } catch [System.IO.IOException] { return $null }
+}
+function AppendShared([string]$path, [string]$text) {
+    for ($i = 0; $i -lt 20; $i++) {
+        try { $fs = [System.IO.File]::Open($path, 'Append', 'Write', 'ReadWrite'); try { $w = [System.IO.StreamWriter]::new($fs, $utf8); $w.Write($text); $w.Flush() } finally { $fs.Dispose() }; return }
+        catch [System.IO.IOException] { Start-Sleep -Milliseconds 25 }
+    }
+}
 function Log([string]$tag, [string]$text) {
-    [System.IO.File]::AppendAllText($trn, ('{0} {1} {2}{3}' -f (Get-Date -Format 'o'), $tag, $text, "`n"), $utf8)
+    AppendShared $trn ('{0} {1} {2}{3}' -f (Get-Date -Format 'o'), $tag, $text, "`n")
 }
 
 $psi = [System.Diagnostics.ProcessStartInfo]::new()
 $psi.FileName = $FileName
 if ($ServerDll) { $psi.ArgumentList.Add((Resolve-Path $ServerDll).Path) }
-foreach ($a in $ServerArgs) { $psi.ArgumentList.Add($a) }
+foreach ($a in ($ServerArgs | ForEach-Object { $_ -split ',' })) { if ($a) { $psi.ArgumentList.Add($a) } }
 foreach ($k in $ServerEnv.Keys) { $psi.Environment[$k] = [string]$ServerEnv[$k] }
 $psi.RedirectStandardInput = $true
 $psi.RedirectStandardOutput = $true
@@ -84,19 +99,19 @@ while (-not $p.HasExited -and (Get-Date) -lt $deadline) {
     if ($outTask.IsCompleted) {
         $line = $outTask.Result
         if ($null -eq $line) { break }
-        [System.IO.File]::AppendAllText($res, $line + "`n", $utf8)
+        AppendShared $res ($line + "`n")
         Log '<<' $line
         $outTask = $p.StandardOutput.ReadLineAsync()
     }
     if ($errTask.IsCompleted) {
         $line = $errTask.Result
         if ($null -ne $line) {
-            [System.IO.File]::AppendAllText($err, $line + "`n", $utf8)
+            AppendShared $err ($line + "`n")
             Log '!!' $line
             $errTask = $p.StandardError.ReadLineAsync()
         }
     }
-    $all = [System.IO.File]::ReadAllLines($req, $utf8)
+    $all = ReadLinesShared $req; if ($null -eq $all) { Start-Sleep -Milliseconds 25; continue }
     while ($sent -lt $all.Length) {
         $l = $all[$sent++]
         if ([string]::IsNullOrWhiteSpace($l)) { continue }
@@ -116,10 +131,10 @@ if (-not $p.HasExited) {
 $p.WaitForExit()
 # drain whatever is left
 while ($outTask.Wait(500) -and $null -ne ($line = $outTask.Result)) {
-    [System.IO.File]::AppendAllText($res, $line + "`n", $utf8); Log '<<' $line; $outTask = $p.StandardOutput.ReadLineAsync()
+    AppendShared $res ($line + "`n"); Log '<<' $line; $outTask = $p.StandardOutput.ReadLineAsync()
 }
 while ($errTask.Wait(500) -and $null -ne ($line = $errTask.Result)) {
-    [System.IO.File]::AppendAllText($err, $line + "`n", $utf8); Log '!!' $line; $errTask = $p.StandardError.ReadLineAsync()
+    AppendShared $err ($line + "`n"); Log '!!' $line; $errTask = $p.StandardError.ReadLineAsync()
 }
 Set-Content -Path (Join-Path $Dir 'exit.txt') -Value ('{0} {1}' -f $p.ExitCode, (Get-Date -Format 'o'))
 Log '--' "server exited code=$($p.ExitCode)"
