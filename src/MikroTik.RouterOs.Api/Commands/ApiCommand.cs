@@ -96,7 +96,7 @@ public sealed class ApiCommand
         // API attributes
         if (_propList is not null)
         {
-            sentence.Add($".proplist={_propList}");
+            sentence.Add($"=.proplist={_propList}");
         }
 
         if (_tag is not null)

@@ -16,6 +16,7 @@ public sealed partial class RouterManager : IRouterManager, IAsyncDisposable
     private readonly RouterOsConnectionPool _pool;
     private readonly ConcurrentDictionary<string, ConnectionOptions> _named = new(StringComparer.OrdinalIgnoreCase);
     private readonly ILogger<RouterManager> _logger;
+    private readonly MikroTikOptions _settings;
     private string? _defaultIdentifier;
 
     public RouterManager(
@@ -25,20 +26,13 @@ public sealed partial class RouterManager : IRouterManager, IAsyncDisposable
     {
         _pool = pool;
         _logger = logger;
+        _settings = options.Value;
 
         // Register pre-configured routers (don't auto-connect, just register names)
         foreach (var router in options.Value.Routers)
         {
-            var connOptions = new ConnectionOptions
-            {
-                Host = router.Host,
-                Port = router.Port,
-                Username = router.Username,
-                Password = router.Password,
-                UseSsl = router.UseSsl,
-                ConnectionTimeout = TimeSpan.FromMilliseconds(options.Value.ConnectionTimeoutMs),
-                CommandTimeout = TimeSpan.FromMilliseconds(options.Value.CommandTimeoutMs),
-            };
+            var connOptions = CreateOptions(
+                router.Host, router.Port, router.Username, router.Password, router.UseSsl);
 
             var identifier = string.IsNullOrWhiteSpace(router.Name)
                 ? $"{router.Host}:{router.Port}"
@@ -53,20 +47,14 @@ public sealed partial class RouterManager : IRouterManager, IAsyncDisposable
         string host, int port, string username, string password,
         bool useSsl, string? name = null, CancellationToken ct = default)
     {
-        var options = new ConnectionOptions
-        {
-            Host = host,
-            Port = port,
-            Username = username,
-            Password = password,
-            UseSsl = useSsl,
-        };
+        var options = CreateOptions(host, port, username, password, useSsl);
+        var identifier = string.IsNullOrWhiteSpace(name) ? $"{host}:{port}" : name;
 
-        var identifier = name ?? $"{host}:{port}";
-        _named[identifier] = options;
-
+        // Connect first and register the name only on success: a failed connect must not leave a
+        // "NotConnected" ghost entry behind.
         await _pool.GetClientAsync(options, ct).ConfigureAwait(false);
 
+        _named[identifier] = options;
         _defaultIdentifier ??= identifier;
         LogRouterConnected(_logger, identifier);
 
@@ -108,7 +96,7 @@ public sealed partial class RouterManager : IRouterManager, IAsyncDisposable
 
         foreach (var (identifier, options) in _named)
         {
-            var key = $"{options.Host}:{options.Port}";
+            var key = RouterOsConnectionPool.GetKey(options);
             var state = connections.TryGetValue(key, out var pooled)
                 ? pooled.Client.State.ToString()
                 : "NotConnected";
@@ -154,6 +142,17 @@ public sealed partial class RouterManager : IRouterManager, IAsyncDisposable
         }
         return GetCredentials(_defaultIdentifier);
     }
+
+    private ConnectionOptions CreateOptions(string host, int port, string username, string password, bool useSsl) => new()
+    {
+        Host = host,
+        Port = port,
+        Username = username,
+        Password = password,
+        UseSsl = useSsl,
+        ConnectionTimeout = TimeSpan.FromMilliseconds(_settings.ConnectionTimeoutMs),
+        CommandTimeout = TimeSpan.FromMilliseconds(_settings.CommandTimeoutMs),
+    };
 
     public async ValueTask DisposeAsync()
     {

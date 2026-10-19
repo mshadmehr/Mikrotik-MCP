@@ -69,6 +69,37 @@ public class ConnectionToolsTests
             "10.0.0.1", 9999, "admin", "pass", true, null, Arg.Any<CancellationToken>());
     }
 
+    [Theory]
+    [InlineData("", "admin", 8728, "host")]
+    [InlineData("not a host!", "admin", 8728, "host")]
+    [InlineData("10.0.0.1", "", 8728, "username")]
+    [InlineData("10.0.0.1", "admin", 0, "port")]
+    [InlineData("10.0.0.1", "admin", 70000, "port")]
+    public async Task Connect_Rejects_Invalid_Input_Without_Connecting(string host, string user, int port, string what)
+    {
+        var output = await ConnectionTools.Connect(_routerManager, host, user, "pw", port: port);
+
+        Assert.StartsWith("Error:", output);
+        Assert.Contains(what, output);
+        await _routerManager.DidNotReceiveWithAnyArgs().ConnectAsync(
+            default!, default, default!, default!, default, default, default);
+    }
+
+    [Fact]
+    public async Task Connect_Passes_The_Cancellation_Token_To_The_Manager()
+    {
+        using var cts = new CancellationTokenSource();
+        _routerManager.ConnectAsync(
+            Arg.Any<string>(), Arg.Any<int>(), Arg.Any<string>(), Arg.Any<string>(),
+            Arg.Any<bool>(), Arg.Any<string?>(), Arg.Any<CancellationToken>())
+            .Returns("router");
+
+        await ConnectionTools.Connect(_routerManager, "10.0.0.1", "admin", "pw", ct: cts.Token);
+
+        await _routerManager.Received(1).ConnectAsync(
+            "10.0.0.1", 8729, "admin", "pw", true, null, cts.Token);
+    }
+
     [Fact]
     public async Task Connect_On_Failure_Returns_Error()
     {

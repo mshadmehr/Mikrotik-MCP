@@ -8,10 +8,8 @@ using MikroTik.RouterOs.Api.Connection;
 
 var builder = Host.CreateEmptyApplicationBuilder(settings: null);
 
-// Configuration: appsettings.json + environment variables
-builder.Configuration
-    .AddJsonFile("appsettings.json", optional: true, reloadOnChange: false)
-    .AddEnvironmentVariables("MIKROTIK_");
+// Configuration: appsettings.json + environment variables (MIKROTIK__Routers__0__Host=...)
+builder.Configuration.AddMikroTikSources();
 
 // Logging to stderr only (stdout is reserved for MCP JSON-RPC)
 builder.Logging

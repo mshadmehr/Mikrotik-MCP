@@ -7,22 +7,19 @@ namespace MikroTik.RouterOs.Api.Connection;
 
 /// <summary>
 /// Manages a pool of RouterOS API client connections.
-/// Each router (identified by host:port) gets its own client instance.
-/// Provides background keepalive probes and automatic reconnection with exponential backoff.
+/// Each distinct endpoint + credential set (see <see cref="GetKey"/>) gets its own client instance, so a
+/// connection is never reused for a caller that supplied different credentials.
+/// Provides background keepalive probes; a dead connection is replaced on next use or by the keepalive.
 /// </summary>
 public sealed partial class RouterOsConnectionPool : IAsyncDisposable
 {
     private readonly ConcurrentDictionary<string, PooledConnection> _connections = new();
     private readonly ILogger<RouterOsConnectionPool> _logger;
-    private readonly SemaphoreSlim _connectLock = new(1, 1);
+    private readonly ConcurrentDictionary<string, SemaphoreSlim> _connectLocks = new();
     private readonly TimeSpan _keepaliveInterval;
     private readonly CancellationTokenSource _keepaliveCts = new();
     private Task? _keepaliveTask;
     private int _keepaliveStarted;
-
-    private const double BaseBackoffSeconds = 1.0;
-    private const double MaxBackoffSeconds = 60.0;
-    private const double JitterFactor = 0.25;
 
     public RouterOsConnectionPool(
         ILogger<RouterOsConnectionPool>? logger = null,
@@ -34,11 +31,13 @@ public sealed partial class RouterOsConnectionPool : IAsyncDisposable
 
     /// <summary>
     /// Gets or creates a connected client for the given connection options.
-    /// If the existing connection is faulted, attempts automatic reconnection with exponential backoff.
+    /// A dead (faulted) pooled connection is replaced. Connecting is a single attempt bounded by
+    /// <see cref="ConnectionOptions.ConnectionTimeout"/>; failures (network, TLS, login) are thrown to the caller.
     /// </summary>
     public async Task<IRouterOsApiClient> GetClientAsync(
         ConnectionOptions options, CancellationToken ct = default)
     {
+        ArgumentNullException.ThrowIfNull(options);
         var key = GetKey(options);
 
         if (_connections.TryGetValue(key, out var existing) && existing.Client.State == ConnectionState.Connected)
@@ -46,7 +45,9 @@ public sealed partial class RouterOsConnectionPool : IAsyncDisposable
             return existing.Client;
         }
 
-        await _connectLock.WaitAsync(ct).ConfigureAwait(false);
+        // One lock per router so a slow or failing router never blocks connecting to another one.
+        var connectLock = _connectLocks.GetOrAdd(key, _ => new SemaphoreSlim(1, 1));
+        await connectLock.WaitAsync(ct).ConfigureAwait(false);
         try
         {
             // Double-check after acquiring lock
@@ -59,14 +60,13 @@ public sealed partial class RouterOsConnectionPool : IAsyncDisposable
             if (existing is not null)
             {
                 LogReplacingFaultedConnection(_logger, options.Host, options.Port);
-                await existing.Client.DisposeAsync().ConfigureAwait(false);
                 _connections.TryRemove(key, out _);
+                await SafeDisposeAsync(existing.Client, options).ConfigureAwait(false);
             }
 
-            var client = await ConnectWithBackoffAsync(options, ct).ConfigureAwait(false);
+            var client = await ConnectOnceAsync(options, ct).ConfigureAwait(false);
 
-            var pooled = new PooledConnection(client, options);
-            _connections[key] = pooled;
+            _connections[key] = new PooledConnection(client, options);
 
             EnsureKeepaliveStarted();
 
@@ -75,7 +75,7 @@ public sealed partial class RouterOsConnectionPool : IAsyncDisposable
         }
         finally
         {
-            _connectLock.Release();
+            connectLock.Release();
         }
     }
 
@@ -138,7 +138,6 @@ public sealed partial class RouterOsConnectionPool : IAsyncDisposable
         }
 
         try { _keepaliveCts.Dispose(); } catch (ObjectDisposedException) { }
-        try { _connectLock.Dispose(); } catch (ObjectDisposedException) { }
 
         foreach (var (_, pooled) in _connections)
         {
@@ -149,53 +148,35 @@ public sealed partial class RouterOsConnectionPool : IAsyncDisposable
     }
 
     /// <summary>
-    /// Creates a new client and connects with exponential backoff retry logic.
+    /// Creates a new client and connects once. On failure the half-open client is disposed and the
+    /// original exception (login failure, connection refused, timeout, TLS error) is thrown.
     /// </summary>
-    private async Task<RouterOsApiClient> ConnectWithBackoffAsync(
-        ConnectionOptions options, CancellationToken ct)
+    private async Task<RouterOsApiClient> ConnectOnceAsync(ConnectionOptions options, CancellationToken ct)
     {
-        var attempt = 0;
-
-        while (true)
+        var client = new RouterOsApiClient();
+        try
         {
-            var client = new RouterOsApiClient();
-            try
-            {
-                LogConnecting(_logger, options.Host, options.Port, options.UseSsl);
-                await client.ConnectAsync(options, ct).ConfigureAwait(false);
-                if (attempt > 0)
-                {
-                    LogReconnected(_logger, options.Host, options.Port, attempt);
-                }
-                return client;
-            }
-            catch (OperationCanceledException)
-            {
-                await client.DisposeAsync().ConfigureAwait(false);
-                throw;
-            }
-            catch (Exception ex)
-            {
-                await client.DisposeAsync().ConfigureAwait(false);
-                attempt++;
-                var delay = CalculateBackoff(attempt);
-                LogReconnectAttemptFailed(_logger, options.Host, options.Port, attempt, delay, ex);
-                await Task.Delay(delay, ct).ConfigureAwait(false);
-            }
+            LogConnecting(_logger, options.Host, options.Port, options.UseSsl);
+            await client.ConnectAsync(options, ct).ConfigureAwait(false);
+            return client;
+        }
+        catch
+        {
+            await SafeDisposeAsync(client, options).ConfigureAwait(false);
+            throw;
         }
     }
 
-    /// <summary>
-    /// Calculates the backoff delay with jitter for a given attempt number.
-    /// </summary>
-    private static TimeSpan CalculateBackoff(int attempt)
+    private async Task SafeDisposeAsync(RouterOsApiClient client, ConnectionOptions options)
     {
-        var exponential = Math.Min(
-            BaseBackoffSeconds * Math.Pow(2, attempt - 1),
-            MaxBackoffSeconds);
-
-        var jitter = exponential * JitterFactor * Random.Shared.NextDouble();
-        return TimeSpan.FromSeconds(exponential + jitter);
+        try
+        {
+            await client.DisposeAsync().ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            LogDisposeError(_logger, options.Host, options.Port, ex);
+        }
     }
 
     /// <summary>
@@ -265,7 +246,7 @@ public sealed partial class RouterOsConnectionPool : IAsyncDisposable
 
         try
         {
-            var command = new ApiCommand("/system/identity/print").Tag("keepalive");
+            var command = new ApiCommand("/system/identity/print");
             using var probeCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
             probeCts.CancelAfter(TimeSpan.FromSeconds(10));
             await pooled.Client.ExecuteAsync(command, probeCts.Token).ConfigureAwait(false);
@@ -283,7 +264,8 @@ public sealed partial class RouterOsConnectionPool : IAsyncDisposable
     }
 
     /// <summary>
-    /// Disposes a faulted pooled connection and replaces it with a new one using backoff retry.
+    /// Disposes a faulted pooled connection and replaces it with a new one (single attempt).
+    /// If the attempt fails the entry is dropped; the next tool call reconnects on demand and reports the error.
     /// </summary>
     private async Task ReconnectPooledAsync(
         string key, PooledConnection pooled, CancellationToken ct)
@@ -291,37 +273,52 @@ public sealed partial class RouterOsConnectionPool : IAsyncDisposable
         var options = pooled.Options;
         LogReconnecting(_logger, options.Host, options.Port);
 
+        var connectLock = _connectLocks.GetOrAdd(key, _ => new SemaphoreSlim(1, 1));
+        await connectLock.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            await pooled.Client.DisposeAsync().ConfigureAwait(false);
-        }
-        catch (Exception ex)
-        {
-            LogDisposeError(_logger, options.Host, options.Port, ex);
-        }
+            // A caller may already have replaced the connection while we were waiting.
+            if (!_connections.TryGetValue(key, out var current) || !ReferenceEquals(current, pooled))
+            {
+                return;
+            }
 
-        try
-        {
-            var newClient = await ConnectWithBackoffAsync(options, ct).ConfigureAwait(false);
-            var newPooled = new PooledConnection(newClient, options);
-            _connections[key] = newPooled;
-            LogReconnected(_logger, options.Host, options.Port, 0);
+            await SafeDisposeAsync(pooled.Client, options).ConfigureAwait(false);
+
+            try
+            {
+                var newClient = await ConnectOnceAsync(options, ct).ConfigureAwait(false);
+                _connections[key] = new PooledConnection(newClient, options);
+                LogReconnected(_logger, options.Host, options.Port, 0);
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                _connections.TryRemove(key, out _);
+            }
+            catch (Exception ex)
+            {
+                _connections.TryRemove(key, out _);
+                LogReconnectGaveUp(_logger, options.Host, options.Port, ex);
+            }
         }
-        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        finally
         {
-            // Pool is shutting down; remove the stale entry
-            _connections.TryRemove(key, out _);
-        }
-        catch (Exception ex)
-        {
-            // Reconnection failed after all retries exhausted (should not happen with infinite backoff,
-            // but guard against unexpected errors). Remove from pool so next GetClientAsync retries.
-            _connections.TryRemove(key, out _);
-            LogReconnectGaveUp(_logger, options.Host, options.Port, ex);
+            connectLock.Release();
         }
     }
 
-    private static string GetKey(ConnectionOptions options) => $"{options.Host}:{options.Port}";
+    /// <summary>
+    /// Identifies a pooled connection: endpoint + TLS mode + user + a hash of the password. Different
+    /// credentials therefore never share (or reuse) a connection, and a wrong password always goes
+    /// through the login handshake. The password itself is not kept in the key.
+    /// </summary>
+    public static string GetKey(ConnectionOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        var hash = Convert.ToHexString(
+            System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(options.Password)))[..12];
+        return $"{options.Host}:{options.Port}|{(options.UseSsl ? "tls" : "plain")}|{options.Username}|{hash}";
+    }
 
     public sealed record PooledConnection(RouterOsApiClient Client, ConnectionOptions Options);
 
@@ -358,13 +355,10 @@ public sealed partial class RouterOsConnectionPool : IAsyncDisposable
     [LoggerMessage(Level = LogLevel.Information, Message = "Attempting reconnection to {Host}:{Port}")]
     private static partial void LogReconnecting(ILogger logger, string host, int port);
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Reconnect attempt {Attempt} to {Host}:{Port} failed, retrying in {Delay}")]
-    private static partial void LogReconnectAttemptFailed(ILogger logger, string host, int port, int attempt, TimeSpan delay, Exception exception);
-
     [LoggerMessage(Level = LogLevel.Information, Message = "Successfully reconnected to {Host}:{Port} after {Attempts} retries")]
     private static partial void LogReconnected(ILogger logger, string host, int port, int attempts);
 
-    [LoggerMessage(Level = LogLevel.Error, Message = "Gave up reconnecting to {Host}:{Port}")]
+    [LoggerMessage(Level = LogLevel.Error, Message = "Reconnect to {Host}:{Port} failed; will reconnect on next use")]
     private static partial void LogReconnectGaveUp(ILogger logger, string host, int port, Exception exception);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Error disposing faulted connection to {Host}:{Port}")]

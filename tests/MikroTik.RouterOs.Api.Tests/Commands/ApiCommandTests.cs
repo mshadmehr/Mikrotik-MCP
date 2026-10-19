@@ -51,7 +51,7 @@ public class ApiCommandTests
 
         var sentence = command.ToSentence();
 
-        sentence.Should().Contain(".proplist=name,type,running");
+        sentence.Should().Contain("=.proplist=name,type,running");
     }
 
     [Fact]

@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Globalization;
 using System.Text;
+using MikroTik.Mcp.Helpers;
 using MikroTik.Mcp.Services;
 using ModelContextProtocol.Server;
 
@@ -17,14 +18,24 @@ public sealed class ConnectionTools
         [Description("Router password")] string password,
         [Description("API port (default: 8729 for SSL, 8728 for plain)")] int? port = null,
         [Description("Use API-SSL/TLS (default: true)")] bool useSsl = true,
-        [Description("Friendly name for this connection (optional)")] string? name = null)
+        [Description("Friendly name for this connection (optional)")] string? name = null,
+        CancellationToken ct = default)
     {
         var actualPort = port ?? (useSsl ? 8729 : 8728);
+
+        var validationError = InputValidator.ValidateAll(
+            InputValidator.ValidateHost(host, nameof(host)),
+            InputValidator.ValidatePortNumber(actualPort, nameof(port)),
+            string.IsNullOrWhiteSpace(username) ? "username cannot be empty." : null);
+        if (validationError is not null)
+        {
+            return ResponseFormatter.FormatError(validationError);
+        }
 
         try
         {
             var identifier = await routerManager.ConnectAsync(
-                host, actualPort, username, password, useSsl, name).ConfigureAwait(false);
+                host, actualPort, username, password, useSsl, name, ct).ConfigureAwait(false);
 
             return $"Connected to {host}:{actualPort} as '{identifier}'";
         }
@@ -37,11 +48,12 @@ public sealed class ConnectionTools
     [McpServerTool, Description("Disconnect from a MikroTik router")]
     public static async Task<string> Disconnect(
         IRouterManager routerManager,
-        [Description("Router identifier (name or host:port)")] string router)
+        [Description("Router identifier (name or host:port)")] string router,
+        CancellationToken ct = default)
     {
         try
         {
-            await routerManager.DisconnectAsync(router).ConfigureAwait(false);
+            await routerManager.DisconnectAsync(router, ct).ConfigureAwait(false);
             return $"Disconnected from '{router}'";
         }
         catch (Exception ex)

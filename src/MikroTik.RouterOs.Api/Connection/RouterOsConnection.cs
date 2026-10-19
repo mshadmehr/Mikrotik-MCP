@@ -105,6 +105,24 @@ public sealed class RouterOsConnection : IRouterOsConnection
     /// <summary>Mark the connection as authenticated and ready for commands.</summary>
     public void SetConnected() => State = ConnectionState.Connected;
 
+    /// <summary>
+    /// Mark the connection as unusable (I/O failure, peer closed, stream out of sync).
+    /// The pool replaces faulted connections on next use.
+    /// </summary>
+    public void SetFaulted()
+    {
+        if (State is not ConnectionState.Disconnected)
+        {
+            State = ConnectionState.Faulted;
+        }
+    }
+
+    /// <summary>Host the connection was opened to (for error messages).</summary>
+    public string Host => _options?.Host ?? "unknown";
+
+    /// <summary>Port the connection was opened to (for error messages).</summary>
+    public int Port => _options?.Port ?? 0;
+
     public async Task DisconnectAsync(CancellationToken ct = default)
     {
         State = ConnectionState.Disconnected;
