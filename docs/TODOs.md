@@ -423,7 +423,8 @@
 
 - [x] Draft docs/E2E-TEST-PLAN.md (phases PRE/FIX/PRO/CFG/RO/lifecycles/DIA/FIL/RAW/RES/PRM/VAL/ROB/SEC/MUL/DOC/REB/END)
 - [x] Add helper scripts: docs/e2e/mcp-broker.ps1, docs/e2e/mcp-call.ps1 (stdio session driver), docs/e2e/rest.ps1 (REST oracle)
-- [ ] Review the plan, answer decisions D1-D7, set Status to APPROVED
+- [x] Answer decisions D1-D7 (all proposed defaults accepted, 2026-10-19)
+- [ ] Review the rest of the plan and set Status to APPROVED
 - [ ] Verify docs/e2e/rest.ps1 against a live CHR (only tested against a mock so far)
 
 ### 10.2 - Execution (blocked until the plan is approved)

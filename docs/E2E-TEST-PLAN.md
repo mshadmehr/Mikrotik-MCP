@@ -45,17 +45,17 @@ This plan drives the **real server binary over real stdio** against **real Route
 
 ## 1. Review checklist and open decisions (reviewer completes before approval)
 
-### 1.1 Decisions needed (defaults shown; agent follows the *Decision* column once approved)
+### 1.1 Decisions (D1–D7: **all proposed defaults accepted by the project owner, 2026-10-19**; the agent follows the *Decision* column)
 
 | # | Question | Default (recommended) | Decision |
 |---|---|---|---|
-| D1 | Run `reboot_router` (phase REB)? CHR is disposable, but the reboot drops the management session. | Yes, as the last functional phase | _(yes/no)_ |
-| D2 | Start a **second** CHR for multi-router tests (phase MUL)? Doubles RAM/CPU (QEMU without KVM is slow on Windows). | Yes | _(yes/no)_ |
-| D3 | May the router make outbound internet requests (`fetch_url`, traceroute to a public IP)? Target: `http://example.com/` only. | Yes; otherwise those cases are `SKIP` | _(yes/no)_ |
-| D4 | Commit run results (`docs/test-runs/<run-id>/`) to git? The agent never commits on its own. | Agent leaves them uncommitted for human review | _(commit / leave)_ |
-| D5 | Build and run the Docker image of the MCP server (phase DOC)? | Yes | _(yes/no)_ |
-| D6 | Time budget. Estimated 4–6 h wall clock (CHR boots in 30–60 s; QEMU TCG is slow). Hard stop after: | 8 h | _(hours)_ |
-| D7 | Is a specific RouterOS version required? Default is whatever `evilfreelancer/docker-routeros:latest` ships; README claims "tested with 7.21+". | Record version; do not pin | _(pin / record)_ |
+| D1 | Run `reboot_router` (phase REB)? CHR is disposable, but the reboot drops the management session. | Yes, as the last functional phase | **Yes** — default accepted |
+| D2 | Start a **second** CHR for multi-router tests (phase MUL)? Doubles RAM/CPU (QEMU without KVM is slow on Windows). | Yes | **Yes** — default accepted |
+| D3 | May the router make outbound internet requests (`fetch_url`, traceroute to a public IP)? Target: `http://example.com/` only. | Yes; otherwise those cases are `SKIP` | **Yes** — default accepted |
+| D4 | Commit run results (`docs/test-runs/<run-id>/`) to git? The agent never commits on its own. | Agent leaves them uncommitted for human review | **Leave uncommitted** — default accepted |
+| D5 | Build and run the Docker image of the MCP server (phase DOC)? | Yes | **Yes** — default accepted |
+| D6 | Time budget. Estimated 4–6 h wall clock (CHR boots in 30–60 s; QEMU TCG is slow). Hard stop after: | 8 h | **8 h** — default accepted |
+| D7 | Is a specific RouterOS version required? Default is whatever `evilfreelancer/docker-routeros:latest` ships; README claims "tested with 7.21+". | Record version; do not pin | **Record, do not pin** — default accepted |
 
 ### 1.2 Review checklist
 
@@ -152,8 +152,12 @@ Category tags: `bug`, `spec-deviation`, `docs`, `design`, `security`, `routeros-
 
 Prerequisites the agent must verify in PRE-01 (stop and report `BLOCKED` for the whole run if missing):
 Docker (Desktop/Engine) with enough resources for 1–2 QEMU guests, .NET 10 SDK (`global.json`), PowerShell 7 (`pwsh`),
-`curl.exe`. **Do not rely on Python — it is not installed on the reference workstation.** On 2026-10-19 the drafting
-machine had no `docker` on `PATH`; a machine without it cannot run this plan.
+`curl.exe`. Python 3.14 is installed on the reference workstation (use `python`, **not** the `python3` Microsoft Store stub), but all
+helpers here are PowerShell so Python is optional. **Reference-workstation quirk (verified 2026-10-19): Docker Desktop is installed and
+running, but its `PATH` entry is corrupted (garbage characters after `...\resources\bin`), so `docker` is not found by name.** Use
+`C:\Program Files\Docker\Docker\resources\bin\docker.exe` (Compose v5.6.0 is `docker compose`), or in PRE-01 prepend that directory to
+`$env:PATH` for the session. Already present locally: images `evilfreelancer/docker-routeros:latest` and `mikrotik/chr:latest` (no pull needed;
+record the digest used) and a stale `mikrotik-mcp:latest` (DOC-01 builds its own `mikrotik-mcp:e2e`).
 
 ### 4.2 Two ways to drive the server
 
@@ -320,7 +324,7 @@ output, the verdict, and elapsed time. Add `isError` for Mode B.
 
 | ID | Mode | Steps | Expected | Checks |
 |---|---|---|---|---|
-| PRE-01 | – | Verify and record: OS, `docker version`, `docker info` (CPUs/RAM), `dotnet --version`, `pwsh --version`, `curl.exe --version`, `git rev-parse HEAD`, `git status --short` | All present; git tree clean (note if dirty) | Create `docs/test-runs/<run-id>/` with `<run-id>=yyyyMMdd-HHmm-<sha7>`; write `env.md` |
+| PRE-01 | – | If `docker` is not found by name, prepend `C:\Program Files\Docker\Docker\resources\bin` to `$env:PATH` (the machine-wide entry is corrupted, §4.1). Verify and record: OS, `docker version`, `docker info` (CPUs/RAM), `dotnet --version`, `pwsh --version`, `curl.exe --version`, `git rev-parse HEAD`, `git status --short` | All present; git tree clean (note if dirty) | Create `docs/test-runs/<run-id>/` with `<run-id>=yyyyMMdd-HHmm-<sha7>`; write `env.md` |
 | PRE-02 | – | `dotnet build -c Release` (repo root) | 0 warnings, 0 errors (`TreatWarningsAsErrors`) | Save log; record dll path & timestamp. **Rebuild every run** — a stale `bin/` hid the Phase-9 tools on 2026-10-19 |
 | PRE-03 | – | `dotnet test -c Release --filter "Category!=Integration"` | All pass. Baseline per `docs/TODOs.md` §5.6: 102 API unit + 416 MCP unit (Phase 6–9 added more — record actual) | Record counts; failures here are findings (category `bug`) but do not stop the run |
 | PRE-04 | – | `docker compose -f local-environment/docker/docker-compose.chr.yml up -d`. If D2=yes also start CHR B from a compose file the agent writes in the run folder (copy of the CHR file with container name `mikrotik-chr-test-b` and ports shifted by +10000 — `22728:8728`, `22729:8729`, `22222:22`, `22080:80`) | Containers `Up`; wait ≤ 180 s until TCP `12728` accepts | Save `docker ps`, `docker logs` (first 200 lines). QEMU boot is slow without KVM |
