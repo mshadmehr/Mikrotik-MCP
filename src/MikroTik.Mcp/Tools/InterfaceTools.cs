@@ -9,7 +9,7 @@ namespace MikroTik.Mcp.Tools;
 [McpServerToolType]
 public sealed class InterfaceTools
 {
-    [McpServerTool, Description("List all interfaces on the router with status information")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List all interfaces on the router with status information")]
     public static async Task<string> ListInterfaces(
         IRouterManager routerManager,
         [Description("Filter by type (ether, bridge, vlan, wlan, etc.)")] string? type = null,
@@ -35,7 +35,7 @@ public sealed class InterfaceTools
         }
     }
 
-    [McpServerTool, Description("Get detailed information for a specific interface")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("Get detailed information for a specific interface")]
     public static async Task<string> GetInterface(
         IRouterManager routerManager,
         [Description("Interface name (e.g., ether1, bridge1)")] string name,
@@ -47,7 +47,7 @@ public sealed class InterfaceTools
             var command = new ApiCommand("/interface/print").Where("name", name);
             var result = await client.ExecuteAsync(command).ConfigureAwait(false);
 
-            if (result.Count == 0) return $"Interface '{name}' not found.";
+            if (result.Count == 0) return ResponseFormatter.FormatError($"Interface '{name}' not found.");
             return ResponseFormatter.FormatSingle(result[0], $"Interface: {name}");
         }
         catch (Exception ex)
@@ -56,7 +56,7 @@ public sealed class InterfaceTools
         }
     }
 
-    [McpServerTool, Description("Enable a disabled interface")]
+    [McpServerTool(Destructive = false, Idempotent = true, OpenWorld = false), Description("Enable a disabled interface")]
     public static async Task<string> EnableInterface(
         IRouterManager routerManager,
         [Description("Interface name")] string name,
@@ -75,7 +75,7 @@ public sealed class InterfaceTools
         }
     }
 
-    [McpServerTool, Description("Disable an interface. WARNING: May disconnect your management session if disabling the management interface.")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Disable an interface. WARNING: May disconnect your management session if disabling the management interface.")]
     public static async Task<string> DisableInterface(
         IRouterManager routerManager,
         [Description("Interface name")] string name,
@@ -94,7 +94,7 @@ public sealed class InterfaceTools
         }
     }
 
-    [McpServerTool, Description("Set or update the comment on an interface")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Set or update the comment on an interface")]
     public static async Task<string> SetInterfaceComment(
         IRouterManager routerManager,
         [Description("Interface name")] string name,
@@ -120,7 +120,7 @@ public sealed class InterfaceTools
         }
     }
 
-    [McpServerTool, Description("Get traffic statistics for an interface (TX/RX bytes, packets, errors, drops)")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("Get traffic statistics for an interface (TX/RX bytes, packets, errors, drops)")]
     public static async Task<string> GetInterfaceTraffic(
         IRouterManager routerManager,
         [Description("Interface name")] string name,
@@ -135,7 +135,7 @@ public sealed class InterfaceTools
                     "tx-error", "rx-error", "tx-drop", "rx-drop");
 
             var result = await client.ExecuteAsync(command).ConfigureAwait(false);
-            if (result.Count == 0) return $"Interface '{name}' not found.";
+            if (result.Count == 0) return ResponseFormatter.FormatError($"Interface '{name}' not found.");
             return ResponseFormatter.FormatSingle(result[0], $"Traffic stats: {name}");
         }
         catch (Exception ex)

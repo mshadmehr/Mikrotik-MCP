@@ -148,6 +148,21 @@ public class InputValidationRegressionTests
         manager.DidNotReceiveWithAnyArgs().GetDefaultClient();
     }
 
+    [Theory]
+    [InlineData("mark-connection", "newConnectionMark")]
+    [InlineData("mark-packet", "newPacketMark")]
+    [InlineData("mark-routing", "newRoutingMark")]
+    public async Task Mangle_Mark_Actions_Require_The_Matching_New_Mark(string action, string missing)
+    {
+        var manager = Substitute.For<IRouterManager>();
+
+        var output = await FirewallMangleTools.AddFirewallMangleRule(manager, "prerouting", action);
+
+        Assert.StartsWith("Error:", output);
+        Assert.Contains(missing, output);
+        manager.DidNotReceiveWithAnyArgs().GetDefaultClient();
+    }
+
     [Fact]
     public async Task ImportConfiguration_Rejects_Empty_File_Name()
     {

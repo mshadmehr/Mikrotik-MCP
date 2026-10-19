@@ -11,7 +11,7 @@ public sealed class BgpTools
 {
     // --- BGP Instances ---
 
-    [McpServerTool, Description("List BGP instances")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List BGP instances")]
     public static async Task<string> ListBgpInstances(
         IRouterManager routerManager,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
@@ -34,7 +34,7 @@ public sealed class BgpTools
         }
     }
 
-    [McpServerTool, Description("Add a BGP instance")]
+    [McpServerTool(Destructive = false, Idempotent = false, OpenWorld = false), Description("Add a BGP instance")]
     public static async Task<string> AddBgpInstance(
         IRouterManager routerManager,
         [Description("Instance name")] string name,
@@ -83,7 +83,7 @@ public sealed class BgpTools
         }
     }
 
-    [McpServerTool, Description("Remove a BGP instance")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Remove a BGP instance")]
     public static async Task<string> RemoveBgpInstance(
         IRouterManager routerManager,
         [Description("Instance ID (e.g., '*1')")] string id,
@@ -108,7 +108,7 @@ public sealed class BgpTools
         }
     }
 
-    [McpServerTool, Description("Enable a BGP instance")]
+    [McpServerTool(Destructive = false, Idempotent = true, OpenWorld = false), Description("Enable a BGP instance")]
     public static async Task<string> EnableBgpInstance(
         IRouterManager routerManager,
         [Description("Instance ID")] string id,
@@ -133,7 +133,7 @@ public sealed class BgpTools
         }
     }
 
-    [McpServerTool, Description("Disable a BGP instance")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Disable a BGP instance")]
     public static async Task<string> DisableBgpInstance(
         IRouterManager routerManager,
         [Description("Instance ID")] string id,
@@ -158,7 +158,7 @@ public sealed class BgpTools
         }
     }
 
-    [McpServerTool, Description("Modify an existing BGP instance")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Modify an existing BGP instance")]
     public static async Task<string> SetBgpInstance(
         IRouterManager routerManager,
         [Description("Instance ID or name")] string id,
@@ -209,7 +209,7 @@ public sealed class BgpTools
 
     // --- BGP Connections ---
 
-    [McpServerTool, Description("List BGP connections (outgoing and incoming connection templates)")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List BGP connections (outgoing and incoming connection templates)")]
     public static async Task<string> ListBgpConnections(
         IRouterManager routerManager,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
@@ -233,7 +233,7 @@ public sealed class BgpTools
         }
     }
 
-    [McpServerTool, Description("Add a BGP connection")]
+    [McpServerTool(Destructive = false, Idempotent = false, OpenWorld = false), Description("Add a BGP connection")]
     public static async Task<string> AddBgpConnection(
         IRouterManager routerManager,
         [Description("Connection name")] string name,
@@ -296,7 +296,7 @@ public sealed class BgpTools
         }
     }
 
-    [McpServerTool, Description("Remove a BGP connection")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Remove a BGP connection")]
     public static async Task<string> RemoveBgpConnection(
         IRouterManager routerManager,
         [Description("Connection ID (e.g., '*1')")] string id,
@@ -321,7 +321,7 @@ public sealed class BgpTools
         }
     }
 
-    [McpServerTool, Description("Modify an existing BGP connection")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Modify an existing BGP connection")]
     public static async Task<string> SetBgpConnection(
         IRouterManager routerManager,
         [Description("Connection ID or name")] string id,
@@ -378,7 +378,7 @@ public sealed class BgpTools
         }
     }
 
-    [McpServerTool, Description("Enable a BGP connection")]
+    [McpServerTool(Destructive = false, Idempotent = true, OpenWorld = false), Description("Enable a BGP connection")]
     public static async Task<string> EnableBgpConnection(
         IRouterManager routerManager,
         [Description("Connection ID")] string id,
@@ -403,7 +403,7 @@ public sealed class BgpTools
         }
     }
 
-    [McpServerTool, Description("Disable a BGP connection")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Disable a BGP connection")]
     public static async Task<string> DisableBgpConnection(
         IRouterManager routerManager,
         [Description("Connection ID")] string id,
@@ -430,7 +430,7 @@ public sealed class BgpTools
 
     // --- BGP Templates ---
 
-    [McpServerTool, Description("List BGP templates (protocol configuration inherited by connections)")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List BGP templates (protocol configuration inherited by connections)")]
     public static async Task<string> ListBgpTemplates(
         IRouterManager routerManager,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
@@ -458,7 +458,7 @@ public sealed class BgpTools
         }
     }
 
-    [McpServerTool, Description("Add a BGP template")]
+    [McpServerTool(Destructive = false, Idempotent = false, OpenWorld = false), Description("Add a BGP template")]
     public static async Task<string> AddBgpTemplate(
         IRouterManager routerManager,
         [Description("Template name")] string name,
@@ -520,7 +520,7 @@ public sealed class BgpTools
         }
     }
 
-    [McpServerTool, Description("Remove a BGP template")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Remove a BGP template")]
     public static async Task<string> RemoveBgpTemplate(
         IRouterManager routerManager,
         [Description("Template ID (e.g., '*1')")] string id,
@@ -545,7 +545,7 @@ public sealed class BgpTools
         }
     }
 
-    [McpServerTool, Description("Modify an existing BGP template")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Modify an existing BGP template")]
     public static async Task<string> SetBgpTemplate(
         IRouterManager routerManager,
         [Description("Template ID or name")] string id,
@@ -639,7 +639,7 @@ public sealed class BgpTools
 
     // --- BGP Sessions (read-only) ---
 
-    [McpServerTool, Description("List active BGP sessions (read-only)")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List active BGP sessions (read-only)")]
     public static async Task<string> ListBgpSessions(
         IRouterManager routerManager,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
@@ -663,7 +663,7 @@ public sealed class BgpTools
 
     // --- BGP RPKI ---
 
-    [McpServerTool, Description("List RPKI (Resource Public Key Infrastructure) server configurations")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List RPKI (Resource Public Key Infrastructure) server configurations")]
     public static async Task<string> ListBgpRpki(
         IRouterManager routerManager,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
@@ -683,7 +683,7 @@ public sealed class BgpTools
         }
     }
 
-    [McpServerTool, Description("Add an RPKI server configuration")]
+    [McpServerTool(Destructive = false, Idempotent = false, OpenWorld = false), Description("Add an RPKI server configuration")]
     public static async Task<string> AddBgpRpki(
         IRouterManager routerManager,
         [Description("RPKI group name")] string group,
@@ -720,7 +720,7 @@ public sealed class BgpTools
         }
     }
 
-    [McpServerTool, Description("Remove an RPKI server configuration")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Remove an RPKI server configuration")]
     public static async Task<string> RemoveBgpRpki(
         IRouterManager routerManager,
         [Description("RPKI entry ID (e.g., '*1')")] string id,

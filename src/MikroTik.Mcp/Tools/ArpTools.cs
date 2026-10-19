@@ -9,7 +9,7 @@ namespace MikroTik.Mcp.Tools;
 [McpServerToolType]
 public sealed class ArpTools
 {
-    [McpServerTool, Description("List ARP table entries")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List ARP table entries")]
     public static async Task<string> ListArp(
         IRouterManager routerManager,
         [Description("Filter by interface")] string? @interface = null,
@@ -33,7 +33,7 @@ public sealed class ArpTools
         }
     }
 
-    [McpServerTool, Description("Add a static ARP entry")]
+    [McpServerTool(Destructive = false, Idempotent = false, OpenWorld = false), Description("Add a static ARP entry")]
     public static async Task<string> AddArpEntry(
         IRouterManager routerManager,
         [Description("IP address")] string address,
@@ -74,7 +74,7 @@ public sealed class ArpTools
         }
     }
 
-    [McpServerTool, Description("Remove an ARP entry")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Remove an ARP entry")]
     public static async Task<string> RemoveArpEntry(
         IRouterManager routerManager,
         [Description("ARP entry ID")] string id,

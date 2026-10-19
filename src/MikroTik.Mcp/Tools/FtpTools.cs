@@ -9,7 +9,7 @@ namespace MikroTik.Mcp.Tools;
 [McpServerToolType]
 public sealed class FtpTools
 {
-    [McpServerTool, Description("Upload a local file to the router via FTP")]
+    [McpServerTool(Destructive = true, Idempotent = false, OpenWorld = true), Description("Upload a local file to the router via FTP")]
     public static async Task<string> UploadFile(
         IRouterManager routerManager,
         [Description("Local file path to upload")] string localPath,
@@ -43,7 +43,7 @@ public sealed class FtpTools
         }
     }
 
-    [McpServerTool, Description("Download a file from the router via FTP")]
+    [McpServerTool(Destructive = true, Idempotent = false, OpenWorld = true), Description("Download a file from the router via FTP")]
     public static async Task<string> DownloadFile(
         IRouterManager routerManager,
         [Description("Remote file path on the router (e.g., 'backup.rsc')")] string remotePath,
@@ -77,7 +77,7 @@ public sealed class FtpTools
         }
     }
 
-    [McpServerTool, Description("List files on the router via FTP")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List files on the router via FTP")]
     public static async Task<string> ListFtpFiles(
         IRouterManager routerManager,
         [Description("Remote directory path (default: '/')")] string remotePath = "/",
@@ -118,7 +118,7 @@ public sealed class FtpTools
         }
     }
 
-    [McpServerTool, Description("Delete a file on the router via FTP")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Delete a file on the router via FTP")]
     public static async Task<string> DeleteFtpFile(
         IRouterManager routerManager,
         [Description("Remote file path to delete")] string remotePath,

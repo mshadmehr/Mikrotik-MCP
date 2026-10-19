@@ -9,7 +9,7 @@ namespace MikroTik.Mcp.Tools;
 [McpServerToolType]
 public sealed class FirewallAddressListTools
 {
-    [McpServerTool, Description("List firewall address list entries")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List firewall address list entries")]
     public static async Task<string> ListFirewallAddressList(
         IRouterManager routerManager,
         [Description("Filter by list name")] string? list = null,
@@ -33,7 +33,7 @@ public sealed class FirewallAddressListTools
         }
     }
 
-    [McpServerTool, Description("Add an entry to a firewall address list")]
+    [McpServerTool(Destructive = false, Idempotent = false, OpenWorld = false), Description("Add an entry to a firewall address list")]
     public static async Task<string> AddFirewallAddressListEntry(
         IRouterManager routerManager,
         [Description("Address list name")] string list,
@@ -68,7 +68,7 @@ public sealed class FirewallAddressListTools
         }
     }
 
-    [McpServerTool, Description("Remove an entry from a firewall address list")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Remove an entry from a firewall address list")]
     public static async Task<string> RemoveFirewallAddressListEntry(
         IRouterManager routerManager,
         [Description("Entry ID (e.g., '*1')")] string id,

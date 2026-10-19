@@ -9,7 +9,7 @@ namespace MikroTik.Mcp.Tools;
 [McpServerToolType]
 public sealed class DhcpTools
 {
-    [McpServerTool, Description("List DHCP leases")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List DHCP leases")]
     public static async Task<string> ListDhcpLeases(
         IRouterManager routerManager,
         [Description("Filter by DHCP server name")] string? server = null,
@@ -36,7 +36,7 @@ public sealed class DhcpTools
         }
     }
 
-    [McpServerTool, Description("Add a static DHCP lease")]
+    [McpServerTool(Destructive = false, Idempotent = false, OpenWorld = false), Description("Add a static DHCP lease")]
     public static async Task<string> AddDhcpLease(
         IRouterManager routerManager,
         [Description("IP address to assign")] string address,
@@ -77,7 +77,7 @@ public sealed class DhcpTools
         }
     }
 
-    [McpServerTool, Description("Remove a DHCP lease")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Remove a DHCP lease")]
     public static async Task<string> RemoveDhcpLease(
         IRouterManager routerManager,
         [Description("Lease ID")] string id,
@@ -102,7 +102,7 @@ public sealed class DhcpTools
         }
     }
 
-    [McpServerTool, Description("List DHCP server configurations")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List DHCP server configurations")]
     public static async Task<string> ListDhcpServers(
         IRouterManager routerManager,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
@@ -123,7 +123,7 @@ public sealed class DhcpTools
         }
     }
 
-    [McpServerTool, Description("List DHCP network configurations (gateway, DNS, domain)")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List DHCP network configurations (gateway, DNS, domain)")]
     public static async Task<string> ListDhcpNetworks(
         IRouterManager routerManager,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)

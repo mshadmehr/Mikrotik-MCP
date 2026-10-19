@@ -10,7 +10,7 @@ namespace MikroTik.Mcp.Tools;
 [McpServerToolType]
 public sealed class DnsTools
 {
-    [McpServerTool, Description("Get DNS resolver configuration")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("Get DNS resolver configuration")]
     public static async Task<string> GetDnsSettings(
         IRouterManager routerManager,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
@@ -31,7 +31,7 @@ public sealed class DnsTools
         }
     }
 
-    [McpServerTool, Description("Configure DNS settings")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Configure DNS settings")]
     public static async Task<string> SetDnsSettings(
         IRouterManager routerManager,
         [Description("Comma-separated DNS server IPs")] string? servers = null,
@@ -65,7 +65,7 @@ public sealed class DnsTools
         }
     }
 
-    [McpServerTool, Description("List static DNS entries")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List static DNS entries")]
     public static async Task<string> ListDnsStatic(
         IRouterManager routerManager,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
@@ -86,7 +86,7 @@ public sealed class DnsTools
         }
     }
 
-    [McpServerTool, Description("Add a static DNS entry")]
+    [McpServerTool(Destructive = false, Idempotent = false, OpenWorld = false), Description("Add a static DNS entry")]
     public static async Task<string> AddDnsStatic(
         IRouterManager routerManager,
         [Description("DNS name")] string name,
@@ -127,7 +127,7 @@ public sealed class DnsTools
         }
     }
 
-    [McpServerTool, Description("Remove a static DNS entry")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Remove a static DNS entry")]
     public static async Task<string> RemoveDnsStatic(
         IRouterManager routerManager,
         [Description("Entry ID")] string id,
@@ -152,7 +152,7 @@ public sealed class DnsTools
         }
     }
 
-    [McpServerTool, Description("Clear the DNS cache")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Clear the DNS cache")]
     public static async Task<string> FlushDnsCache(
         IRouterManager routerManager,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)

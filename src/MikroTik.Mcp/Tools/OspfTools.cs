@@ -11,7 +11,7 @@ public sealed class OspfTools
 {
     // --- OSPF Instances ---
 
-    [McpServerTool, Description("List OSPF instances")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List OSPF instances")]
     public static async Task<string> ListOspfInstances(
         IRouterManager routerManager,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
@@ -35,7 +35,7 @@ public sealed class OspfTools
         }
     }
 
-    [McpServerTool, Description("Add an OSPF instance")]
+    [McpServerTool(Destructive = false, Idempotent = false, OpenWorld = false), Description("Add an OSPF instance")]
     public static async Task<string> AddOspfInstance(
         IRouterManager routerManager,
         [Description("Instance name")] string name,
@@ -88,7 +88,7 @@ public sealed class OspfTools
         }
     }
 
-    [McpServerTool, Description("Remove an OSPF instance")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Remove an OSPF instance")]
     public static async Task<string> RemoveOspfInstance(
         IRouterManager routerManager,
         [Description("Instance ID (e.g., '*1')")] string id,
@@ -113,7 +113,7 @@ public sealed class OspfTools
         }
     }
 
-    [McpServerTool, Description("Enable an OSPF instance")]
+    [McpServerTool(Destructive = false, Idempotent = true, OpenWorld = false), Description("Enable an OSPF instance")]
     public static async Task<string> EnableOspfInstance(
         IRouterManager routerManager,
         [Description("Instance ID")] string id,
@@ -138,7 +138,7 @@ public sealed class OspfTools
         }
     }
 
-    [McpServerTool, Description("Disable an OSPF instance")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Disable an OSPF instance")]
     public static async Task<string> DisableOspfInstance(
         IRouterManager routerManager,
         [Description("Instance ID")] string id,
@@ -163,7 +163,7 @@ public sealed class OspfTools
         }
     }
 
-    [McpServerTool, Description("Modify an existing OSPF instance")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Modify an existing OSPF instance")]
     public static async Task<string> SetOspfInstance(
         IRouterManager routerManager,
         [Description("Instance ID or name")] string id,
@@ -218,7 +218,7 @@ public sealed class OspfTools
 
     // --- OSPF Areas ---
 
-    [McpServerTool, Description("List OSPF areas")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List OSPF areas")]
     public static async Task<string> ListOspfAreas(
         IRouterManager routerManager,
         [Description("Filter by instance name")] string? instance = null,
@@ -244,7 +244,7 @@ public sealed class OspfTools
         }
     }
 
-    [McpServerTool, Description("Add an OSPF area")]
+    [McpServerTool(Destructive = false, Idempotent = false, OpenWorld = false), Description("Add an OSPF area")]
     public static async Task<string> AddOspfArea(
         IRouterManager routerManager,
         [Description("Area name")] string name,
@@ -293,7 +293,7 @@ public sealed class OspfTools
         }
     }
 
-    [McpServerTool, Description("Remove an OSPF area")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Remove an OSPF area")]
     public static async Task<string> RemoveOspfArea(
         IRouterManager routerManager,
         [Description("Area ID (e.g., '*1')")] string id,
@@ -318,7 +318,7 @@ public sealed class OspfTools
         }
     }
 
-    [McpServerTool, Description("Modify an existing OSPF area")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Modify an existing OSPF area")]
     public static async Task<string> SetOspfArea(
         IRouterManager routerManager,
         [Description("Area ID or name")] string id,
@@ -359,7 +359,7 @@ public sealed class OspfTools
 
     // --- OSPF Area Ranges ---
 
-    [McpServerTool, Description("List OSPF area ranges (route summarization)")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List OSPF area ranges (route summarization)")]
     public static async Task<string> ListOspfAreaRanges(
         IRouterManager routerManager,
         [Description("Filter by area name")] string? area = null,
@@ -383,7 +383,7 @@ public sealed class OspfTools
         }
     }
 
-    [McpServerTool, Description("Add an OSPF area range for route summarization")]
+    [McpServerTool(Destructive = false, Idempotent = false, OpenWorld = false), Description("Add an OSPF area range for route summarization")]
     public static async Task<string> AddOspfAreaRange(
         IRouterManager routerManager,
         [Description("Network prefix (e.g., '10.0.0.0/16')")] string prefix,
@@ -420,7 +420,7 @@ public sealed class OspfTools
         }
     }
 
-    [McpServerTool, Description("Remove an OSPF area range")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Remove an OSPF area range")]
     public static async Task<string> RemoveOspfAreaRange(
         IRouterManager routerManager,
         [Description("Range ID (e.g., '*1')")] string id,
@@ -447,7 +447,7 @@ public sealed class OspfTools
 
     // --- OSPF Interface Templates ---
 
-    [McpServerTool, Description("List OSPF interface templates")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List OSPF interface templates")]
     public static async Task<string> ListOspfInterfaceTemplates(
         IRouterManager routerManager,
         [Description("Filter by area name")] string? area = null,
@@ -474,7 +474,7 @@ public sealed class OspfTools
         }
     }
 
-    [McpServerTool, Description("Add an OSPF interface template")]
+    [McpServerTool(Destructive = false, Idempotent = false, OpenWorld = false), Description("Add an OSPF interface template")]
     public static async Task<string> AddOspfInterfaceTemplate(
         IRouterManager routerManager,
         [Description("OSPF area name")] string area,
@@ -527,7 +527,7 @@ public sealed class OspfTools
         }
     }
 
-    [McpServerTool, Description("Remove an OSPF interface template")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Remove an OSPF interface template")]
     public static async Task<string> RemoveOspfInterfaceTemplate(
         IRouterManager routerManager,
         [Description("Template ID (e.g., '*1')")] string id,
@@ -552,7 +552,7 @@ public sealed class OspfTools
         }
     }
 
-    [McpServerTool, Description("Modify an existing OSPF interface template")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Modify an existing OSPF interface template")]
     public static async Task<string> SetOspfInterfaceTemplate(
         IRouterManager routerManager,
         [Description("Template ID")] string id,
@@ -605,7 +605,7 @@ public sealed class OspfTools
         }
     }
 
-    [McpServerTool, Description("Enable an OSPF interface template")]
+    [McpServerTool(Destructive = false, Idempotent = true, OpenWorld = false), Description("Enable an OSPF interface template")]
     public static async Task<string> EnableOspfInterfaceTemplate(
         IRouterManager routerManager,
         [Description("Template ID")] string id,
@@ -630,7 +630,7 @@ public sealed class OspfTools
         }
     }
 
-    [McpServerTool, Description("Disable an OSPF interface template")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Disable an OSPF interface template")]
     public static async Task<string> DisableOspfInterfaceTemplate(
         IRouterManager routerManager,
         [Description("Template ID")] string id,
@@ -682,7 +682,7 @@ public sealed class OspfTools
 
     // --- OSPF Monitoring (Read-Only) ---
 
-    [McpServerTool, Description("List active OSPF interfaces (read-only, matched from templates)")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List active OSPF interfaces (read-only, matched from templates)")]
     public static async Task<string> ListOspfInterfaces(
         IRouterManager routerManager,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
@@ -703,7 +703,7 @@ public sealed class OspfTools
         }
     }
 
-    [McpServerTool, Description("List OSPF neighbors (read-only)")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List OSPF neighbors (read-only)")]
     public static async Task<string> ListOspfNeighbors(
         IRouterManager routerManager,
         [Description("Filter by instance name")] string? instance = null,
@@ -730,7 +730,7 @@ public sealed class OspfTools
         }
     }
 
-    [McpServerTool, Description("List OSPF LSA database entries (read-only)")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List OSPF LSA database entries (read-only)")]
     public static async Task<string> ListOspfLsa(
         IRouterManager routerManager,
         [Description("Filter by instance name")] string? instance = null,
@@ -760,7 +760,7 @@ public sealed class OspfTools
 
     // --- OSPF Static Neighbors ---
 
-    [McpServerTool, Description("List OSPF static neighbors (for NBMA networks)")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List OSPF static neighbors (for NBMA networks)")]
     public static async Task<string> ListOspfStaticNeighbors(
         IRouterManager routerManager,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
@@ -781,7 +781,7 @@ public sealed class OspfTools
         }
     }
 
-    [McpServerTool, Description("Add an OSPF static neighbor")]
+    [McpServerTool(Destructive = false, Idempotent = false, OpenWorld = false), Description("Add an OSPF static neighbor")]
     public static async Task<string> AddOspfStaticNeighbor(
         IRouterManager routerManager,
         [Description("Neighbor IP address with interface (e.g., '10.0.0.2%ether1')")] string address,
@@ -820,7 +820,7 @@ public sealed class OspfTools
         }
     }
 
-    [McpServerTool, Description("Remove an OSPF static neighbor")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Remove an OSPF static neighbor")]
     public static async Task<string> RemoveOspfStaticNeighbor(
         IRouterManager routerManager,
         [Description("Neighbor ID (e.g., '*1')")] string id,

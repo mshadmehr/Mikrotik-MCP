@@ -9,7 +9,7 @@ namespace MikroTik.Mcp.Tools;
 [McpServerToolType]
 public sealed class BridgeVlanTools
 {
-    [McpServerTool, Description("List bridge interfaces")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List bridge interfaces")]
     public static async Task<string> ListBridges(
         IRouterManager routerManager,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
@@ -31,7 +31,7 @@ public sealed class BridgeVlanTools
         }
     }
 
-    [McpServerTool, Description("List ports assigned to bridges")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List ports assigned to bridges")]
     public static async Task<string> ListBridgePorts(
         IRouterManager routerManager,
         [Description("Filter by bridge name")] string? bridge = null,
@@ -55,7 +55,7 @@ public sealed class BridgeVlanTools
         }
     }
 
-    [McpServerTool, Description("List VLAN interfaces")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List VLAN interfaces")]
     public static async Task<string> ListVlans(
         IRouterManager routerManager,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)

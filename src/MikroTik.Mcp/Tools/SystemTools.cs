@@ -9,7 +9,7 @@ namespace MikroTik.Mcp.Tools;
 [McpServerToolType]
 public sealed class SystemTools
 {
-    [McpServerTool, Description("Get the identity (name) of a MikroTik router")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("Get the identity (name) of a MikroTik router")]
     public static async Task<string> GetIdentity(
         IRouterManager routerManager,
         [Description("Router identifier (name or host:port). Leave empty for default router.")] string? router = null)
@@ -29,7 +29,7 @@ public sealed class SystemTools
         }
     }
 
-    [McpServerTool, Description("Set the identity (name) of a MikroTik router")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Set the identity (name) of a MikroTik router")]
     public static async Task<string> SetIdentity(
         IRouterManager routerManager,
         [Description("New router name")] string name,
@@ -48,7 +48,7 @@ public sealed class SystemTools
         }
     }
 
-    [McpServerTool, Description("Get system resource information: CPU, memory, storage, uptime, RouterOS version, board info")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("Get system resource information: CPU, memory, storage, uptime, RouterOS version, board info")]
     public static async Task<string> GetSystemResource(
         IRouterManager routerManager,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
@@ -73,7 +73,7 @@ public sealed class SystemTools
         }
     }
 
-    [McpServerTool, Description("Get RouterBOARD hardware information: model, serial number, firmware")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("Get RouterBOARD hardware information: model, serial number, firmware")]
     public static async Task<string> GetRouterboardInfo(
         IRouterManager routerManager,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
@@ -92,7 +92,7 @@ public sealed class SystemTools
         }
     }
 
-    [McpServerTool, Description("Get system health metrics: temperature, voltage, fan speed (hardware dependent)")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("Get system health metrics: temperature, voltage, fan speed (hardware dependent)")]
     public static async Task<string> GetSystemHealth(
         IRouterManager routerManager,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
@@ -112,7 +112,7 @@ public sealed class SystemTools
         }
     }
 
-    [McpServerTool, Description("Get router clock: current date, time, and timezone")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("Get router clock: current date, time, and timezone")]
     public static async Task<string> GetClock(
         IRouterManager routerManager,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
@@ -131,7 +131,7 @@ public sealed class SystemTools
         }
     }
 
-    [McpServerTool, Description("Reboot the router. WARNING: This will disconnect all sessions and interrupt network traffic.")]
+    [McpServerTool(Destructive = true, Idempotent = false, OpenWorld = false), Description("Reboot the router. WARNING: This will disconnect all sessions and interrupt network traffic.")]
     public static async Task<string> RebootRouter(
         IRouterManager routerManager,
         [Description("Must be true to confirm reboot")] bool confirm,

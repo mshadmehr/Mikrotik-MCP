@@ -32,8 +32,8 @@ public sealed class DiagnosticPrompts
         var routerRef = router ?? "the default router";
         return $"""
             Please perform a basic security audit on {routerRef}:
-            1. Check which services are enabled (use ExecuteCommand with /ip/service/print)
-            2. Check if there are any users with empty passwords
+            1. Check which services are enabled (use execute_command with command=/ip/service/print)
+            2. List the users (list_users) and check for default or unexpected accounts, overly broad groups and accounts that need a stronger password
             3. Review firewall filter rules for common security issues
             4. Check if DNS allows remote requests
             5. Check active user sessions for unauthorized access

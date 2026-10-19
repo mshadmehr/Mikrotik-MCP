@@ -9,7 +9,7 @@ namespace MikroTik.Mcp.Tools;
 [McpServerToolType]
 public sealed class IpAddressTools
 {
-    [McpServerTool, Description("List all IP addresses configured on the router")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List all IP addresses configured on the router")]
     public static async Task<string> ListIpAddresses(
         IRouterManager routerManager,
         [Description("Filter by interface name")] string? @interface = null,
@@ -33,7 +33,7 @@ public sealed class IpAddressTools
         }
     }
 
-    [McpServerTool, Description("Add an IP address to an interface")]
+    [McpServerTool(Destructive = false, Idempotent = false, OpenWorld = false), Description("Add an IP address to an interface")]
     public static async Task<string> AddIpAddress(
         IRouterManager routerManager,
         [Description("IP address with prefix length (e.g., '192.168.1.1/24')")] string address,
@@ -74,7 +74,7 @@ public sealed class IpAddressTools
         }
     }
 
-    [McpServerTool, Description("Remove an IP address")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Remove an IP address")]
     public static async Task<string> RemoveIpAddress(
         IRouterManager routerManager,
         [Description("Item ID (e.g., '*1') or the address string to find and remove")] string id,
@@ -98,7 +98,7 @@ public sealed class IpAddressTools
                     .PropList(".id")
                     .Where("address", id);
                 var found = await client.ExecuteAsync(findCmd).ConfigureAwait(false);
-                if (found.Count == 0) return $"IP address '{id}' not found.";
+                if (found.Count == 0) return ResponseFormatter.FormatError($"IP address '{id}' not found.");
                 actualId = found[0].GetValueOrDefault(".id", id);
             }
 
@@ -112,7 +112,7 @@ public sealed class IpAddressTools
         }
     }
 
-    [McpServerTool, Description("Modify an existing IP address entry")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Modify an existing IP address entry")]
     public static async Task<string> SetIpAddress(
         IRouterManager routerManager,
         [Description("Item ID (e.g., '*1') or current address to find")] string id,
@@ -148,7 +148,7 @@ public sealed class IpAddressTools
                     .PropList(".id")
                     .Where("address", id);
                 var found = await client.ExecuteAsync(findCmd).ConfigureAwait(false);
-                if (found.Count == 0) return $"IP address '{id}' not found.";
+                if (found.Count == 0) return ResponseFormatter.FormatError($"IP address '{id}' not found.");
                 actualId = found[0].GetValueOrDefault(".id", id);
             }
 

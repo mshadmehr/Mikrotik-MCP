@@ -10,7 +10,7 @@ namespace MikroTik.Mcp.Tools;
 [McpServerToolType]
 public sealed class ConnectionTools
 {
-    [McpServerTool, Description("Connect to a MikroTik router via the RouterOS API. Returns a connection identifier for use with other tools.")]
+    [McpServerTool(Destructive = false, Idempotent = true, OpenWorld = false), Description("Connect to a MikroTik router via the RouterOS API. Returns a connection identifier for use with other tools.")]
     public static async Task<string> Connect(
         IRouterManager routerManager,
         [Description("Router IP address or hostname")] string host,
@@ -45,7 +45,7 @@ public sealed class ConnectionTools
         }
     }
 
-    [McpServerTool, Description("Disconnect from a MikroTik router")]
+    [McpServerTool(Destructive = true, Idempotent = false, OpenWorld = false), Description("Disconnect from a MikroTik router")]
     public static async Task<string> Disconnect(
         IRouterManager routerManager,
         [Description("Router identifier (name or host:port)")] string router,
@@ -62,7 +62,7 @@ public sealed class ConnectionTools
         }
     }
 
-    [McpServerTool, Description("List all active MikroTik router connections")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List all active MikroTik router connections")]
     public static string ListConnections(IRouterManager routerManager)
     {
         var connections = routerManager.ListConnections();

@@ -12,7 +12,7 @@ public sealed class FileTools
     /// <summary>Largest file body create_file will send in one API value.</summary>
     internal const int MaxCreateFileBytes = 32_000;
 
-    [McpServerTool, Description("List files on the router")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List files on the router")]
     public static async Task<string> ListFiles(
         IRouterManager routerManager,
         [Description("Filter by file type (e.g., 'backup', 'script', 'package')")] string? type = null,
@@ -36,7 +36,7 @@ public sealed class FileTools
         }
     }
 
-    [McpServerTool, Description("Get the contents of a file on the router")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("Get the contents of a file on the router")]
     public static async Task<string> GetFileContents(
         IRouterManager routerManager,
         [Description("File name")] string name,
@@ -75,7 +75,7 @@ public sealed class FileTools
         }
     }
 
-    [McpServerTool, Description("Create or overwrite a text file on the router")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Create or overwrite a text file on the router")]
     public static async Task<string> CreateFile(
         IRouterManager routerManager,
         [Description("File name")] string name,
@@ -133,7 +133,7 @@ public sealed class FileTools
         }
     }
 
-    [McpServerTool, Description("Remove a file from the router")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Remove a file from the router")]
     public static async Task<string> RemoveFile(
         IRouterManager routerManager,
         [Description("File name to remove")] string name,
@@ -167,7 +167,7 @@ public sealed class FileTools
         }
     }
 
-    [McpServerTool, Description("Download a file from a URL to the router")]
+    [McpServerTool(Destructive = true, Idempotent = false, OpenWorld = true), Description("Download a file from a URL to the router")]
     public static async Task<string> FetchUrl(
         IRouterManager routerManager,
         [Description("URL to fetch")] string url,

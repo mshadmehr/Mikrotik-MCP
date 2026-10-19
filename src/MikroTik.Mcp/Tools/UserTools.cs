@@ -9,7 +9,7 @@ namespace MikroTik.Mcp.Tools;
 [McpServerToolType]
 public sealed class UserTools
 {
-    [McpServerTool, Description("List system users")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List system users")]
     public static async Task<string> ListUsers(
         IRouterManager routerManager,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
@@ -30,7 +30,7 @@ public sealed class UserTools
         }
     }
 
-    [McpServerTool, Description("List currently active user sessions")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List currently active user sessions")]
     public static async Task<string> ListActiveUsers(
         IRouterManager routerManager,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)

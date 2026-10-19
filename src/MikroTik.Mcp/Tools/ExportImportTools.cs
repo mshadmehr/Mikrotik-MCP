@@ -14,7 +14,7 @@ public sealed partial class ExportImportTools
     /// <summary>RouterOS returns a file's <c>contents</c> through the API only for files below 4096 bytes.</summary>
     internal const int MaxInlineBytes = 4095;
 
-    [McpServerTool, Description(
+    [McpServerTool(Destructive = false, Idempotent = false, OpenWorld = false), Description(
         "Export router configuration. RouterOS cannot stream the export over the API, so it is written to a file on the router " +
         "and read back: exports up to 4095 bytes are returned as text, larger ones stay on the router as an .rsc file " +
         "(fetch it with download_file). Pass 'file' to keep the export under a name of your choice.")]
@@ -113,7 +113,7 @@ public sealed partial class ExportImportTools
         }
     }
 
-    [McpServerTool, Description("Import a configuration file on the router")]
+    [McpServerTool(Destructive = true, Idempotent = false, OpenWorld = false), Description("Import a configuration file on the router")]
     public static async Task<string> ImportConfiguration(
         IRouterManager routerManager,
         [Description("File name on the router to import (e.g., 'backup.rsc')")] string fileName,

@@ -10,7 +10,7 @@ namespace MikroTik.Mcp.Tools;
 [McpServerToolType]
 public sealed class RoutingTools
 {
-    [McpServerTool, Description("List routing table entries")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List routing table entries")]
     public static async Task<string> ListRoutes(
         IRouterManager routerManager,
         [Description("Only show active routes")] bool activeOnly = false,
@@ -37,7 +37,7 @@ public sealed class RoutingTools
         }
     }
 
-    [McpServerTool, Description("Add a static route")]
+    [McpServerTool(Destructive = false, Idempotent = false, OpenWorld = false), Description("Add a static route")]
     public static async Task<string> AddRoute(
         IRouterManager routerManager,
         [Description("Destination network (e.g., '10.0.0.0/8')")] string dstAddress,
@@ -81,7 +81,7 @@ public sealed class RoutingTools
         }
     }
 
-    [McpServerTool, Description("Remove a static route")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Remove a static route")]
     public static async Task<string> RemoveRoute(
         IRouterManager routerManager,
         [Description("Route ID")] string id,

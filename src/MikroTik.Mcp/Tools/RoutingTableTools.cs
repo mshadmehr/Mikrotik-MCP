@@ -11,7 +11,7 @@ public sealed class RoutingTableTools
 {
     // --- Routing Tables ---
 
-    [McpServerTool, Description("List routing tables")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List routing tables")]
     public static async Task<string> ListRoutingTables(
         IRouterManager routerManager,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
@@ -32,7 +32,7 @@ public sealed class RoutingTableTools
         }
     }
 
-    [McpServerTool, Description("Add a routing table")]
+    [McpServerTool(Destructive = false, Idempotent = false, OpenWorld = false), Description("Add a routing table")]
     public static async Task<string> AddRoutingTable(
         IRouterManager routerManager,
         [Description("Table name")] string name,
@@ -65,7 +65,7 @@ public sealed class RoutingTableTools
         }
     }
 
-    [McpServerTool, Description("Remove a routing table")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Remove a routing table")]
     public static async Task<string> RemoveRoutingTable(
         IRouterManager routerManager,
         [Description("Table ID (e.g., '*1')")] string id,
@@ -92,7 +92,7 @@ public sealed class RoutingTableTools
 
     // --- Routing Rules ---
 
-    [McpServerTool, Description("List routing rules")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List routing rules")]
     public static async Task<string> ListRoutingRules(
         IRouterManager routerManager,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
@@ -113,7 +113,7 @@ public sealed class RoutingTableTools
         }
     }
 
-    [McpServerTool, Description("Add a routing rule")]
+    [McpServerTool(Destructive = false, Idempotent = false, OpenWorld = false), Description("Add a routing rule")]
     public static async Task<string> AddRoutingRule(
         IRouterManager routerManager,
         [Description("Action (lookup, lookup-only-in-table, drop, unreachable)")] string action,
@@ -152,7 +152,7 @@ public sealed class RoutingTableTools
         }
     }
 
-    [McpServerTool, Description("Remove a routing rule")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Remove a routing rule")]
     public static async Task<string> RemoveRoutingRule(
         IRouterManager routerManager,
         [Description("Rule ID (e.g., '*1')")] string id,

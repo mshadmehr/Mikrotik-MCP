@@ -9,7 +9,7 @@ namespace MikroTik.Mcp.Tools;
 [McpServerToolType]
 public sealed class LogTools
 {
-    [McpServerTool, Description("Get recent system log entries")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("Get recent system log entries")]
     public static async Task<string> GetLog(
         IRouterManager routerManager,
         [Description("Only entries having all of these topics, comma-separated (e.g., 'system', 'firewall', 'system,error')")] string? topics = null,

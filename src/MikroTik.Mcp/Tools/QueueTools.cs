@@ -9,7 +9,7 @@ namespace MikroTik.Mcp.Tools;
 [McpServerToolType]
 public sealed class QueueTools
 {
-    [McpServerTool, Description("List simple queues")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List simple queues")]
     public static async Task<string> ListSimpleQueues(
         IRouterManager routerManager,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
@@ -31,7 +31,7 @@ public sealed class QueueTools
         }
     }
 
-    [McpServerTool, Description("Add a simple queue")]
+    [McpServerTool(Destructive = false, Idempotent = false, OpenWorld = false), Description("Add a simple queue")]
     public static async Task<string> AddSimpleQueue(
         IRouterManager routerManager,
         [Description("Queue name")] string name,
@@ -72,7 +72,7 @@ public sealed class QueueTools
         }
     }
 
-    [McpServerTool, Description("Remove a simple queue")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Remove a simple queue")]
     public static async Task<string> RemoveSimpleQueue(
         IRouterManager routerManager,
         [Description("Queue ID or name")] string id,

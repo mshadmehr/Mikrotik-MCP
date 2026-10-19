@@ -9,7 +9,7 @@ namespace MikroTik.Mcp.Tools;
 [McpServerToolType]
 public sealed class FirewallRawTools
 {
-    [McpServerTool, Description("List firewall raw rules (pre-connection tracking)")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List firewall raw rules (pre-connection tracking)")]
     public static async Task<string> ListFirewallRawRules(
         IRouterManager routerManager,
         [Description("Filter by chain (prerouting, output)")] string? chain = null,
@@ -36,7 +36,7 @@ public sealed class FirewallRawTools
         }
     }
 
-    [McpServerTool, Description("Add a firewall raw rule (pre-connection tracking)")]
+    [McpServerTool(Destructive = false, Idempotent = false, OpenWorld = false), Description("Add a firewall raw rule (pre-connection tracking)")]
     public static async Task<string> AddFirewallRawRule(
         IRouterManager routerManager,
         [Description("Chain (prerouting, output)")] string chain,
@@ -87,7 +87,7 @@ public sealed class FirewallRawTools
         }
     }
 
-    [McpServerTool, Description("Remove a firewall raw rule")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Remove a firewall raw rule")]
     public static async Task<string> RemoveFirewallRawRule(
         IRouterManager routerManager,
         [Description("Rule ID (e.g., '*1')")] string id,
@@ -112,7 +112,7 @@ public sealed class FirewallRawTools
         }
     }
 
-    [McpServerTool, Description("Enable a firewall raw rule")]
+    [McpServerTool(Destructive = false, Idempotent = true, OpenWorld = false), Description("Enable a firewall raw rule")]
     public static async Task<string> EnableFirewallRawRule(
         IRouterManager routerManager,
         [Description("Rule ID")] string id,
@@ -137,7 +137,7 @@ public sealed class FirewallRawTools
         }
     }
 
-    [McpServerTool, Description("Disable a firewall raw rule")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Disable a firewall raw rule")]
     public static async Task<string> DisableFirewallRawRule(
         IRouterManager routerManager,
         [Description("Rule ID")] string id,
@@ -162,7 +162,7 @@ public sealed class FirewallRawTools
         }
     }
 
-    [McpServerTool, Description("Move a firewall raw rule to a different position")]
+    [McpServerTool(Destructive = true, Idempotent = false, OpenWorld = false), Description("Move a firewall raw rule to a different position")]
     public static async Task<string> MoveFirewallRawRule(
         IRouterManager routerManager,
         [Description("Rule ID to move")] string id,

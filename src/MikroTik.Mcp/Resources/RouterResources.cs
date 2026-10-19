@@ -9,7 +9,7 @@ namespace MikroTik.Mcp.Resources;
 [McpServerResourceType]
 public sealed class RouterResources
 {
-    [McpServerResource(UriTemplate = "mikrotik://{router}/identity", Name = "Router Identity"),
+    [McpServerResource(UriTemplate = "mikrotik://{router}/identity", Name = "Router Identity", MimeType = "text/plain"),
      Description("Get router identity")]
     public static async Task<string> GetIdentity(
         IRouterManager routerManager,
@@ -22,7 +22,7 @@ public sealed class RouterResources
         return ResponseFormatter.FormatSingle(result[0], "Router Identity");
     }
 
-    [McpServerResource(UriTemplate = "mikrotik://{router}/system/resource", Name = "System Resource"),
+    [McpServerResource(UriTemplate = "mikrotik://{router}/system/resource", Name = "System Resource", MimeType = "text/plain"),
      Description("Get system resource information")]
     public static async Task<string> GetSystemResource(
         IRouterManager routerManager,
@@ -35,7 +35,7 @@ public sealed class RouterResources
         return ResponseFormatter.FormatSingle(result[0], "System Resource");
     }
 
-    [McpServerResource(UriTemplate = "mikrotik://{router}/interfaces", Name = "Interfaces"),
+    [McpServerResource(UriTemplate = "mikrotik://{router}/interfaces", Name = "Interfaces", MimeType = "text/plain"),
      Description("List all interfaces")]
     public static async Task<string> GetInterfaces(
         IRouterManager routerManager,
@@ -48,7 +48,7 @@ public sealed class RouterResources
         return ResponseFormatter.FormatTable(result.ToList(), "Interfaces");
     }
 
-    [McpServerResource(UriTemplate = "mikrotik://{router}/ip/addresses", Name = "IP Addresses"),
+    [McpServerResource(UriTemplate = "mikrotik://{router}/ip/addresses", Name = "IP Addresses", MimeType = "text/plain"),
      Description("List all IP addresses")]
     public static async Task<string> GetIpAddresses(
         IRouterManager routerManager,
@@ -61,7 +61,7 @@ public sealed class RouterResources
         return ResponseFormatter.FormatTable(result.ToList(), "IP Addresses");
     }
 
-    [McpServerResource(UriTemplate = "mikrotik://{router}/ip/routes", Name = "Routes"),
+    [McpServerResource(UriTemplate = "mikrotik://{router}/ip/routes", Name = "Routes", MimeType = "text/plain"),
      Description("List routing table")]
     public static async Task<string> GetRoutes(
         IRouterManager routerManager,
@@ -74,7 +74,7 @@ public sealed class RouterResources
         return ResponseFormatter.FormatTable(result.ToList(), "Routes");
     }
 
-    [McpServerResource(UriTemplate = "mikrotik://{router}/firewall/filter", Name = "Firewall Filter"),
+    [McpServerResource(UriTemplate = "mikrotik://{router}/firewall/filter", Name = "Firewall Filter", MimeType = "text/plain"),
      Description("List firewall filter rules")]
     public static async Task<string> GetFirewallFilter(
         IRouterManager routerManager,
@@ -87,7 +87,7 @@ public sealed class RouterResources
         return ResponseFormatter.FormatTable(result.ToList(), "Firewall Filter Rules");
     }
 
-    [McpServerResource(UriTemplate = "mikrotik://{router}/firewall/nat", Name = "Firewall NAT"),
+    [McpServerResource(UriTemplate = "mikrotik://{router}/firewall/nat", Name = "Firewall NAT", MimeType = "text/plain"),
      Description("List NAT rules")]
     public static async Task<string> GetFirewallNat(
         IRouterManager routerManager,
@@ -100,7 +100,7 @@ public sealed class RouterResources
         return ResponseFormatter.FormatTable(result.ToList(), "NAT Rules");
     }
 
-    [McpServerResource(UriTemplate = "mikrotik://{router}/dhcp/leases", Name = "DHCP Leases"),
+    [McpServerResource(UriTemplate = "mikrotik://{router}/dhcp/leases", Name = "DHCP Leases", MimeType = "text/plain"),
      Description("List DHCP leases")]
     public static async Task<string> GetDhcpLeases(
         IRouterManager routerManager,
@@ -113,7 +113,7 @@ public sealed class RouterResources
         return ResponseFormatter.FormatTable(result.ToList(), "DHCP Leases");
     }
 
-    [McpServerResource(UriTemplate = "mikrotik://{router}/dns/static", Name = "DNS Static"),
+    [McpServerResource(UriTemplate = "mikrotik://{router}/dns/static", Name = "DNS Static", MimeType = "text/plain"),
      Description("List static DNS entries")]
     public static async Task<string> GetDnsStatic(
         IRouterManager routerManager,
@@ -126,7 +126,7 @@ public sealed class RouterResources
         return ResponseFormatter.FormatTable(result.ToList(), "Static DNS Entries");
     }
 
-    [McpServerResource(UriTemplate = "mikrotik://{router}/arp", Name = "ARP Table"),
+    [McpServerResource(UriTemplate = "mikrotik://{router}/arp", Name = "ARP Table", MimeType = "text/plain"),
      Description("List ARP table")]
     public static async Task<string> GetArp(
         IRouterManager routerManager,
@@ -139,7 +139,7 @@ public sealed class RouterResources
         return ResponseFormatter.FormatTable(result.ToList(), "ARP Table");
     }
 
-    [McpServerResource(UriTemplate = "mikrotik://{router}/log", Name = "System Log"),
+    [McpServerResource(UriTemplate = "mikrotik://{router}/log", Name = "System Log", MimeType = "text/plain"),
      Description("Get recent log entries")]
     public static async Task<string> GetLog(
         IRouterManager routerManager,
@@ -154,7 +154,7 @@ public sealed class RouterResources
         return ResponseFormatter.FormatTable(items, "System Log (last 50 entries)");
     }
 
-    [McpServerResource(UriTemplate = "mikrotik://{router}/firewall/raw", Name = "Firewall Raw"),
+    [McpServerResource(UriTemplate = "mikrotik://{router}/firewall/raw", Name = "Firewall Raw", MimeType = "text/plain"),
      Description("List firewall raw rules (pre-connection tracking)")]
     public static async Task<string> GetFirewallRaw(
         IRouterManager routerManager,
@@ -167,7 +167,7 @@ public sealed class RouterResources
         return ResponseFormatter.FormatTable(result.ToList(), "Firewall Raw Rules");
     }
 
-    [McpServerResource(UriTemplate = "mikrotik://{router}/firewall/mangle", Name = "Firewall Mangle"),
+    [McpServerResource(UriTemplate = "mikrotik://{router}/firewall/mangle", Name = "Firewall Mangle", MimeType = "text/plain"),
      Description("List firewall mangle rules")]
     public static async Task<string> GetFirewallMangle(
         IRouterManager routerManager,
@@ -180,7 +180,7 @@ public sealed class RouterResources
         return ResponseFormatter.FormatTable(result.ToList(), "Firewall Mangle Rules");
     }
 
-    [McpServerResource(UriTemplate = "mikrotik://{router}/firewall/address-list", Name = "Firewall Address List"),
+    [McpServerResource(UriTemplate = "mikrotik://{router}/firewall/address-list", Name = "Firewall Address List", MimeType = "text/plain"),
      Description("List firewall address list entries")]
     public static async Task<string> GetFirewallAddressList(
         IRouterManager routerManager,
@@ -193,7 +193,7 @@ public sealed class RouterResources
         return ResponseFormatter.FormatTable(result.ToList(), "Firewall Address List");
     }
 
-    [McpServerResource(UriTemplate = "mikrotik://{router}/routing/tables", Name = "Routing Tables"),
+    [McpServerResource(UriTemplate = "mikrotik://{router}/routing/tables", Name = "Routing Tables", MimeType = "text/plain"),
      Description("List routing tables")]
     public static async Task<string> GetRoutingTables(
         IRouterManager routerManager,
@@ -206,7 +206,7 @@ public sealed class RouterResources
         return ResponseFormatter.FormatTable(result.ToList(), "Routing Tables");
     }
 
-    [McpServerResource(UriTemplate = "mikrotik://{router}/routing/rules", Name = "Routing Rules"),
+    [McpServerResource(UriTemplate = "mikrotik://{router}/routing/rules", Name = "Routing Rules", MimeType = "text/plain"),
      Description("List routing rules")]
     public static async Task<string> GetRoutingRules(
         IRouterManager routerManager,
@@ -219,7 +219,7 @@ public sealed class RouterResources
         return ResponseFormatter.FormatTable(result.ToList(), "Routing Rules");
     }
 
-    [McpServerResource(UriTemplate = "mikrotik://{router}/files", Name = "Files"),
+    [McpServerResource(UriTemplate = "mikrotik://{router}/files", Name = "Files", MimeType = "text/plain"),
      Description("List files")]
     public static async Task<string> GetFiles(
         IRouterManager routerManager,
@@ -234,7 +234,7 @@ public sealed class RouterResources
 
     // --- BGP Resources ---
 
-    [McpServerResource(UriTemplate = "mikrotik://{router}/routing/bgp/instances", Name = "BGP Instances"),
+    [McpServerResource(UriTemplate = "mikrotik://{router}/routing/bgp/instances", Name = "BGP Instances", MimeType = "text/plain"),
      Description("List BGP instances")]
     public static async Task<string> GetBgpInstances(
         IRouterManager routerManager,
@@ -247,7 +247,7 @@ public sealed class RouterResources
         return ResponseFormatter.FormatTable(result.ToList(), "BGP Instances");
     }
 
-    [McpServerResource(UriTemplate = "mikrotik://{router}/routing/bgp/connections", Name = "BGP Connections"),
+    [McpServerResource(UriTemplate = "mikrotik://{router}/routing/bgp/connections", Name = "BGP Connections", MimeType = "text/plain"),
      Description("List BGP connections")]
     public static async Task<string> GetBgpConnections(
         IRouterManager routerManager,
@@ -260,7 +260,7 @@ public sealed class RouterResources
         return ResponseFormatter.FormatTable(result.ToList(), "BGP Connections");
     }
 
-    [McpServerResource(UriTemplate = "mikrotik://{router}/routing/bgp/sessions", Name = "BGP Sessions"),
+    [McpServerResource(UriTemplate = "mikrotik://{router}/routing/bgp/sessions", Name = "BGP Sessions", MimeType = "text/plain"),
      Description("List active BGP sessions")]
     public static async Task<string> GetBgpSessions(
         IRouterManager routerManager,
@@ -272,7 +272,7 @@ public sealed class RouterResources
         return ResponseFormatter.FormatTable(result.ToList(), "BGP Sessions");
     }
 
-    [McpServerResource(UriTemplate = "mikrotik://{router}/routing/bgp/templates", Name = "BGP Templates"),
+    [McpServerResource(UriTemplate = "mikrotik://{router}/routing/bgp/templates", Name = "BGP Templates", MimeType = "text/plain"),
      Description("List BGP templates")]
     public static async Task<string> GetBgpTemplates(
         IRouterManager routerManager,
@@ -287,7 +287,7 @@ public sealed class RouterResources
 
     // --- OSPF Resources ---
 
-    [McpServerResource(UriTemplate = "mikrotik://{router}/routing/ospf/instances", Name = "OSPF Instances"),
+    [McpServerResource(UriTemplate = "mikrotik://{router}/routing/ospf/instances", Name = "OSPF Instances", MimeType = "text/plain"),
      Description("List OSPF instances")]
     public static async Task<string> GetOspfInstances(
         IRouterManager routerManager,
@@ -300,7 +300,7 @@ public sealed class RouterResources
         return ResponseFormatter.FormatTable(result.ToList(), "OSPF Instances");
     }
 
-    [McpServerResource(UriTemplate = "mikrotik://{router}/routing/ospf/areas", Name = "OSPF Areas"),
+    [McpServerResource(UriTemplate = "mikrotik://{router}/routing/ospf/areas", Name = "OSPF Areas", MimeType = "text/plain"),
      Description("List OSPF areas")]
     public static async Task<string> GetOspfAreas(
         IRouterManager routerManager,
@@ -313,7 +313,7 @@ public sealed class RouterResources
         return ResponseFormatter.FormatTable(result.ToList(), "OSPF Areas");
     }
 
-    [McpServerResource(UriTemplate = "mikrotik://{router}/routing/ospf/interfaces", Name = "OSPF Interfaces"),
+    [McpServerResource(UriTemplate = "mikrotik://{router}/routing/ospf/interfaces", Name = "OSPF Interfaces", MimeType = "text/plain"),
      Description("List active OSPF interfaces")]
     public static async Task<string> GetOspfInterfaces(
         IRouterManager routerManager,
@@ -325,7 +325,7 @@ public sealed class RouterResources
         return ResponseFormatter.FormatTable(result.ToList(), "OSPF Interfaces");
     }
 
-    [McpServerResource(UriTemplate = "mikrotik://{router}/routing/ospf/neighbors", Name = "OSPF Neighbors"),
+    [McpServerResource(UriTemplate = "mikrotik://{router}/routing/ospf/neighbors", Name = "OSPF Neighbors", MimeType = "text/plain"),
      Description("List OSPF neighbors")]
     public static async Task<string> GetOspfNeighbors(
         IRouterManager routerManager,
@@ -338,7 +338,7 @@ public sealed class RouterResources
         return ResponseFormatter.FormatTable(result.ToList(), "OSPF Neighbors");
     }
 
-    [McpServerResource(UriTemplate = "mikrotik://{router}/routing/ospf/lsa", Name = "OSPF LSA"),
+    [McpServerResource(UriTemplate = "mikrotik://{router}/routing/ospf/lsa", Name = "OSPF LSA", MimeType = "text/plain"),
      Description("List OSPF LSA database")]
     public static async Task<string> GetOspfLsa(
         IRouterManager routerManager,

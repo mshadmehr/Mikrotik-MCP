@@ -9,7 +9,7 @@ namespace MikroTik.Mcp.Tools;
 [McpServerToolType]
 public sealed class WirelessTools
 {
-    [McpServerTool, Description("List WiFi interfaces (RouterOS 7.13+ wifi or legacy wireless)")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List WiFi interfaces (RouterOS 7.13+ wifi or legacy wireless)")]
     public static async Task<string> ListWifiInterfaces(
         IRouterManager routerManager,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
@@ -38,7 +38,7 @@ public sealed class WirelessTools
         }
     }
 
-    [McpServerTool, Description("List connected wireless clients")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List connected wireless clients")]
     public static async Task<string> ListWifiClients(
         IRouterManager routerManager,
         [Description("Filter by WiFi interface")] string? @interface = null,

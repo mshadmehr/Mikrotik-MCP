@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using MikroTik.Mcp.Configuration;
+using MikroTik.Mcp.Helpers;
 using MikroTik.Mcp.Services;
 using MikroTik.RouterOs.Api.Connection;
 
@@ -24,6 +25,9 @@ builder.Services.AddSingleton<IRouterManager, RouterManager>();
 
 // MCP server
 builder.Services.AddMcpServer()
+    .AddCallToolFilter(ToolResultFilters.FlagErrors)
+    .AddReadResourceFilter(RequestErrorFilters.ExplainResourceErrors)
+    .AddGetPromptFilter(RequestErrorFilters.ExplainPromptErrors)
     .WithStdioServerTransport()
     .WithToolsFromAssembly()
     .WithPromptsFromAssembly()

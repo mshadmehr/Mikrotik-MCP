@@ -9,7 +9,7 @@ namespace MikroTik.Mcp.Tools;
 [McpServerToolType]
 public sealed class VpnTools
 {
-    [McpServerTool, Description("List WireGuard peers")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List WireGuard peers")]
     public static async Task<string> ListWireguardPeers(
         IRouterManager routerManager,
         [Description("Filter by WireGuard interface")] string? @interface = null,
@@ -33,7 +33,7 @@ public sealed class VpnTools
         }
     }
 
-    [McpServerTool, Description("List IPsec peers")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List IPsec peers")]
     public static async Task<string> ListIpsecPeers(
         IRouterManager routerManager,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
@@ -52,7 +52,7 @@ public sealed class VpnTools
         }
     }
 
-    [McpServerTool, Description("List active PPP/L2TP/SSTP/PPTP VPN sessions")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List active PPP/L2TP/SSTP/PPTP VPN sessions")]
     public static async Task<string> ListActiveVpnSessions(
         IRouterManager routerManager,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)

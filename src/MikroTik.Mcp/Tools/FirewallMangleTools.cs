@@ -9,7 +9,7 @@ namespace MikroTik.Mcp.Tools;
 [McpServerToolType]
 public sealed class FirewallMangleTools
 {
-    [McpServerTool, Description("List firewall mangle rules")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List firewall mangle rules")]
     public static async Task<string> ListFirewallMangleRules(
         IRouterManager routerManager,
         [Description("Filter by chain (prerouting, input, forward, output, postrouting)")] string? chain = null,
@@ -37,7 +37,7 @@ public sealed class FirewallMangleTools
         }
     }
 
-    [McpServerTool, Description("Add a firewall mangle rule")]
+    [McpServerTool(Destructive = false, Idempotent = false, OpenWorld = false), Description("Add a firewall mangle rule")]
     public static async Task<string> AddFirewallMangleRule(
         IRouterManager routerManager,
         [Description("Chain (prerouting, input, forward, output, postrouting)")] string chain,
@@ -61,7 +61,18 @@ public sealed class FirewallMangleTools
         [Description("Place before this rule ID")] string? placeBefore = null,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
-        var validationError = InputValidator.ValidateTextLength(comment, nameof(comment));
+        var validationError = InputValidator.ValidateAll(
+            InputValidator.ValidateTextLength(comment, nameof(comment)),
+            action.ToUpperInvariant() switch
+            {
+                "MARK-CONNECTION" when string.IsNullOrWhiteSpace(newConnectionMark) =>
+                    "action 'mark-connection' requires newConnectionMark.",
+                "MARK-PACKET" when string.IsNullOrWhiteSpace(newPacketMark) =>
+                    "action 'mark-packet' requires newPacketMark.",
+                "MARK-ROUTING" when string.IsNullOrWhiteSpace(newRoutingMark) =>
+                    "action 'mark-routing' requires newRoutingMark.",
+                _ => null,
+            });
         if (validationError is not null)
         {
             return ResponseFormatter.FormatError(validationError);
@@ -102,7 +113,7 @@ public sealed class FirewallMangleTools
         }
     }
 
-    [McpServerTool, Description("Remove a firewall mangle rule")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Remove a firewall mangle rule")]
     public static async Task<string> RemoveFirewallMangleRule(
         IRouterManager routerManager,
         [Description("Rule ID (e.g., '*1')")] string id,
@@ -127,7 +138,7 @@ public sealed class FirewallMangleTools
         }
     }
 
-    [McpServerTool, Description("Enable a firewall mangle rule")]
+    [McpServerTool(Destructive = false, Idempotent = true, OpenWorld = false), Description("Enable a firewall mangle rule")]
     public static async Task<string> EnableFirewallMangleRule(
         IRouterManager routerManager,
         [Description("Rule ID")] string id,
@@ -152,7 +163,7 @@ public sealed class FirewallMangleTools
         }
     }
 
-    [McpServerTool, Description("Disable a firewall mangle rule")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Disable a firewall mangle rule")]
     public static async Task<string> DisableFirewallMangleRule(
         IRouterManager routerManager,
         [Description("Rule ID")] string id,
@@ -177,7 +188,7 @@ public sealed class FirewallMangleTools
         }
     }
 
-    [McpServerTool, Description("Move a firewall mangle rule to a different position")]
+    [McpServerTool(Destructive = true, Idempotent = false, OpenWorld = false), Description("Move a firewall mangle rule to a different position")]
     public static async Task<string> MoveFirewallMangleRule(
         IRouterManager routerManager,
         [Description("Rule ID to move")] string id,

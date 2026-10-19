@@ -10,7 +10,7 @@ namespace MikroTik.Mcp.Tools;
 [McpServerToolType]
 public sealed class DiagnosticTools
 {
-    [McpServerTool, Description("Ping a host from the router")]
+    [McpServerTool(ReadOnly = true, OpenWorld = true), Description("Ping a host from the router")]
     public static async Task<string> Ping(
         IRouterManager routerManager,
         [Description("Target IP or hostname")] string address,
@@ -74,7 +74,7 @@ public sealed class DiagnosticTools
         }
     }
 
-    [McpServerTool, Description("Traceroute to a host from the router")]
+    [McpServerTool(ReadOnly = true, OpenWorld = true), Description("Traceroute to a host from the router")]
     public static async Task<string> Traceroute(
         IRouterManager routerManager,
         [Description("Target IP or hostname")] string address,

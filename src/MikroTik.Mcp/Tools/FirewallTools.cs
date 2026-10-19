@@ -9,7 +9,7 @@ namespace MikroTik.Mcp.Tools;
 [McpServerToolType]
 public sealed class FirewallTools
 {
-    [McpServerTool, Description("List firewall filter rules")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List firewall filter rules")]
     public static async Task<string> ListFirewallFilterRules(
         IRouterManager routerManager,
         [Description("Filter by chain (input, forward, output)")] string? chain = null,
@@ -35,7 +35,7 @@ public sealed class FirewallTools
         }
     }
 
-    [McpServerTool, Description("Add a firewall filter rule")]
+    [McpServerTool(Destructive = false, Idempotent = false, OpenWorld = false), Description("Add a firewall filter rule")]
     public static async Task<string> AddFirewallFilterRule(
         IRouterManager routerManager,
         [Description("Chain (input, forward, output)")] string chain,
@@ -86,7 +86,7 @@ public sealed class FirewallTools
         }
     }
 
-    [McpServerTool, Description("Remove a firewall filter rule")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Remove a firewall filter rule")]
     public static async Task<string> RemoveFirewallFilterRule(
         IRouterManager routerManager,
         [Description("Rule ID (e.g., '*1')")] string id,
@@ -111,7 +111,7 @@ public sealed class FirewallTools
         }
     }
 
-    [McpServerTool, Description("Enable a firewall filter rule")]
+    [McpServerTool(Destructive = false, Idempotent = true, OpenWorld = false), Description("Enable a firewall filter rule")]
     public static async Task<string> EnableFirewallRule(
         IRouterManager routerManager,
         [Description("Rule ID")] string id,
@@ -136,7 +136,7 @@ public sealed class FirewallTools
         }
     }
 
-    [McpServerTool, Description("Disable a firewall filter rule")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Disable a firewall filter rule")]
     public static async Task<string> DisableFirewallRule(
         IRouterManager routerManager,
         [Description("Rule ID")] string id,
@@ -161,7 +161,7 @@ public sealed class FirewallTools
         }
     }
 
-    [McpServerTool, Description("Move a firewall rule to a different position")]
+    [McpServerTool(Destructive = true, Idempotent = false, OpenWorld = false), Description("Move a firewall rule to a different position")]
     public static async Task<string> MoveFirewallRule(
         IRouterManager routerManager,
         [Description("Rule ID to move")] string id,
@@ -192,7 +192,7 @@ public sealed class FirewallTools
         }
     }
 
-    [McpServerTool, Description("List NAT rules")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List NAT rules")]
     public static async Task<string> ListFirewallNatRules(
         IRouterManager routerManager,
         [Description("Filter by chain (srcnat, dstnat)")] string? chain = null,
@@ -219,7 +219,7 @@ public sealed class FirewallTools
         }
     }
 
-    [McpServerTool, Description("Add a NAT rule")]
+    [McpServerTool(Destructive = false, Idempotent = false, OpenWorld = false), Description("Add a NAT rule")]
     public static async Task<string> AddFirewallNatRule(
         IRouterManager routerManager,
         [Description("Chain (srcnat, dstnat)")] string chain,
@@ -268,7 +268,7 @@ public sealed class FirewallTools
         }
     }
 
-    [McpServerTool, Description("Remove a NAT rule")]
+    [McpServerTool(Destructive = true, Idempotent = true, OpenWorld = false), Description("Remove a NAT rule")]
     public static async Task<string> RemoveFirewallNatRule(
         IRouterManager routerManager,
         [Description("Rule ID")] string id,
@@ -293,7 +293,7 @@ public sealed class FirewallTools
         }
     }
 
-    [McpServerTool, Description("List active connection tracking entries")]
+    [McpServerTool(ReadOnly = true, OpenWorld = false), Description("List active connection tracking entries")]
     public static async Task<string> ListFirewallConnections(
         IRouterManager routerManager,
         [Description("Filter by protocol")] string? protocol = null,

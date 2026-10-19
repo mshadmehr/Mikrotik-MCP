@@ -9,7 +9,7 @@ namespace MikroTik.Mcp.Tools;
 [McpServerToolType]
 public sealed class RawCommandTools
 {
-    [McpServerTool, Description("Execute an arbitrary RouterOS API command. Use this for any operation not covered by the specific tools.")]
+    [McpServerTool(Destructive = true, Idempotent = false, OpenWorld = false), Description("Execute an arbitrary RouterOS API command. Use this for any operation not covered by the specific tools.")]
     public static async Task<string> ExecuteCommand(
         IRouterManager routerManager,
         [Description("API command path (e.g., '/ip/service/print', '/system/package/print')")] string command,
