@@ -316,6 +316,26 @@ public class ClientReliabilityTests : IAsyncDisposable
         (await second.ExecuteAsync(new ApiCommand("/system/identity/print")))[0]["name"].Should().Be("R1");
     }
 
+    // --- F-004 (second run): a command interrupted by a client replacement must say why ----------------
+
+    [Fact]
+    public async Task Command_Pending_When_Client_Is_Disposed_Fails_With_A_Readable_Message()
+    {
+        server.Silent("/system/identity/print");
+        server.Start();
+        var client = new RouterOsApiClient();
+        await client.ConnectAsync(Options());
+
+        var pending = client.ExecuteAsync(new ApiCommand("/system/identity/print"));
+        await Task.Delay(200);
+        await client.DisposeAsync();
+
+        var ex = await Assert.ThrowsAsync<RouterOsConnectionException>(() => pending);
+        ex.Message.Should().Contain("was closed while the command was running");
+        ex.Message.Should().Contain($"127.0.0.1:{server.Port}");
+        ex.Message.Should().NotBe("Client disposed.");
+    }
+
     [Fact]
     public async Task Keepalive_Does_Not_Disturb_A_Running_Stream()
     {

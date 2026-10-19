@@ -35,6 +35,12 @@ public sealed class SystemTools
         [Description("New router name")] string name,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
+        var validationError = InputValidator.ValidateRequiredText(name, nameof(name));
+        if (validationError is not null)
+        {
+            return ResponseFormatter.FormatError(validationError);
+        }
+
         try
         {
             var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);

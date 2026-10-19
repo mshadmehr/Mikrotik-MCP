@@ -138,7 +138,10 @@ public sealed class RouterOsApiClient : IRouterOsApiClient
         }
 
         await StopReaderAsync().ConfigureAwait(false);
-        FailAllPending(new RouterOsConnectionException("Client disposed.", _connection.Host, _connection.Port));
+        FailAllPending(new RouterOsConnectionException(
+            $"The connection to {_connection.Host}:{_connection.Port} was closed while the command was running " +
+            "(the router stopped responding and the connection was replaced, or the session ended). Retry the call.",
+            _connection.Host, _connection.Port));
         await _connection.DisposeAsync().ConfigureAwait(false);
     }
 

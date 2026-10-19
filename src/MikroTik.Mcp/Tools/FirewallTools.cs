@@ -52,7 +52,9 @@ public sealed class FirewallTools
         [Description("Place before this rule ID")] string? placeBefore = null,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
-        var validationError = InputValidator.ValidateTextLength(comment, nameof(comment));
+        var validationError = InputValidator.ValidateAll(
+            InputValidator.ValidateFirewallChain(chain, nameof(chain)),
+            InputValidator.ValidateTextLength(comment, nameof(comment)));
         if (validationError is not null)
         {
             return ResponseFormatter.FormatError(validationError);
@@ -235,7 +237,9 @@ public sealed class FirewallTools
         [Description("Comment")] string? comment = null,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
-        var validationError = InputValidator.ValidateTextLength(comment, nameof(comment));
+        var validationError = InputValidator.ValidateAll(
+            InputValidator.ValidateFirewallChain(chain, nameof(chain)),
+            InputValidator.ValidateTextLength(comment, nameof(comment)));
         if (validationError is not null)
         {
             return ResponseFormatter.FormatError(validationError);
@@ -299,9 +303,15 @@ public sealed class FirewallTools
         [Description("Filter by protocol")] string? protocol = null,
         [Description("Filter by source address")] string? srcAddress = null,
         [Description("Filter by destination address")] string? dstAddress = null,
-        [Description("Max entries to return (default: 50)")] int limit = 50,
+        [Description("Max entries to return, at least 1 (default: 50)")] int limit = 50,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
+        var validationError = InputValidator.ValidateLimit(limit, nameof(limit));
+        if (validationError is not null)
+        {
+            return ResponseFormatter.FormatError(validationError);
+        }
+
         try
         {
             var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);

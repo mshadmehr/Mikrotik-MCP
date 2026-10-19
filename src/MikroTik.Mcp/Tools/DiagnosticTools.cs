@@ -14,15 +14,17 @@ public sealed class DiagnosticTools
     public static async Task<string> Ping(
         IRouterManager routerManager,
         [Description("Target IP or hostname")] string address,
-        [Description("Number of pings (default: 4)")] int count = 4,
+        [Description("Number of pings, 1-100 (default: 4)")] int count = 4,
         [Description("Packet size in bytes")] int? size = null,
         [Description("Source interface")] string? @interface = null,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
-        var addressError = InputValidator.ValidateHost(address, nameof(address));
-        if (addressError is not null)
+        var validationError = InputValidator.ValidateAll(
+            InputValidator.ValidateHost(address, nameof(address)),
+            InputValidator.ValidateProbeCount(count, nameof(count)));
+        if (validationError is not null)
         {
-            return ResponseFormatter.FormatError(addressError);
+            return ResponseFormatter.FormatError(validationError);
         }
 
         try
@@ -79,13 +81,15 @@ public sealed class DiagnosticTools
         IRouterManager routerManager,
         [Description("Target IP or hostname")] string address,
         [Description("Timeout per hop (e.g., '1s')")] string? timeout = null,
-        [Description("Packets per hop (default: 1)")] int count = 1,
+        [Description("Packets per hop, 1-100 (default: 1)")] int count = 1,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
-        var addressError = InputValidator.ValidateHost(address, nameof(address));
-        if (addressError is not null)
+        var validationError = InputValidator.ValidateAll(
+            InputValidator.ValidateHost(address, nameof(address)),
+            InputValidator.ValidateProbeCount(count, nameof(count)));
+        if (validationError is not null)
         {
-            return ResponseFormatter.FormatError(addressError);
+            return ResponseFormatter.FormatError(validationError);
         }
 
         try

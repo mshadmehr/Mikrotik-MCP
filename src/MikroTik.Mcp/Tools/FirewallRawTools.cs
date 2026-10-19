@@ -53,7 +53,9 @@ public sealed class FirewallRawTools
         [Description("Place before this rule ID")] string? placeBefore = null,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
-        var validationError = InputValidator.ValidateTextLength(comment, nameof(comment));
+        var validationError = InputValidator.ValidateAll(
+            InputValidator.ValidateFirewallChain(chain, nameof(chain)),
+            InputValidator.ValidateTextLength(comment, nameof(comment)));
         if (validationError is not null)
         {
             return ResponseFormatter.FormatError(validationError);

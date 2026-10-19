@@ -62,6 +62,7 @@ public sealed class FirewallMangleTools
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
         var validationError = InputValidator.ValidateAll(
+            InputValidator.ValidateFirewallChain(chain, nameof(chain)),
             InputValidator.ValidateTextLength(comment, nameof(comment)),
             action.ToUpperInvariant() switch
             {

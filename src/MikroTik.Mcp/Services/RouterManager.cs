@@ -78,6 +78,12 @@ public sealed partial class RouterManager : IRouterManager, IAsyncDisposable
 
     public IRouterOsApiClient GetClient(string routerIdentifier)
     {
+        // Every tool says "leave empty for default router"; clients often send "" for an unset optional string.
+        if (string.IsNullOrWhiteSpace(routerIdentifier))
+        {
+            return GetDefaultClient();
+        }
+
         if (!_named.TryGetValue(routerIdentifier, out var options))
         {
             throw new KeyNotFoundException($"No router found with identifier '{routerIdentifier}'.");
@@ -125,6 +131,11 @@ public sealed partial class RouterManager : IRouterManager, IAsyncDisposable
 
     public RouterCredentials GetCredentials(string routerIdentifier)
     {
+        if (string.IsNullOrWhiteSpace(routerIdentifier))
+        {
+            return GetDefaultCredentials();
+        }
+
         if (!_named.TryGetValue(routerIdentifier, out var options))
         {
             throw new KeyNotFoundException($"No router found with identifier '{routerIdentifier}'.");

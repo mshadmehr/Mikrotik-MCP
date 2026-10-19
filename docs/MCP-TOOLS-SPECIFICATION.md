@@ -36,7 +36,10 @@ Each tool entry includes:
 - **Concurrency**: commands are tagged and multiplexed on one connection per router; tool calls may run in parallel.
 - **Annotations**: tools carry `readOnlyHint` / `destructiveHint` / `idempotentHint` / `openWorldHint`.
 - **Limits**: comments <= 1024 characters; `create_file` <= 32000 bytes; the API returns file contents only below
-  4096 bytes.
+  4096 bytes; `ping` / `traceroute` `count` must be 1-100 (0 or a huge count would run unbounded); every `limit`
+  parameter (`get_log`, `list_firewall_connections`) must be >= 1.
+- **Blank values**: required text parameters (`set_identity` name, firewall `chain`) are rejected when empty or
+  whitespace-only. An empty or blank `router` is the same as omitting it (default router).
 
 ---
 
@@ -446,7 +449,7 @@ List active connection tracking entries.
 | `protocol` | string | no | Filter by protocol |
 | `src_address` | string | no | Filter by source address |
 | `dst_address` | string | no | Filter by destination address |
-| `limit` | int | no | Max entries to return (default: 50) |
+| `limit` | int | no | Max entries to return, at least 1 (default: 50) |
 | `router` | string | no | Router identifier |
 
 **API**: `/ip/firewall/connection/print` with queries and `.proplist`
@@ -693,7 +696,7 @@ Ping a host from the router.
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `address` | string | yes | Target IP or hostname |
-| `count` | int | no | Number of pings (default: 4) |
+| `count` | int | no | Number of pings, 1-100 (default: 4) |
 | `size` | int | no | Packet size |
 | `interface` | string | no | Source interface |
 | `router` | string | no | Router identifier |
@@ -710,7 +713,7 @@ Traceroute to a host from the router.
 |---|---|---|---|
 | `address` | string | yes | Target IP or hostname |
 | `timeout` | string | no | Timeout per hop |
-| `count` | int | no | Packets per hop (default: 1) |
+| `count` | int | no | Packets per hop, 1-100 (default: 1) |
 | `router` | string | no | Router identifier |
 
 **API**: `/tool/traceroute` with `=address=`, optional `=timeout=`, `=count=`
@@ -902,7 +905,7 @@ Get recent system log entries.
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `topics` | string | no | Filter by topics (e.g., "system", "firewall", "dhcp") |
-| `limit` | int | no | Max entries to return (default: 50) |
+| `limit` | int | no | Max entries to return, at least 1 (default: 50) |
 | `router` | string | no | Router identifier |
 
 **API**: `/log/print`; the `topics` filter (all listed topics must be present, comma-separated) is applied on the client

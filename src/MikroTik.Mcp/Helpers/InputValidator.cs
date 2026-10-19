@@ -530,6 +530,39 @@ public static partial class InputValidator
         return null;
     }
 
+    /// <summary>Largest <c>count</c> the ping/traceroute tools accept (a larger or zero count can run for hours).</summary>
+    public const int MaxProbeCount = 100;
+
+    /// <summary>
+    /// Validates a ping/traceroute packet count: 1 to <see cref="MaxProbeCount"/>. RouterOS treats 0 as "forever", and
+    /// replies arriving every second would keep the idle command timeout from ever firing.
+    /// </summary>
+    public static string? ValidateProbeCount(int value, string paramName)
+    {
+        if (value < 1 || value > MaxProbeCount)
+            return $"{paramName} must be between 1 and {MaxProbeCount} (got {value.ToString(System.Globalization.CultureInfo.InvariantCulture)}).";
+
+        return null;
+    }
+
+    /// <summary>Validates a "max entries to return" parameter: must be at least 1.</summary>
+    public static string? ValidateLimit(int value, string paramName)
+    {
+        if (value < 1)
+            return $"{paramName} must be at least 1 (got {value.ToString(System.Globalization.CultureInfo.InvariantCulture)}).";
+
+        return null;
+    }
+
+    /// <summary>Validates a required free-text value: not null, empty or whitespace-only.</summary>
+    public static string? ValidateRequiredText(string? value, string paramName)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return $"{paramName} cannot be empty or whitespace-only.";
+
+        return null;
+    }
+
     /// <summary>
     /// Helper: returns the first non-null error from a sequence of validations.
     /// Usage: ValidateAll(ValidateIp(ip, "ip"), ValidateMac(mac, "mac"))

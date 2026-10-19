@@ -13,9 +13,15 @@ public sealed class LogTools
     public static async Task<string> GetLog(
         IRouterManager routerManager,
         [Description("Only entries having all of these topics, comma-separated (e.g., 'system', 'firewall', 'system,error')")] string? topics = null,
-        [Description("Max entries to return (default: 50)")] int limit = 50,
+        [Description("Max entries to return, at least 1 (default: 50)")] int limit = 50,
         [Description("Router identifier. Leave empty for default router.")] string? router = null)
     {
+        var validationError = InputValidator.ValidateLimit(limit, nameof(limit));
+        if (validationError is not null)
+        {
+            return ResponseFormatter.FormatError(validationError);
+        }
+
         try
         {
             var client = router is null ? routerManager.GetDefaultClient() : routerManager.GetClient(router);
