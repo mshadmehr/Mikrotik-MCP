@@ -10,7 +10,8 @@ Built with .NET 10 and a custom async RouterOS API client that speaks the native
 - **26 MCP resources** exposing router data via `mikrotik://{router}/...` URIs
 - **4 MCP prompts** for guided connectivity, routing, security and firewall workflows
 - **Tool annotations** - every tool declares `readOnlyHint` / `destructiveHint` / `idempotentHint`, so hosts can auto-approve reads and ask before writes
-- **Multi-router support** - manage several routers from one server instance
+- **Multi-router support** - manage several routers from one server instance; pre-configure them in `appsettings.json`, a separate routers file (easy to mount into the container) or environment variables
+- **Validated TLS** - API-SSL certificates are checked (trusted chain, matching host name) by default, with a per-router opt-out for self-signed certificates
 - **Reliable client** - tagged, multiplexed commands (long-running `ping` and parallel tool calls do not interfere), per-command timeouts, fail-fast `connect`, automatic replacement of dead connections
 - **Custom RouterOS API client** - async/await, `IAsyncEnumerable` streaming, `CancellationToken` support
 - **Failures are machine-readable** - tool errors are returned as text starting with `Error:` and with `isError = true`
@@ -39,7 +40,29 @@ API-SSL (port 8729). A factory-fresh router has **no certificate** assigned to `
 /ip service enable api-ssl
 ```
 
-The server accepts self-signed certificates (it does not validate the certificate chain).
+#### TLS certificate validation
+
+The server **validates the API-SSL certificate by default**: it must chain to a CA trusted by the machine (or container) running the server, and its subject-alt-name must match the host you connect to. The self-signed certificate created above is therefore rejected, with the reason:
+
+```
+Error: TLS certificate validation failed for 192.168.88.1:8729: the certificate chain is not trusted (UntrustedRoot); the certificate does not match the host name '192.168.88.1'. To fix it, ...
+```
+
+Pick one per router:
+
+- **Validate (recommended).** Issue the api-ssl certificate from your own CA, for the name or address the server connects to, and trust that CA where the server runs:
+
+  ```
+  /certificate add name=api-ca common-name=api-ca key-usage=key-cert-sign,crl-sign days-valid=3650
+  /certificate sign api-ca
+  /certificate add name=api-cert common-name=192.168.88.1 subject-alt-name=IP:192.168.88.1 key-usage=tls-server days-valid=825
+  /certificate sign api-cert ca=api-ca
+  /ip service set api-ssl certificate=api-cert
+  /certificate export-certificate api-ca file-name=api-ca
+  ```
+
+  Download `api-ca.crt` (Files menu, FTP, or `download_file`) and add it to the trust store: Linux `cp api-ca.crt /usr/local/share/ca-certificates/ && update-ca-certificates`; Windows `Import-Certificate -FilePath api-ca.crt -CertStoreLocation Cert:\CurrentUser\Root`; macOS `security add-trusted-cert -r trustRoot -k ~/Library/Keychains/login.keychain-db api-ca.crt`. For Docker, see [Trust a router CA in the image](#trust-a-router-ca-in-the-image). Use `subject-alt-name=DNS:router.example.lan` instead if you connect by name.
+- **Accept without validation.** Set `"ValidateCertificate": false` on that router (`MIKROTIK__Routers__0__ValidateCertificate=false`), or pass `validateCertificate=false` to `connect`. The traffic is still encrypted, but the router's identity is not checked, so a man-in-the-middle could impersonate it. `list_connections` shows such routers as `yes (certificate not verified)`.
 
 ### Run the server
 
@@ -100,7 +123,7 @@ Add to `.vscode/mcp.json`:
 
 ### Pre-configured routers
 
-Without configuration, call the `connect` tool at runtime. To have routers available at start-up, set them in `src/MikroTik.Mcp/appsettings.json`:
+Without configuration, call the `connect` tool at runtime. To have routers available at start-up, define them in `src/MikroTik.Mcp/appsettings.json`, in a separate [routers file](#routers-file), or with environment variables:
 
 ```json
 {
@@ -114,14 +137,15 @@ Without configuration, call the `connect` tool at runtime. To have routers avail
         "Port": 8729,
         "Username": "admin",
         "Password": "your-password",
-        "UseSsl": true
+        "UseSsl": true,
+        "ValidateCertificate": true
       }
     ]
   }
 }
 ```
 
-or with environment variables (double underscore = nesting level; the `MIKROTIK_MikroTik__...` form also works):
+Environment variables (double underscore = nesting level; the `MIKROTIK_MikroTik__...` form also works):
 
 ```bash
 export MIKROTIK__Routers__0__Name=office
@@ -130,6 +154,7 @@ export MIKROTIK__Routers__0__Port=8729
 export MIKROTIK__Routers__0__Username=admin
 export MIKROTIK__Routers__0__Password=your-password
 export MIKROTIK__Routers__0__UseSsl=true
+export MIKROTIK__Routers__0__ValidateCertificate=true   # false = accept a self-signed certificate
 export MIKROTIK__CommandTimeoutMs=30000   # optional
 ```
 
@@ -138,10 +163,43 @@ export MIKROTIK__CommandTimeoutMs=30000   # optional
 | `ConnectionTimeoutMs` | 10000 | TCP connect + TLS handshake + login must finish within this time |
 | `CommandTimeoutMs` | 30000 | A command fails when the router sends nothing for this long (streaming commands such as `ping` may run longer as long as replies keep arriving); the router is told to cancel it |
 
+Per router (`Routers[n]`):
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `Name` | `host:port` | Identifier passed as the `router` argument of the tools |
+| `Host` | *(required)* | IP address or host name |
+| `Port` | 8729 | API port (8728 for the plain API) |
+| `Username` / `Password` | `admin` / empty | Login credentials |
+| `UseSsl` | `true` | Use API-SSL (TLS) |
+| `ValidateCertificate` | `true` | Validate the API-SSL certificate (trusted chain, matching host name). `false` accepts any certificate, e.g. a self-signed one; see [TLS certificate validation](#tls-certificate-validation). Ignored when `UseSsl` is `false` |
+
+Routers are connected on first use (`list_connections` shows them as `NotConnected` until then).
+
+### Routers file
+
+To configure routers without touching the `appsettings.json` shipped with the server (or baked into the Docker image), put them in a separate JSON file. It has the same shape as `appsettings.json`:
+
+```json
+{
+  "MikroTik": {
+    "Routers": [
+      { "Name": "office", "Host": "192.168.88.1", "Username": "admin", "Password": "your-password" },
+      { "Name": "lab", "Host": "10.0.0.1", "Username": "api", "Password": "lab-password", "ValidateCertificate": false }
+    ]
+  }
+}
+```
+
+- **Location:** the path in `MIKROTIK_ROUTERS_FILE` (absolute, or relative to the application directory); without it, `routers.json` next to `MikroTik.Mcp.dll`. The Docker image sets `MIKROTIK_ROUTERS_FILE=/config/routers.json`, so you can mount a file from your machine there ([Docker](#run-with-a-routers-file)).
+- **Optional:** a missing file is ignored. At start-up the server logs (to stderr) `Routers file loaded: <path>` or `No routers file at <path>`, followed by `Pre-configured routers: <n>`. If the count is 0, check that the routers are under `MikroTik` → `Routers`.
+- **Precedence** (later wins): `appsettings.json` → routers file → environment variables. Lists merge by index, so `MIKROTIK__Routers__0__Password` overrides the password of the first router in the file. Use that to keep secrets out of the file.
+- The file is read once at start-up; restart the server after changing it. It holds passwords, so restrict its permissions (and mount it read-only).
+
 ## How the tools behave
 
 - **Names and arguments.** Tool names are snake_case; argument names are camelCase (`macAddress`, `asNumber`, `useSsl`, ...). Every router-scoped tool takes an optional `router` argument (a name from `connect`/appsettings, or `host:port`); when omitted the first connected router is used.
-- **Errors.** A failed call returns text beginning with `Error:` and `isError = true` (RouterOS message included). `connect` fails fast with the real reason (wrong password, refused, timeout, TLS handshake) and never leaves a half-registered router behind. Connections are keyed by host, port, TLS mode, user and password: a different credential set always performs a real login.
+- **Errors.** A failed call returns text beginning with `Error:` and `isError = true` (RouterOS message included). `connect` fails fast with the real reason (wrong password, refused, timeout, TLS handshake, untrusted or mismatched certificate) and never leaves a half-registered router behind. Connections are keyed by host, port, TLS mode (including certificate validation), user and password: a different credential set always performs a real login, and a connection opened without certificate validation is never reused for a router that requires it.
 - **Item ids.** `remove_*`, `set_*`, `enable_*`, `disable_*`, `move_*` need the router's item id (`*1A`, as shown by the matching `list_*` tool; some also accept a name/address). An empty id is rejected.
 - **Validation.** Obvious mistakes are rejected before they reach the router (IPv4/CIDR, MAC, AS number 0-4294967295, OSPF area id/version, port, mangle marks, comment length <= 1024); everything else is validated by RouterOS and its message is returned.
 - **`execute_command`.** `attributes` and `query` take items separated by a newline, or by a comma followed by the next `name=` / `?`. Commas inside a value are kept (`dst-port=80,443`); write `\,` when the text after a comma looks like a new attribute. Items that are not `name=value` (or, for queries, do not start with `?`) are an error. `proplist` restricts the returned properties. The command path must look like `/ip/address/print`.
@@ -488,6 +546,47 @@ docker run -i --rm \
   mikrotik-mcp
 ```
 
+Add `-e MIKROTIK__Routers__0__ValidateCertificate=false` for a router with a self-signed certificate (see [TLS certificate validation](#tls-certificate-validation)).
+
+### Run with a routers file
+
+Keep the [routers file](#routers-file) on your machine and mount it at `/config/routers.json`; no image rebuild and no `appsettings.json` edits are needed:
+
+```bash
+docker run -i --rm -v "$HOME/mikrotik/routers.json:/config/routers.json:ro" mikrotik-mcp
+```
+
+```powershell
+docker run -i --rm -v "${env:USERPROFILE}\mikrotik\routers.json:/config/routers.json:ro" mikrotik-mcp
+```
+
+Create the file before starting the container (if the host path does not exist, Docker creates an empty *directory* in its place and the server starts without routers). To use another path inside the container, set `-e MIKROTIK_ROUTERS_FILE=/path/in/container.json`. As an MCP server in Claude Code (`.mcp.json`):
+
+```json
+{
+  "mcpServers": {
+    "mikrotik": {
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "-v", "/home/me/mikrotik/routers.json:/config/routers.json:ro", "mikrotik-mcp"]
+    }
+  }
+}
+```
+
+### Trust a router CA in the image
+
+To validate certificates issued by your own CA (see [TLS certificate validation](#tls-certificate-validation)), add the CA to the image's trust store:
+
+```dockerfile
+FROM mikrotik-mcp
+COPY api-ca.crt /usr/local/share/ca-certificates/
+RUN update-ca-certificates
+```
+
+```bash
+docker build -t mikrotik-mcp-trusted .
+```
+
 ### docker compose
 
 Build the image once (see above), then run with `-T`. Compose reuses the `mikrotik-mcp` image; if it had to build it, the build progress would be written to the MCP stdout stream and break the session.
@@ -504,7 +603,10 @@ MIKROTIK_HOST=192.168.88.1 MIKROTIK_USER=admin MIKROTIK_PASSWORD=secret docker c
 | `MIKROTIK_USER` | `admin` | Username |
 | `MIKROTIK_PASSWORD` | *(empty)* | Password |
 | `MIKROTIK_USE_SSL` | `true` | Use API-SSL |
+| `MIKROTIK_VALIDATE_CERTIFICATE` | `true` | Validate the API-SSL certificate (`false` accepts a self-signed one) |
 | `MIKROTIK_NAME` | `default` | Connection name |
+
+To use a routers file with compose instead, uncomment the `volumes:` entry in `local-environment/docker/docker-compose.yml` and remove the `MIKROTIK__Routers__0__*` lines (environment variables override `Routers[0]` of the file).
 
 See [local-environment/README.md](local-environment/README.md) for a disposable RouterOS CHR test router in Docker.
 
@@ -586,8 +688,8 @@ docs/                          # Plan, specification, E2E test plan and run repo
 ## Security Notes
 
 - **API-SSL** is the default for `connect` (port 8729). Plain-text API (8728) is supported but sends credentials unencrypted.
-- RouterOS self-signed certificates are accepted without validation (most routers use auto-generated certificates).
-- Credentials in `appsettings.json` are for local development. In production, use environment variables or a secret store.
+- **API-SSL certificates are validated** by default (trusted chain + matching host name), and a rejected certificate is detected before any credentials are sent. `ValidateCertificate=false` (per router) or `validateCertificate=false` (`connect`) accepts any certificate: still encrypted, but not authenticated. Prefer a certificate from your own CA (see [TLS certificate validation](#tls-certificate-validation)).
+- Credentials in `appsettings.json` are for local development. In production, use environment variables, a secret store, or a [routers file](#routers-file) kept outside the repository with restrictive permissions and mounted read-only.
 - **`execute_command` is unrestricted**: it can run any API command with the connecting user's rights (including creating users or changing services). `upload_file` / `download_file` read and write any local path the server process can access. Connect with a dedicated RouterOS user whose group limits what the agent may do - the server honours it (a read-only user's writes are rejected by the router).
 - Router-supplied text (identity, comments, log lines) is returned to the model verbatim; treat it as untrusted data.
 - `reboot_router` requires `confirm=true`; MCP hosts can use the tool annotations (`destructiveHint`) to ask the user first.

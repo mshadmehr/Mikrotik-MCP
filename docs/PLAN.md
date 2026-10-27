@@ -21,7 +21,7 @@ Build an MCP (Model Context Protocol) server in C# / .NET 10 that connects to Mi
 | MCP SDK | `ModelContextProtocol` NuGet | Official C# MCP SDK from modelcontextprotocol org |
 | Hosting | `Microsoft.Extensions.Hosting` | DI, configuration, logging, lifetime management |
 | Logging | `Microsoft.Extensions.Logging` | Built-in, configurable, writes to stderr for stdio transport |
-| Config | `Microsoft.Extensions.Configuration` | appsettings.json + environment variables |
+| Config | `Microsoft.Extensions.Configuration` | appsettings.json + optional routers file (`MIKROTIK_ROUTERS_FILE`) + environment variables |
 | JSON | `System.Text.Json` | Native, source-gen compatible, AOT-friendly |
 | TLS | `System.Net.Security.SslStream` | Built-in TLS for API-SSL (port 8729) |
 | Testing | xUnit + NSubstitute + AwesomeAssertions | Standard .NET testing stack |
@@ -127,11 +127,11 @@ See: [PROJECT-STRUCTURE.md](./PROJECT-STRUCTURE.md) for detailed file layout.
 - `Program.cs` with `Host.CreateEmptyApplicationBuilder` (critical for stdio)
 - Register MCP server with `AddMcpServer().WithStdioServerTransport().WithToolsFromAssembly()`
 - Register RouterOS services in DI container
-- Configuration loading (appsettings.json + environment variables)
+- Configuration loading (appsettings.json + optional routers file + environment variables)
 - Logging to stderr only (never stdout)
 
 #### 2.2 - Connection Management Tools
-- `connect` - Connect to a router (host, port, username, password, use_ssl)
+- `connect` - Connect to a router (host, port, username, password, use_ssl, validateCertificate)
 - `disconnect` - Disconnect from a router
 - `list_connections` - List active router connections
 
@@ -302,12 +302,18 @@ See: [PROJECT-STRUCTURE.md](./PROJECT-STRUCTURE.md) for detailed file layout.
         "Port": 8729,
         "Username": "admin",
         "Password": "",
-        "UseSsl": true
+        "UseSsl": true,
+        "ValidateCertificate": true
       }
     ]
   }
 }
 ```
+
+> As implemented: `DefaultPort`, `DefaultUseSsl`, `KeepaliveInterval` and `MaxConnectionsPerRouter` do not exist; the
+> timeouts are `ConnectionTimeoutMs` / `CommandTimeoutMs`. The same `MikroTik` section can also come from an optional
+> routers file (path in `MIKROTIK_ROUTERS_FILE`, default `routers.json` next to the app, `/config/routers.json` in the
+> Docker image), layered between appsettings.json and environment variables. See the README.
 
 Environment variable overrides:
 - `MIKROTIK__DefaultPort` → `MikroTik:DefaultPort`
@@ -325,11 +331,11 @@ Environment variable overrides:
 ## Security Considerations
 
 1. **API-SSL by default** - Always prefer port 8729 with TLS
-2. **Credential storage** - Support environment variables (preferred in containers), appsettings.json for local dev
+2. **Credential storage** - Support environment variables (preferred in containers), a mounted routers file, appsettings.json for local dev
 3. **Input validation** - Validate all tool parameters before sending to router
 4. **No command injection** - The RouterOS API protocol is binary/structured, not text-based CLI, so command injection is inherently mitigated. Still validate all inputs.
 5. **Least privilege** - Document recommended RouterOS user group with minimal permissions
-6. **Connection security** - Support TLS certificate validation (optional, since many routers use self-signed certs)
+6. **Connection security** - Validate TLS certificates by default (chain + host name); per-router opt-out (`ValidateCertificate=false`) for self-signed router certificates
 7. **Sensitive data** - Never log passwords, mask them in debug output
 
 ## Testing Strategy

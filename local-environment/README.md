@@ -67,7 +67,11 @@ docker build -f Dockerfile -t mikrotik-mcp ../..
 MIKROTIK_HOST=host.docker.internal MIKROTIK_PORT=12728 MIKROTIK_USE_SSL=false docker compose run --rm -T mikrotik-mcp
 ```
 
-The compose file passes `MIKROTIK__Routers__0__*` variables to the server (see the main README for the full list).
+The compose file passes `MIKROTIK__Routers__0__*` variables to the server (see the main README for the full list). Alternatively mount a routers file at `/config/routers.json` (commented `volumes:` entry in `docker-compose.yml`; main README, "Routers file"), for example:
+
+```json
+{ "MikroTik": { "Routers": [ { "Name": "chr", "Host": "host.docker.internal", "Port": 12728, "Username": "admin", "Password": "", "UseSsl": false } ] } }
+```
 
 ### Notes on the CHR container
 
@@ -76,7 +80,7 @@ The compose file passes `MIKROTIK__Routers__0__*` variables to the server (see t
   `docker run -i --rm --network docker_default mikrotik-mcp` and `connect host=172.20.0.2 port=8728 useSsl=false`.
 - **REST** (`http://127.0.0.1:12080/rest`, user `admin`, empty password) is handy as an independent view of the router's state when verifying tool results.
 - A paused container (`docker pause mikrotik-chr-test`) is a convenient way to test timeouts; `docker restart` tests reconnection.
-- A stock CHR has **no certificate** for `api-ssl`; create one (see the main README) before using `useSsl=true` against port 12729.
+- A stock CHR has **no certificate** for `api-ssl`; create one (see the main README) before using `useSsl=true` against port 12729. The server validates it by default: a self-signed certificate needs `validateCertificate=false` (`MIKROTIK_VALIDATE_CERTIFICATE=false` with compose). To test with validation on, issue the certificate from a CA on the router (main README, "TLS certificate validation"), give it a subject-alt-name the server uses to reach the CHR (e.g. `DNS:host.docker.internal` from a container), and trust the CA in the image ("Trust a router CA in the image").
 
 ### Stop Everything
 

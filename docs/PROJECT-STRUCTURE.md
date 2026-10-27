@@ -77,8 +77,9 @@ MikroTik-MCP/
 │       ├── Program.cs                         # Entry point, host builder
 │       │
 │       ├── Configuration/                     # Configuration models
+│       │   ├── ConfigurationSetup.cs          # Sources: appsettings.json, routers file, env vars
 │       │   ├── MikroTikOptions.cs             # Root configuration
-│       │   └── RouterConfig.cs                # Per-router configuration
+│       │   └── RouterConfig.cs                # Per-router configuration (incl. ValidateCertificate)
 │       │
 │       ├── Services/                          # Core services
 │       │   ├── IRouterManager.cs              # Router management interface
@@ -264,6 +265,9 @@ FROM mcr.microsoft.com/dotnet/runtime:10.0-alpine AS runtime
 WORKDIR /app
 COPY --from=build /app .
 
+# Optional routers file mounted from the host (same shape as appsettings.json)
+ENV MIKROTIK_ROUTERS_FILE=/config/routers.json
+
 # MCP stdio transport requires stdin to stay open
 ENTRYPOINT ["dotnet", "MikroTik.Mcp.dll"]
 ```
@@ -277,6 +281,8 @@ services:
       context: ../
       dockerfile: docker/Dockerfile
     stdin_open: true
+    # volumes:
+    #   - ./routers.json:/config/routers.json:ro
     environment:
       - MIKROTIK__Routers__0__Name=${MIKROTIK_NAME:-default}
       - MIKROTIK__Routers__0__Host=${MIKROTIK_HOST:?Router host is required}
@@ -284,6 +290,7 @@ services:
       - MIKROTIK__Routers__0__Username=${MIKROTIK_USER:-admin}
       - MIKROTIK__Routers__0__Password=${MIKROTIK_PASSWORD:-}
       - MIKROTIK__Routers__0__UseSsl=${MIKROTIK_USE_SSL:-true}
+      - MIKROTIK__Routers__0__ValidateCertificate=${MIKROTIK_VALIDATE_CERTIFICATE:-true}
 ```
 
 ## Key Interfaces
@@ -329,9 +336,12 @@ namespace MikroTik.Mcp.Services;
 /// </summary>
 public interface IRouterManager
 {
-    /// <summary>Connect to a router by name or host, returns the connection identifier.</summary>
+    /// <summary>
+    /// Connect to a router by name or host, returns the connection identifier.
+    /// <paramref name="validateCertificate"/> = false accepts any API-SSL certificate (self-signed routers).
+    /// </summary>
     Task<string> ConnectAsync(string host, int port, string username, string password,
-        bool useSsl, string? name = null, CancellationToken ct = default);
+        bool useSsl, bool validateCertificate, string? name = null, CancellationToken ct = default);
 
     /// <summary>Disconnect from a router.</summary>
     Task DisconnectAsync(string routerIdentifier, CancellationToken ct = default);

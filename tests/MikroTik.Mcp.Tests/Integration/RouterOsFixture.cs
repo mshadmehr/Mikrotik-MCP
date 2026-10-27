@@ -65,7 +65,7 @@ public sealed class RouterOsFixture : IAsyncLifetime, IDisposable
 internal sealed class TestRouterManager(IRouterOsApiClient client) : IRouterManager
 {
     public Task<string> ConnectAsync(string host, int port, string username, string password,
-        bool useSsl, string? name = null, CancellationToken ct = default)
+        bool useSsl, bool validateCertificate, string? name = null, CancellationToken ct = default)
         => Task.FromResult(name ?? $"{host}:{port}");
 
     public Task DisconnectAsync(string routerIdentifier, CancellationToken ct = default)
@@ -74,7 +74,7 @@ internal sealed class TestRouterManager(IRouterOsApiClient client) : IRouterMana
     public IRouterOsApiClient GetClient(string routerIdentifier) => client;
 
     public IReadOnlyList<RouterConnectionInfo> ListConnections()
-        => [new("test", "test", "127.0.0.1", 12728, false, "Connected")];
+        => [new("test", "test", "127.0.0.1", 12728, false, true, "Connected")];
 
     public IRouterOsApiClient GetDefaultClient() => client;
 

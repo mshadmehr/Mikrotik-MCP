@@ -487,3 +487,25 @@ S3/S4:
 
 - [x] Document the stale-images policy (E2E-TEST-PLAN.md §4.1/DOC-01, CLAUDE.md): rebuilding/pulling/re-tagging images before an E2E run is always OK
 - [x] Verify F-001..F-005 live on a CHR (docs/test-runs/20261019-fixverify2/) and add regression tests (E2eRound2RegressionTests, RouterManagerDefaultRouterTests, ClientReliabilityTests; suite now 120 API + 908 MCP incl. integration)
+
+## Phase 11: TLS Certificate Validation & Router Config File
+
+### 11.1 - Per-router TLS certificate validation (default: validate)
+
+- [x] `ConnectionOptions.ValidateCertificate` defaults to `true`; a failed check throws `RouterOsConnectionException` naming the policy errors (untrusted chain / name mismatch / no certificate) and the `ValidateCertificate=false` escape hatch
+- [x] `RouterConfig.ValidateCertificate` (default `true`) and `connect` tool `validateCertificate` argument (default `true`), passed through `IRouterManager.ConnectAsync`
+- [x] Pool key includes the validation mode (a non-validating connection is never reused for a validating config); `list_connections` shows unverified TLS
+- [x] Tests: TLS mock server with a self-signed certificate (rejected by default, accepted with validation off), pool key, router manager / tool pass-through
+
+### 11.2 - Optional router config file (for container volume mounts)
+
+- [x] `AddMikroTikSources` layers an optional JSON file (same shape as `appsettings.json`) between `appsettings.json` and environment variables; path from `MIKROTIK_ROUTERS_FILE`, default `routers.json` in the application directory
+- [x] Docker image sets `MIKROTIK_ROUTERS_FILE=/config/routers.json`; startup log says whether the file was loaded and how many routers are configured
+- [x] Tests: file is read, env vars override it, missing file is ignored
+- [x] Docker smoke test: mounted routers file is picked up by the container (`Routers file loaded: /config/routers.json`, router from the file usable); without the mount the server logs `No routers file at ...`
+- [x] Live TLS check on the CHR (api-ssl, from the container): untrusted CA rejected (`UntrustedRoot`), `validateCertificate=false` connects, CA trusted in a derived image connects with validation (DNS and IP subject-alt-name), wrong name rejected; CHR restored afterwards
+- [x] Suite: 125 API + 919 MCP = 1044 tests (incl. integration against the CHR)
+
+### 11.3 - Documentation
+
+- [x] README (TLS section, pre-configured routers, routers file, Docker, security notes), local-environment README and compose file, MCP-TOOLS-SPECIFICATION (`connect`, `list_connections`), PROJECT-STRUCTURE, PLAN, ROUTEROS-API-REFERENCE, E2E-TEST-PLAN (CFG-13, CFG-17, SEC-05, DOC-04)

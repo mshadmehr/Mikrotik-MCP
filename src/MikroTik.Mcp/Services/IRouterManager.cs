@@ -7,9 +7,12 @@ namespace MikroTik.Mcp.Services;
 /// </summary>
 public interface IRouterManager
 {
-    /// <summary>Connect to a router, returns the connection identifier (name or host:port).</summary>
+    /// <summary>
+    /// Connect to a router, returns the connection identifier (name or host:port).
+    /// <paramref name="validateCertificate"/> = <c>false</c> accepts any API-SSL certificate (self-signed routers).
+    /// </summary>
     Task<string> ConnectAsync(string host, int port, string username, string password,
-        bool useSsl, string? name = null, CancellationToken ct = default);
+        bool useSsl, bool validateCertificate, string? name = null, CancellationToken ct = default);
 
     /// <summary>Disconnect from a router.</summary>
     Task DisconnectAsync(string routerIdentifier, CancellationToken ct = default);
@@ -39,6 +42,7 @@ public sealed record RouterConnectionInfo(
     string Host,
     int Port,
     bool UseSsl,
+    bool ValidateCertificate,
     string State);
 
 /// <summary>

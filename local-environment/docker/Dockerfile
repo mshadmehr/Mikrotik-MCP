@@ -18,4 +18,9 @@ FROM mcr.microsoft.com/dotnet/runtime:10.0 AS runtime
 WORKDIR /app
 COPY --from=build /app .
 
+# Optional router definitions kept on the host and mounted here (same shape as appsettings.json), e.g.
+#   docker run -i --rm -v "$HOME/mikrotik/routers.json:/config/routers.json:ro" mikrotik-mcp
+# Ignored when absent; environment variables (MIKROTIK__Routers__0__...) still override it.
+ENV MIKROTIK_ROUTERS_FILE=/config/routers.json
+
 ENTRYPOINT ["dotnet", "MikroTik.Mcp.dll"]

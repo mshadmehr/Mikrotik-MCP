@@ -31,7 +31,7 @@ public class RouterManagerTests
 
         var sw = Stopwatch.StartNew();
         await Assert.ThrowsAnyAsync<Exception>(() => manager.ConnectAsync(
-            "127.0.0.1", GetClosedPort(), "admin", "", useSsl: false, name: "ghost"));
+            "127.0.0.1", GetClosedPort(), "admin", "", useSsl: false, validateCertificate: true, name: "ghost"));
 
         Assert.True(sw.Elapsed < TimeSpan.FromSeconds(8), $"connect took {sw.Elapsed}");
         Assert.Empty(manager.ListConnections());

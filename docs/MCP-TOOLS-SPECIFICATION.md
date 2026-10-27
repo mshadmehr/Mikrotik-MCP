@@ -31,6 +31,8 @@ Each tool entry includes:
   arguments are reported by the SDK as `isError = true` with a generic message.
 - **Ids**: `remove_*`, `set_*`, `enable_*`, `disable_*`, `move_*` require a non-empty id; empty/blank/null is rejected
   before anything is sent to the router.
+- **TLS**: API-SSL certificates are validated by default (per router `ValidateCertificate`, `connect` argument
+  `validateCertificate`); see the README, "TLS certificate validation".
 - **Timeouts**: `ConnectionTimeoutMs` bounds connect+TLS+login; `CommandTimeoutMs` is an idle timeout per command (no
   reply for that long -> error and `/cancel`). Both are configurable.
 - **Concurrency**: commands are tagged and multiplexed on one connection per router; tool calls may run in parallel.
@@ -58,13 +60,17 @@ Connect to a MikroTik router via the RouterOS API.
 | `username` | string | yes | Router username |
 | `password` | string | yes | Router password |
 | `use_ssl` | bool | no | Use API-SSL/TLS (default: true) |
+| `validateCertificate` | bool | no | Validate the router's TLS certificate: trusted chain and matching host name (default: true). `false` accepts any certificate, e.g. a self-signed one. Ignored when `useSsl` is false |
 | `name` | string | no | Friendly name for this connection |
 
 **API**: TCP/TLS connection + `/login`
 **Returns**: `Connected to <host>:<port> as '<name>'` (identity and version are not included; call `get_identity` /
 `get_system_resource`). Fails fast with `Error: Failed to connect to <host>:<port>: <reason>` for wrong credentials,
-refused/unreachable hosts, timeouts and TLS handshake failures. A failed connect registers nothing. Connections are
-keyed by host, port, TLS mode, user and password.
+refused/unreachable hosts, timeouts and TLS handshake failures. A rejected certificate fails before the login with
+`Error: TLS certificate validation failed for <host>:<port>: <problems>. To fix it, ...` (problems: chain not trusted,
+with the chain status such as `UntrustedRoot`; certificate does not match the host name; no certificate). A failed
+connect registers nothing. Connections are keyed by host, port, TLS mode (verified TLS, unverified TLS or plain), user
+and password.
 
 ### `disconnect`
 
@@ -83,7 +89,8 @@ List all active router connections.
 
 **Parameters**: None
 **Returns**: Table of registered connections with identifier, host, port, SSL flag and state
-(`Connected` / `NotConnected` for pre-configured routers that have not been used yet).
+(`Connected` / `NotConnected` for pre-configured routers that have not been used yet). The SSL column is `yes`,
+`yes (certificate not verified)` (TLS with `ValidateCertificate=false`) or `no`.
 
 ---
 

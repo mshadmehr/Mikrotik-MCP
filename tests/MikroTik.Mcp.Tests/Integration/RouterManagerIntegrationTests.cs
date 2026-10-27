@@ -45,7 +45,7 @@ public sealed class RouterManagerIntegrationTests(RouterOsFixture fixture) : IAs
     }
 
     private Task<string> ConnectChrAsync(string name = "chr") =>
-        _manager.ConnectAsync(fixture.Host, fixture.Port, fixture.Username, fixture.Password, useSsl: false, name);
+        _manager.ConnectAsync(fixture.Host, fixture.Port, fixture.Username, fixture.Password, useSsl: false, validateCertificate: true, name);
 
     [Fact]
     public async Task Failed_Connect_Is_Bounded_And_A_Later_Connect_Works()

@@ -8,6 +8,10 @@ services:
       context: ../../
       dockerfile: local-environment/docker/Dockerfile
     stdin_open: true
+    # Alternative to the variables below: keep router definitions in a file on the host and mount it (see the README,
+    # "Routers file"). Remove the MIKROTIK__Routers__0__* lines when you do - they would override Routers[0] in the file.
+    # volumes:
+    #   - ./routers.json:/config/routers.json:ro
     environment:
       - MIKROTIK__Routers__0__Name=${MIKROTIK_NAME:-default}
       - MIKROTIK__Routers__0__Host=${MIKROTIK_HOST:?Router host is required}
@@ -15,3 +19,4 @@ services:
       - MIKROTIK__Routers__0__Username=${MIKROTIK_USER:-admin}
       - MIKROTIK__Routers__0__Password=${MIKROTIK_PASSWORD:-}
       - MIKROTIK__Routers__0__UseSsl=${MIKROTIK_USE_SSL:-true}
+      - MIKROTIK__Routers__0__ValidateCertificate=${MIKROTIK_VALIDATE_CERTIFICATE:-true}

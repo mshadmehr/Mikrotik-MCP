@@ -308,16 +308,18 @@ public sealed partial class RouterOsConnectionPool : IAsyncDisposable
     }
 
     /// <summary>
-    /// Identifies a pooled connection: endpoint + TLS mode + user + a hash of the password. Different
-    /// credentials therefore never share (or reuse) a connection, and a wrong password always goes
-    /// through the login handshake. The password itself is not kept in the key.
+    /// Identifies a pooled connection: endpoint + TLS mode (including whether the certificate is validated) + user +
+    /// a hash of the password. Different credentials therefore never share (or reuse) a connection, a wrong password
+    /// always goes through the login handshake, and a connection opened without certificate validation is never
+    /// handed to a caller that asked for validation. The password itself is not kept in the key.
     /// </summary>
     public static string GetKey(ConnectionOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
         var hash = Convert.ToHexString(
             System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(options.Password)))[..12];
-        return $"{options.Host}:{options.Port}|{(options.UseSsl ? "tls" : "plain")}|{options.Username}|{hash}";
+        var mode = !options.UseSsl ? "plain" : options.ValidateCertificate ? "tls" : "tls-unverified";
+        return $"{options.Host}:{options.Port}|{mode}|{options.Username}|{hash}";
     }
 
     public sealed record PooledConnection(RouterOsApiClient Client, ConnectionOptions Options);

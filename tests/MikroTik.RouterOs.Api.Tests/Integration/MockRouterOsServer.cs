@@ -1,6 +1,9 @@
 using System.Collections.Concurrent;
 using System.Net;
+using System.Net.Security;
 using System.Net.Sockets;
+using System.Security.Authentication;
+using System.Security.Cryptography.X509Certificates;
 using MikroTik.RouterOs.Api.Protocol;
 
 namespace MikroTik.RouterOs.Api.Tests.Integration;
@@ -9,11 +12,12 @@ namespace MikroTik.RouterOs.Api.Tests.Integration;
 /// A mock TCP server that speaks the RouterOS API wire protocol.
 /// Listens on a random available port, accepts any number of connections and answers commands like a
 /// real router: every reply carries the <c>.tag</c> of the request, commands run concurrently, long-running
-/// commands can be streamed and are stopped by <c>/cancel =tag=X</c>.
+/// commands can be streamed and are stopped by <c>/cancel =tag=X</c>. With a server certificate it speaks API-SSL.
 /// </summary>
 public sealed class MockRouterOsServer : IAsyncDisposable
 {
     private readonly TcpListener listener;
+    private readonly X509Certificate2? serverCertificate;
     private readonly Dictionary<string, Func<ApiSentence, List<ApiSentence>>> handlers = new();
     private readonly Dictionary<string, Func<ApiSentence, CancellationToken, IAsyncEnumerable<ApiSentence>>> streams = new();
     private readonly HashSet<string> silentCommands = [];
@@ -23,9 +27,11 @@ public sealed class MockRouterOsServer : IAsyncDisposable
     private Task? acceptTask;
     private int nextSessionId;
 
-    public MockRouterOsServer()
+    /// <param name="serverCertificate">When set, every connection starts with a TLS handshake using this certificate.</param>
+    public MockRouterOsServer(X509Certificate2? serverCertificate = null)
     {
         listener = new TcpListener(IPAddress.Loopback, 0);
+        this.serverCertificate = serverCertificate;
     }
 
     /// <summary>The port the server is listening on (available after Start).</summary>
@@ -118,8 +124,28 @@ public sealed class MockRouterOsServer : IAsyncDisposable
     {
         using var sessionCts = CancellationTokenSource.CreateLinkedTokenSource(serverCt);
         var running = new ConcurrentDictionary<string, CancellationTokenSource>();
-        var reader = new ApiSentenceReader(session.Stream);
-        var writer = new ApiSentenceWriter(session.Stream);
+        Stream transport = session.Stream;
+
+        if (serverCertificate is not null)
+        {
+            var ssl = new SslStream(transport, leaveInnerStreamOpen: false);
+            try
+            {
+                await ssl.AuthenticateAsServerAsync(serverCertificate).WaitAsync(sessionCts.Token).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is AuthenticationException or IOException or OperationCanceledException)
+            {
+                // The client rejected the certificate (or went away) during the handshake.
+                await ssl.DisposeAsync().ConfigureAwait(false);
+                session.Close();
+                return;
+            }
+
+            transport = ssl;
+        }
+
+        var reader = new ApiSentenceReader(transport);
+        var writer = new ApiSentenceWriter(transport);
 
         async Task SendAsync(IEnumerable<ApiSentence> sentences, string? tag)
         {

@@ -32,7 +32,7 @@ public sealed partial class RouterManager : IRouterManager, IAsyncDisposable
         foreach (var router in options.Value.Routers)
         {
             var connOptions = CreateOptions(
-                router.Host, router.Port, router.Username, router.Password, router.UseSsl);
+                router.Host, router.Port, router.Username, router.Password, router.UseSsl, router.ValidateCertificate);
 
             var identifier = string.IsNullOrWhiteSpace(router.Name)
                 ? $"{router.Host}:{router.Port}"
@@ -45,9 +45,9 @@ public sealed partial class RouterManager : IRouterManager, IAsyncDisposable
 
     public async Task<string> ConnectAsync(
         string host, int port, string username, string password,
-        bool useSsl, string? name = null, CancellationToken ct = default)
+        bool useSsl, bool validateCertificate, string? name = null, CancellationToken ct = default)
     {
-        var options = CreateOptions(host, port, username, password, useSsl);
+        var options = CreateOptions(host, port, username, password, useSsl, validateCertificate);
         var identifier = string.IsNullOrWhiteSpace(name) ? $"{host}:{port}" : name;
 
         // Connect first and register the name only on success: a failed connect must not leave a
@@ -113,6 +113,7 @@ public sealed partial class RouterManager : IRouterManager, IAsyncDisposable
                 options.Host,
                 options.Port,
                 options.UseSsl,
+                options.ValidateCertificate,
                 state));
         }
 
@@ -154,13 +155,15 @@ public sealed partial class RouterManager : IRouterManager, IAsyncDisposable
         return GetCredentials(_defaultIdentifier);
     }
 
-    private ConnectionOptions CreateOptions(string host, int port, string username, string password, bool useSsl) => new()
+    private ConnectionOptions CreateOptions(
+        string host, int port, string username, string password, bool useSsl, bool validateCertificate) => new()
     {
         Host = host,
         Port = port,
         Username = username,
         Password = password,
         UseSsl = useSsl,
+        ValidateCertificate = validateCertificate,
         ConnectionTimeout = TimeSpan.FromMilliseconds(_settings.ConnectionTimeoutMs),
         CommandTimeout = TimeSpan.FromMilliseconds(_settings.CommandTimeoutMs),
     };

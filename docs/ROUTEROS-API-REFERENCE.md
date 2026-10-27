@@ -211,8 +211,12 @@ RouterOS 7 uses **plain-text login only**. The legacy challenge-response method 
 - Standard TLS wrapping around the TCP connection
 - API protocol is identical inside the TLS tunnel
 - **Strongly recommended** since passwords are sent in plaintext
-- Most routers use self-signed certificates — implement optional certificate validation
-- Use `SslStream` in .NET with configurable `RemoteCertificateValidationCallback`
+- Most routers use self-signed certificates. The client validates the certificate by default (chain trusted by the
+  local machine, subject-alt-name matching the host) and refuses the connection before `/login` if it fails;
+  `ConnectionOptions.ValidateCertificate = false` accepts any certificate
+- Uses `SslStream` with a `RemoteCertificateValidationCallback` that records the `SslPolicyErrors` / chain status so the
+  error names the problem (e.g. `UntrustedRoot`, host-name mismatch)
+- A stock router has no certificate assigned to `api-ssl`; the handshake then fails with a TLS `HandshakeFailure` alert
 
 ## 6. Common API Commands
 

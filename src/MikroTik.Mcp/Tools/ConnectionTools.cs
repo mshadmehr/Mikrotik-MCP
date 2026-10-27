@@ -18,6 +18,7 @@ public sealed class ConnectionTools
         [Description("Router password")] string password,
         [Description("API port (default: 8729 for SSL, 8728 for plain)")] int? port = null,
         [Description("Use API-SSL/TLS (default: true)")] bool useSsl = true,
+        [Description("Validate the router's TLS certificate: trusted chain and matching host name (default: true). Set false to accept a self-signed certificate. Ignored when useSsl=false.")] bool validateCertificate = true,
         [Description("Friendly name for this connection (optional)")] string? name = null,
         CancellationToken ct = default)
     {
@@ -35,7 +36,7 @@ public sealed class ConnectionTools
         try
         {
             var identifier = await routerManager.ConnectAsync(
-                host, actualPort, username, password, useSsl, name, ct).ConfigureAwait(false);
+                host, actualPort, username, password, useSsl, validateCertificate, name, ct).ConfigureAwait(false);
 
             return $"Connected to {host}:{actualPort} as '{identifier}'";
         }
@@ -61,7 +62,8 @@ public sealed class ConnectionTools
             || message.Contains("HandshakeFailure", StringComparison.OrdinalIgnoreCase))
         {
             text += " Hint: api-ssl needs a certificate on the router " +
-                    "(/certificate add + sign, then /ip service set api-ssl certificate=<name>); " +
+                    "(/certificate add + sign, then /ip service set api-ssl certificate=<name>; " +
+                    "a self-signed one also needs validateCertificate=false); " +
                     "alternatively connect with useSsl=false to the plain API port (8728).";
         }
 
@@ -100,7 +102,8 @@ public sealed class ConnectionTools
         sb.AppendLine("  -----------+------+------+-----+------");
         foreach (var conn in connections)
         {
-            sb.AppendLine(CultureInfo.InvariantCulture, $"  {conn.Identifier} | {conn.Host} | {conn.Port} | {(conn.UseSsl ? "yes" : "no")} | {conn.State}");
+            var ssl = !conn.UseSsl ? "no" : conn.ValidateCertificate ? "yes" : "yes (certificate not verified)";
+            sb.AppendLine(CultureInfo.InvariantCulture, $"  {conn.Identifier} | {conn.Host} | {conn.Port} | {ssl} | {conn.State}");
         }
         return sb.ToString().TrimEnd();
     }
