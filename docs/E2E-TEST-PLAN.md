@@ -7,7 +7,7 @@
 | Reviewer | Mohammad Shadmehr (project owner) |
 | Approved on | 2026-10-19 — decisions D1–D7 answered in §1.1 (defaults accepted) |
 | Executor | An autonomous coding agent (Claude Code or equivalent) with shell, Docker and file access |
-| Output | `docs/test-runs/<run-id>/` — see §9 |
+| Output | `docs/test-runs/<run-id>/` (git-ignored) — see §9 |
 
 ---
 

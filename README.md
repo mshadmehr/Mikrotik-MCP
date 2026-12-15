@@ -658,7 +658,7 @@ dotnet test --filter "Category=Integration"
 
 ### End-to-end validation
 
-[docs/E2E-TEST-PLAN.md](docs/E2E-TEST-PLAN.md) drives the real server over stdio against a real RouterOS CHR and checks every result with an independent oracle (RouterOS REST). Results of past runs, including all findings, are in [docs/test-runs/](docs/test-runs/).
+[docs/E2E-TEST-PLAN.md](docs/E2E-TEST-PLAN.md) drives the real server over stdio against a real RouterOS CHR and checks every result with an independent oracle (RouterOS REST). Run reports are written to `docs/test-runs/<run-id>/`, which is git-ignored (raw logs and session transcripts stay on the machine that ran them). Every finding from past runs is fixed and pinned by regression tests (`E2eRound2RegressionTests`, `InputValidationRegressionTests`, `ToolBehaviourRegressionTests`).
 
 ### Project structure
 

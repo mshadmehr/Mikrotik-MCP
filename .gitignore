@@ -65,3 +65,6 @@ desktop.ini
 
 ## Claude Code
 .claude/*.local.*
+
+## E2E run output (local only, see docs/E2E-TEST-PLAN.md)
+docs/test-runs/

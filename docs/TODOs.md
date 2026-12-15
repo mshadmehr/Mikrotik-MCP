@@ -419,6 +419,9 @@
 
 ## Phase 10: End-to-End Validation Against a Real RouterOS CHR
 
+> The run folders under `docs/test-runs/` cited below were removed from the repository before it was made public
+> (raw logs and transcripts); `docs/test-runs/` is git-ignored. All findings are fixed and covered by regression tests.
+
 ### 10.1 - Test Plan
 
 - [x] Draft docs/E2E-TEST-PLAN.md (phases PRE/FIX/PRO/CFG/RO/lifecycles/DIA/FIL/RAW/RES/PRM/VAL/ROB/SEC/MUL/DOC/REB/END)
@@ -509,3 +512,14 @@ S3/S4:
 ### 11.3 - Documentation
 
 - [x] README (TLS section, pre-configured routers, routers file, Docker, security notes), local-environment README and compose file, MCP-TOOLS-SPECIFICATION (`connect`, `list_connections`), PROJECT-STRUCTURE, PLAN, ROUTEROS-API-REFERENCE, E2E-TEST-PLAN (CFG-13, CFG-17, SEC-05, DOC-04)
+
+## Phase 12: Public Release
+
+### 12.1 - Pre-publication audit
+
+- [x] Audit all tracked files and the full git history for credentials, tokens, keys and personal data (no real secrets found)
+- [x] Move the private repository to `Mikrotik-MCP-Private`; publish from a new repository with rewritten history (no dangling pre-rewrite commits)
+- [x] Rewrite commit identities to GitHub `noreply` addresses
+- [x] Remove `docs/test-runs/` (raw E2E logs/transcripts with local paths, host details and throwaway test keys) from all history; git-ignore it
+- [x] Update README, E2E-TEST-PLAN, MCP-TOOLS-SPECIFICATION and TODOs references to the removed run folders
+- [ ] Make the repository public; enable secret scanning and push protection

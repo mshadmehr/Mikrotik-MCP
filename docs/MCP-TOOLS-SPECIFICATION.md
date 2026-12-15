@@ -9,7 +9,7 @@ Each tool entry includes:
 - **RouterOS API command(s)** used internally
 - **Output format** description
 
-> **Status note (updated after the end-to-end run, docs/test-runs/20261019-1344-93afceb).** This document is the original
+> **Status note (updated after the end-to-end run of 2026-10-19).** This document is the original
 > design. The generated, authoritative list of all 141 tools (with read-only/destructive effect) is in the README, the
 > resource list (26 URIs) is in `src/MikroTik.Mcp/Resources/RouterResources.cs`, and the prompts (4) in
 > `Prompts/DiagnosticPrompts.cs`. Where this document and the implementation differ, the "Implementation notes" below
